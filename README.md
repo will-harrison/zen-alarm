@@ -10,25 +10,46 @@ for every rule and the gripe it fixes.
 | Code | `ios/`: Swift, SwiftUI, AlarmKit, iOS 26+ | `android/`: Kotlin, Compose, Android 10+ |
 | Shared rules | `ios/Packages/ZenCore` (unit-tested) | `android/core` (same rules, unit-tested) |
 | Build | GitHub Actions on a cloud Mac, no Mac needed | GitHub Actions on Linux |
-| Install | TestFlight | APK from the workflow run |
+| Install | TestFlight (iPhone or iPad) | APK from the workflow run |
 
-## iOS: getting it on your iPhone (no Mac)
+## iOS: getting it on your iPhone or iPad (no Mac)
 
-1. **Apple Developer Program** ($99/yr): enroll at developer.apple.com. Approval can take a day or two.
-2. **App Store Connect API key**: App Store Connect → Users and Access →
-   Integrations → App Store Connect API → generate a key with the *App Manager* role.
-   Download the `.p8` file (one chance) and note the Key ID and Issuer ID.
-3. **Create the app record**: App Store Connect → Apps → + → New App, bundle ID
-   `com.willharrison.zenalarm` (register it first under Certificates, IDs & Profiles →
-   Identifiers if it isn't offered), name "ZenAlarm (personal)".
-4. **Repo secrets** (GitHub → Settings → Secrets and variables → Actions):
-   - `ASC_KEY_ID`, `ASC_ISSUER_ID`
-   - `ASC_KEY_P8_BASE64`: the `.p8` file base64-encoded
-   - `APPLE_TEAM_ID`: from developer.apple.com → Membership
-5. **Run it**: Actions → iOS → Run workflow (TestFlight checked). After about 15 minutes
-   the build shows up in the TestFlight app on your phone.
+A cloud Mac on GitHub Actions builds the app and uploads it to TestFlight. Every
+step below works in Safari on an iPad or iPhone. Your device needs iOS or iPadOS
+26.1 or later.
 
-Every push also builds and tests the iOS app on a simulator, which needs no Apple account.
+1. **Apple Developer Program** ($99/yr): enroll at developer.apple.com and wait for
+   Apple's approval email. Every step after this one needs the approved account.
+2. **Register the bundle ID**: developer.apple.com → Account → Certificates, IDs &
+   Profiles → Identifiers → + → App IDs → App, bundle ID (explicit)
+   `com.willharrison.zenalarm`, description "ZenAlarm". No extra capabilities.
+3. **Create the app record**: appstoreconnect.apple.com → Apps → + → New App →
+   platform iOS, name "ZenAlarm (personal)", bundle ID `com.willharrison.zenalarm`,
+   SKU `zenalarm`, access Full.
+4. **App Store Connect API key**: App Store Connect → Users and Access →
+   Integrations → App Store Connect API → Team Keys (request access first if asked)
+   → + → name "GitHub", role **Admin**. Xcode's cloud signing needs Admin; an
+   App Manager key fails at export. Note the Key ID and Issuer ID, then download
+   the `.p8` file (you get one chance). Never commit it; `.gitignore` blocks `*.p8`.
+5. **Team ID**: developer.apple.com → Account → Membership details → Team ID.
+6. **Repo secrets**: github.com → this repo → Settings → Secrets and variables →
+   Actions → New repository secret, one each:
+   - `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`
+   - `ASC_KEY_P8`: the whole text of the `.p8` file, from
+     `-----BEGIN PRIVATE KEY-----` to `-----END PRIVATE KEY-----`. On an iPad,
+     rename the file in Files to `AuthKey.txt`, open it, select all and copy.
+     (A base64 copy in `ASC_KEY_P8_BASE64` also works.)
+7. **Run it**: Actions → iOS → Run workflow (TestFlight checked). After that,
+   every push to `main` that touches `ios/` uploads a new build by itself.
+8. **Add yourself as a tester**: App Store Connect → ZenAlarm → TestFlight →
+   Internal Testing → + → new group, add yourself, and turn on automatic
+   distribution so each new build reaches you.
+9. **Install**: get the TestFlight app from the App Store, signed in with the same
+   Apple Account, and install ZenAlarm from it.
+
+Until the secrets exist, the TestFlight job skips itself with a note instead of
+failing. Every push also builds and tests the iOS app on a simulator, which needs
+no Apple account.
 
 ## Android
 
