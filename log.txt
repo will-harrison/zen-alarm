@@ -1,0 +1,786 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-11 23:13:48.960 Df CoreSimulatorBridge[1366:1e4d] Request received for installation of file:///Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/ZenAlarm.app/ with options: {
+    PackageType = Developer;
+    SimulatorRootPath = "/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot";
+    SimulatorUserPath = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data";
+}
+2026-12-11 23:13:48.971 Df CoreSimulatorBridge[1366:1e4d] [com.apple.installcoordination:framework] +[IXAppInstallCoordinator(IXSimpleInstaller) _beginInstallForURL:forPersonaUniqueString:consumeSource:options:progressBlock:completionWithIdentity:]: Beginning install for /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/ZenAlarm.app consuming source:N options:{
+    IsUserInitiated = 1;
+    PackageType = Developer;
+} installationRequestorAuditToken: NULL
+2026-12-11 23:13:49.077 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager registerPromise:]: Registered promise <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]> for UUID 50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E
+2026-12-11 23:13:49.089 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSPlaceholder setAttributes:]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: setting placeholder attributes to <IXPlaceholderAttributes<0x103cbc960> : {
+    CFBundleShortVersionString = "0.1";
+    CFBundleSupportedPlatforms =     (
+        iPhoneSimulator
+    );
+    CFBundleVersion = 1;
+    DTPlatformName = iphonesimulator;
+    LSRequiresIPhoneOS = 1;
+    MinimumOSVersion = "17.0";
+    NSAccentColorName = "__PresetAccentColor";
+    UIDeviceFamily =     (
+        1,
+        2
+    );
+    UILaunchScreen =     {
+        UILaunchScreen =         {
+        };
+    };
+}>
+2026-12-11 23:13:49.093 Df CoreSimulatorBridge[1366:2c36] [com.apple.installcoordination:framework] +[IXPlaceholder _setEntitlementsFromBundleExecutableURL:withBundleID:client:onPlaceholder:location:error:]: Executable for com.willharrison.zenalarm.preview at ZenAlarm -- file:///Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/ZenAlarm.app/ had no entitlements
+2026-12-11 23:13:49.101 Df CoreSimulatorBridge[1366:2c36] [com.apple.installcoordination:framework] +[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]: Using full fidelity icons for com.willharrison.zenalarm.preview at /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/ZenAlarm.app
+2026-12-11 23:13:49.176 Df installcoordinationd[2138:5c57] [com.apple.installcoordination:daemon] -[IXSPlaceholder setIconResourcesPromise:]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: setting icon resources promise to <IXSPromisedTransferToPath(0x103d05080) Name:Icon resources for com.willharrison.zenalarm.preview Creator:InstallCoordination Simple SPI UUID:ED963C65-88E4-444E-8B34-A33DA758707C Location:[system-defined]>
+2026-12-11 23:13:49.178 Df installcoordinationd[2138:5c57] [com.apple.installcoordination:daemon] -[IXSPlaceholder setInfoPlistIconContentPromise:]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: setting Info.plist icon content promise to <IXSPromisedInMemoryDictionary(0x103d05280) Name:Info.plist icon content for com.willharrison.zenalarm.preview Creator:InstallCoordination Simple SPI UUID:3746B9F4-A266-4823-BF45-37C400D191A9 Location:[system-defined]>
+2026-12-11 23:13:49.182 Df installcoordinationd[2138:5c62] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promiseDidBegin:]: Unowned promise began: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:13:49.182 Df installcoordinationd[2138:5c62] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promise:didUpdateProgress:]: Unowned promise update progress to 0.000000 : <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:13:49.182 Df installcoordinationd[2138:5c62] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promise:didUpdateProgress:]: Unowned promise update progress to 0.000000 : <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:13:49.190 Df installcoordinationd[2138:5c62] [com.apple.installcoordination:daemon] -[IXSPlaceholder setLocalizationDictionaryPromise:]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: setting localization dict promise to <IXSPromisedInMemoryDictionary(0x103d05200) Name:Localizations for com.willharrison.zenalarm.preview Creator:InstallCoordination Simple SPI UUID:F0B81CCA-CF39-4155-89E0-58657A1FE190 Location:[system-defined]>
+2026-12-11 23:13:49.195 Df installcoordinationd[2138:5c62] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promise:didUpdateProgress:]: Unowned promise update progress to 0.000000 : <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:13:49.195 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSPlaceholder setConfigurationComplete:]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: setting configuration complete to Y
+2026-12-11 23:13:49.198 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSPlaceholder _materialize]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: Materializing placeholder at /Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination/PromiseStaging/50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E/ZenAlarm.app
+2026-12-11 23:13:49.198 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSPlaceholder _materialize]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: Using Info.plist icon content: {
+    CFBundleIcons =     {
+        CFBundlePrimaryIcon =         {
+            CFBundleIconName = "__PlaceholderAppIcon";
+        };
+    };
+    "CFBundleIcons~ipad" =     {
+        CFBundlePrimaryIcon =         {
+            CFBundleIconName = "__PlaceholderAppIcon";
+        };
+    };
+    ISIconPlatform = iPhoneOS;
+    NSAccentColorName = "__PresetAccentColor";
+}
+2026-12-11 23:13:49.204 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSPlaceholder _materialize]_block_invoke: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: Using icon resource Assets.car
+2026-12-11 23:13:49.205 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSPlaceholder _materialize]: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>: Including lproj localizations for (
+)
+2026-12-11 23:13:49.207 Df installcoordinationd[2138:3a0c] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promiseDidComplete:]: Unowned promise completed: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:13:49.289 Df CoreSimulatorBridge[1366:2c36] [com.apple.installcoordination:framework] -[IXPromisedTransferToPath setComplete:]: <IXPromisedTransferToPath<0x106074940> name:"App Asset: com.willharrison.zenalarm.preview" uuid:8F40F6CA-868D-4A5C-B258-6DF8A87257F4 creator:"InstallCoordination Simple SPI" location:[system-defined]> Copy operation from /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/ZenAlarm.app to /Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination/PromiseStaging/8F40F6CA-868D-4A5C-B258-6DF8A87257F4/ZenAlarm.app took 0.005589 seconds
+2026-12-11 23:13:49.295 Df installcoordinationd[2138:5c57] [com.apple.installcoordination:daemon] -[IXSCoordinatedAppInstall setPlaceholderPromise:]: <IXSCoordinatedAppInstall<0x103dfc000> [P=CoreSimulatorBridge (pid 1366)] identifier:[com.willharrison.zenalarm.preview/Invalid/[system-defined]] uuid:BD7972D8-D04D-4299-A511-7C799469F4D7 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:UserWaiting state:IXAppCoordinationStateReadyForPlaceholderInstall promise-state:PA2I4> : Placeholder Promise set: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:13:49.297 Df installcoordinationd[2138:5c62] [com.apple.installcoordination:daemon] -[IXSCoordinatedAppInstall promiseDidComplete:]: <IXSCoordinatedAppInstall<0x103dfc000> [P=CoreSimulatorBridge (pid 1366)] identifier:[com.willharrison.zenalarm.preview/Invalid/[system-defined]] uuid:BD7972D8-D04D-4299-A511-7C799469F4D7 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:UserWaiting state:IXAppCoordinationStateReadyForPlaceholderInstall promise-state:PA2I4> : Promise completed: <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:13:49.380 Df installd[1950:2b71] (MobileSystemServices) 0x16bda3000 -[MIClientConnection _doInstallationForURL:identity:domain:options:operationType:completion:]: Install of "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination/PromiseStaging/50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E/ZenAlarm.app" type Placeholder (LSInstallType = 1, Domain: MIInstallationDomainDefault) requested by installcoordinationd (pid 2138 (501/20))
+2026-12-11 23:14:06.836 E  lsd[1384:3830] [com.apple.launchservices:default] LSStringLocalizer development region en not found in localizations available for bundle file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/
+2026-12-11 23:14:06.914 Df lsd[1384:3830] [com.apple.launchservices:progress] Sending applicationInstallsDidStart: for (
+    "<LSApplicationProxy: 0x10a4340c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.006 Df nsurlsessiond[1405:5904] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x102255080> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.010 Df runningboardd[1337:48f0] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x106918000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.072 Df clipserviced[1433:272d] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x105998000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.163 Df appstored[2089:2b2b] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x10632c480> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.165 Df financed[1490:224c] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x105beeac0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.167 Df gamed[2090:3964] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103ae86c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.236 Df donotdisturbd[1516:39a9] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x1019ed080> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.427 Df CoreSimulatorBridge[1366:6063] [com.apple.installcoordination:framework] -[IXAppInstallCoordinator _clientDelegate_placeholderDidInstallForApplicationRecord:]: <IXInitiatingAppInstallCoordinator<0x106074900> identity:[com.willharrison.zenalarm.preview/Invalid/[system-defined]] uuid:BD7972D8-D04D-4299-A511-7C799469F4D7 creator:InstallCoordination Simple SPI>: Got placeholder did install delegate for app record { bundleID: com.willharrison.zenalarm.preview, URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ }
+2026-12-11 23:14:07.437 Df callservicesd[1421:5446] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103e64a80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.439 Df deviceaccessd[2082:6081] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101d5c600> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.534 Df healthd[1344:5dfe] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101688900> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.573 Df routined[1342:5452] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x109208fc0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.616 Df locationd[1360:43ba] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103b3c480> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.616 Df dasd[1362:48fa] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101f00240> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.617 Df healthappd[2890:4520] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x106300f00> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.618 Df passd[1365:4e94] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x1078bd8c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.785 Df profiled[2155:2d27] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x105058000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.785 Df nanotimekitcompaniond[2081:4437] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103e24000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.794 Df webbookmarksd[1437:4e88] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x105256bc0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.818 Df homed[1427:3954] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x106ab3540> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.827 Df SpringBoard[1334:45be] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x11beb0a80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.836 Df lsd[1384:507f] [com.apple.launchservices:progress] Sending applicationInstallsDidStart: for (
+    "<LSApplicationProxy: 0x10a4340c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.840 Df clipserviced[1433:60a5] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x105998000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.840 Df runningboardd[1337:41da] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x106918000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.840 Df gamed[2090:3964] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103ae86c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.841 Df deviceaccessd[2082:44cb] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101d5c600> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.841 Df nsurlsessiond[1405:437c] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x102255080> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.843 Df appstored[2089:2b2b] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x10632c480> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.843 Df profiled[2155:6076] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x105058000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.843 Df webbookmarksd[1437:4e88] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x1059c0000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.845 Df healthappd[2890:5030] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x106300f00> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.846 Df nanotimekitcompaniond[2081:2b78] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103e24000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.847 Df healthd[1344:5d90] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101688900> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.847 Df locationd[1360:5d70] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103b3c480> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.848 Df dasd[1362:48fa] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101f00240> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.848 Df passd[1365:4e94] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x1078bd8c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.848 Df callservicesd[1421:544c] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x103e64a80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.849 Df financed[1490:38e6] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x105beeac0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.849 Df donotdisturbd[1516:39a9] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x1019ed080> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.851 Df routined[1342:1fdf] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x109208fc0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.851 Df SpringBoard[1334:45be] [com.apple.frontboard.ApplicationLibrary:default] Added placeholder: <SBApplicationPlaceholderProxy: 0x1052f8c80; com.willharrison.zenalarm.preview (ZenAlarm); LSInstallType: StoreDownload>
+2026-12-11 23:14:07.866 Df liveactivitiesd[1390:41c1] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101a7d740> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.867 Df SpringBoard[1334:1dbe] [com.apple.frontboard.ApplicationLibrary:sb.placeholder] App placeholder proxies added: (
+    "<SBApplicationPlaceholderProxy: 0x1052f8c80; com.willharrison.zenalarm.preview (ZenAlarm); LSInstallType: StoreDownload>"
+), currentlyKnownExistingPlaceholders: {
+}
+2026-12-11 23:14:07.870 Df mobiletimerd[1351:4421] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x10527c780> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.873 Df liveactivitiesd[1390:41c1] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x101a7d800> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.895 Df mobiletimerd[1351:4421] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x10527c840> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.916 Df PosterBoard[1478:4d8b] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x1070da940> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:07.989 Df installd[1950:5c6f] (MobileSystemServices) 0x16bc8b000 -[MIClientConnection _doInstallationForURL:identity:domain:options:operationType:completion:]: Install of "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination/PromiseStaging/8F40F6CA-868D-4A5C-B258-6DF8A87257F4/ZenAlarm.app" type Developer (LSInstallType = 0, Domain: MIInstallationDomainDefault) requested by installcoordinationd (pid 2138 (501/20))
+2026-12-11 23:14:08.070 Df homed[1427:3954] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x106ab1f80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:08.158 Df PosterBoard[1478:4d8b] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x1070dbc00> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:08.178 Df SpringBoard[1334:45be] [com.apple.launchservices:appinstallation] LaunchServices observer: InstallsStarted (
+    "<LSApplicationProxy: 0x11beb0cc0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/78ACFCD8-D13C-40BE-9B26-DD3482064378/ZenAlarm.app/ <com.willharrison.zenalarm.preview <placeholder >:1>"
+)
+2026-12-11 23:14:08.610 Df SpringBoard[1334:1dbe] [com.apple.frontboard.ApplicationLibrary:sb.placeholder] Placeholders added: (
+    "<SBApplicationPlaceholder: 0x106e22940; bundleIdentifier: com.willharrison.zenalarm.preview; displayName: ZenAlarm>"
+), modified: (
+), removed: (null)
+2026-12-11 23:14:08.716 Df installcoordinationd[2138:5c6d] [com.apple.installcoordination:daemon] -[IXSDataPromise decommission]: Decommissioning <IXSPlaceholder(0x103d743c0) Name:App Placeholder: ZenAlarm (com.willharrison.zenalarm.preview) Creator:InstallCoordination Simple SPI UUID:50BC8D97-5E13-46B6-B2A4-0ABB2EEA4A4E Location:[system-defined]>
+2026-12-11 23:14:08.726 Df CoreSimulatorBridge[1366:5c61] [com.apple.installcoordination:framework] -[IXAppInstallCoordinator _clientDelegate_didCompleteForApplicationRecord:]: <IXInitiatingAppInstallCoordinator<0x106074900> identity:[com.willharrison.zenalarm.preview/Invalid/[system-defined]] uuid:BD7972D8-D04D-4299-A511-7C799469F4D7 creator:InstallCoordination Simple SPI>: Got completion delegate for app record { bundleID: com.willharrison.zenalarm.preview, URL: file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ }
+2026-12-11 23:14:09.731 Df lsd[1384:3830] [com.apple.launchservices:progress] Sending applicationsDidInstall: for (
+    "<LSApplicationProxy: 0x10a4343c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.755 Df runningboardd[1337:48f1] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x106918000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.758 Df clipserviced[1433:272d] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x105998000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.766 Df nsurlsessiond[1405:5904] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x102254540> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.771 Df liveactivitiesd[1390:41c1] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x101a7d800> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.778 Df webbookmarksd[1437:4e88] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x1059c0000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.780 Df appstored[2089:5450] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x10632c480> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.782 Df routined[1342:1fdf] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x109208fc0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.792 Df mobiletimerd[1351:4423] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x10527c840> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.798 Df locationd[1360:41dd] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x103b3c480> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.798 Df healthd[1344:5dfd] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x101688900> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.805 Df dasd[1362:48fa] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x101f00240> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.806 Df nanotimekitcompaniond[2081:2b78] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x103e24000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.810 Df financed[1490:38e6] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x105beeac0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.813 Df profiled[2155:6076] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x105058000> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.813 Df healthappd[2890:607c] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x106300f00> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.816 Df donotdisturbd[1516:45bd] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x1019ed080> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.817 Df passd[1365:2fb3] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x1078bd8c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.828 Df nsurlsessiond[1405:5904] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x102254240> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.830 Df healthd[1344:5dfd] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x101688780> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.835 Df webbookmarksd[1437:4e88] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x1059c00c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.835 Df liveactivitiesd[1390:41c1] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x101a7d740> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.837 Df mobiletimerd[1351:4423] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x10527c780> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.839 Df locationd[1360:41dd] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x103b3c3c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.843 Df runningboardd[1337:48f1] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x1069180c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.844 Df locationd[1360:41dd] [com.apple.locationd.Core:Core] {"msg":"AppMonitor - application (un)installation notification", "notification":Installation, "BundleId":com.willharrison.zenalarm.preview, "BundlePath":/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app, "ExecutablePath":/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ZenAlarm}
+2026-12-11 23:14:09.852 Df appstored[2089:5450] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x10632c540> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.853 Df healthappd[2890:607c] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x106301980> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.862 Df callservicesd[1421:39b0] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x103e64a80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.865 Df donotdisturbd[1516:45bd] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x1019ed140> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.866 Df clipserviced[1433:272d] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x1059980c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.867 Df gamed[2090:46d2] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x103ae86c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.872 Df SpringBoard[1334:60e0] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x11beb2ac0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.885 Df PosterBoard[1478:4cb9] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x1070da7c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.914 Df deviceaccessd[2082:60f3] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x101d5c600> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:09.924 Df callservicesd[1421:39b0] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x103e64d80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:09.936 Df homed[1427:586f] [com.apple.launchservices:appinstallation] Received applicationsDidInstall:(
+    "<LSApplicationProxy: 0x106ab1f80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>"
+)
+2026-12-11 23:14:10.015 Df PosterBoard[1478:4cb9] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x1070dab80> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.020 Df SpringBoard[1334:60e0] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x11beb27c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.021 Df SpringBoard[1334:60e0] [com.apple.frontboard.ApplicationLibrary:default] Removed placeholder: <SBApplicationPlaceholderProxy: 0x1052f8c80; com.willharrison.zenalarm.preview (ZenAlarm); LSInstallType: StoreDownload>
+2026-12-11 23:14:10.033 Df SpringBoard[1334:60e0] [com.apple.frontboard.ApplicationLibrary:default] Added application: <SBApplicationInfo: 0x11b4d3300; com.willharrison.zenalarm.preview (ZenAlarm)>
+2026-12-11 23:14:10.052 Df dasd[1362:48fa] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x101f003c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.153 Df routined[1342:1fdf] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x109208300> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.160 Df nanotimekitcompaniond[2081:2b78] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x103e240c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.171 Df financed[1490:38e6] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x105bedd40> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.347 Df homed[1427:586f] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x106ab3540> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.348 Df deviceaccessd[2082:399d] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x101d5c6c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.349 Df passd[1365:2fb3] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x1078bd680> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.356 Df profiled[2155:6076] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x1050580c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.367 Df gamed[2090:46d2] [com.apple.appinstallation:TransactionLog] com.willharrison.zenalarm.preview/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x103ae83c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+2026-12-11 23:14:10.425 Df deviceaccessd[2082:6081] [com.apple.DeviceAccess:DADaemonServer] ### applicationsDidInstall [
+    <LSApplicationProxy: 0x101d5c6c0> com.willharrison.zenalarm.preview file:///Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ <com.willharrison.zenalarm.preview <installed >:0>
+]
+2026-12-11 23:14:10.473 Df SpringBoard[1334:1dbe] [com.apple.frontboard.ApplicationLibrary:sb.placeholder] App placeholder proxies installed: (
+    "<SBApplicationPlaceholderProxy: 0x1052f8c80; com.willharrison.zenalarm.preview (ZenAlarm); LSInstallType: StoreDownload>"
+)
+2026-12-11 23:14:10.572 Df SpringBoard[1334:1dbe] [com.apple.SpringBoard:Widgets] handleRemovedDataSource:<SBApplicationPlaceholder: 0x106e22940; bundleIdentifier: com.willharrison.zenalarm.preview; displayName: ZenAlarm; progress: 100%; state: Finished> ofIcon:<SBApplicationIcon: 0x11beb18c0; nodeID: com.willharrison.zenalarm.preview; bundleID: com.willharrison.zenalarm.preview>
+2026-12-11 23:14:10.582 Df SpringBoard[1334:1dbe] [com.apple.frontboard.ApplicationLibrary:sb.placeholder] Placeholders added: (null), modified: (null), removed: (
+    "<SBApplicationPlaceholder: 0x106e22940; bundleIdentifier: com.willharrison.zenalarm.preview; displayName: ZenAlarm; progress: 100%; state: Finished>"
+)
+2026-12-11 23:14:26.816 Df runningboardd[1337:48f3] [com.apple.runningboard:job_oversize] 'app<com.willharrison.zenalarm.preview((null))>' Constructed job description:
+<dictionary: 0x1069f5200> { count = 20, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x1037f36c0> { string cache = 0x0, length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x1e6e64560>: false
+	"_ManagedBy" => <string: 0x1037f3390> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x1e6e64540>: true
+	"CFBundleIdentifier" => <string: 0x106814990> { string cache = 0x0, length = 33, contents = "com.willharrison.zenalarm.preview" }
+	"_ResourceCoalition" => <string: 0x1037f0cf0> { string cache = 0x0, length = 46, contents = "app<com.willharrison.zenalarm.preview((null))>" }
+	"_POSIXSpawnTelemetryPageIn" => <bool: 0x1e6e64540>: true
+	"ThrottleInterval" => <int64: 0xbe48af72bd636a8f>: 2147483647
+	"MachServices" => <dictionary: 0x10684f240> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x1e6e64560>: false
+	"InitialTaskRole" => <int64: 0xbe48af71429c957f>: 1
+	"UserName" => <string: 0x1037f07b0> { string cache = 0x0, length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x10684c2a0> { count = 3, transaction: 0, voucher = 0x0, contents =
+		"TMPDIR" => <string: 0x1037f1b60> { string cache = 0x0, length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Data/Application/A94EBBA8-CA95-41CB-9B49-DFBB3AA54D75/tmp" }
+		"HOME" => <string: 0x1037f3990> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Data/Application/A94EBBA8-CA95-41CB-9B49-DFBB3AA54D75" }
+		"CFFIXED_USER_HOME" => <string: 0x1037f3900> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Data/Application/A94EBBA8-CA95-41CB-9B49-DFBB3AA54D75" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x1069f4a80> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x1069f44e0> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x1e6e64540>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x10684dda0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xbe48af71429c9567>: 2
+				"EAI" => <string: 0x1037f3ab0> { string cache = 0x0, length = 33, contents = "com.willharrison.zenalarm.preview" }
+			}
+			"RunningBoardLaunched" => <bool: 0x1e6e64540>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xbe48af71429c957f>: 1
+	"Label" => <string: 0x1037f03c0> { string cache = 0x0, length = 67, contents = "UIKitApplication:com.willharrison.zenalarm.preview[f4e1][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x1e6e64540>: true
+	"_LaunchType" => <int64: 0xbe48af71429c956f>: 3
+	"ProgramArguments" => <array: 0x1037f22e0> { count = 1, capacity = 8, contents =
+		0: <string: 0x1037f1f50> { string cache = 0x0, length = 184, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ZenAlarm" }
+	}
+	"Program" => <string: 0x1037f3bd0> { string cache = 0x0, length = 184, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ZenAlarm" }
+}
+2026-12-11 23:14:27.041 Df launchd_sim[1329:6421] [user/501/UIKitApplication:com.willharrison.zenalarm.preview[f4e1][rb-legacy] [6327]:] Successfully spawned ZenAlarm[6327] because launch job demand
+2026-12-11 23:14:27.080 Df CoreSimulatorBridge[1366:6063] [com.apple.FrontBoard:Common] [FBSSystemService][0x9bb4] Request successful: <BSProcessHandle: 0x106045ec0; ZenAlarm:6327; valid: YES>
+2026-12-11 23:14:27.660 Df ZenAlarm[6327:643e] [com.apple.xpc:connection] [0x103623bb0] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-11 23:14:27.670 Df ZenAlarm[6327:644e] [com.apple.xpc:connection] [0x103627ed0] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-11 23:14:27.684 Df ZenAlarm[6327:643e] [com.apple.UserNotifications:Connections] [com.willharrison.zenalarm.preview] Creating a user notification center
+2026-12-11 23:14:27.742 Df ZenAlarm[6327:643e] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-11 23:14:27.744 Df ZenAlarm[6327:644f] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-11 23:14:27.744 Df ZenAlarm[6327:644f] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-11 23:14:27.744 Df ZenAlarm[6327:644f] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10361b670>
+2026-12-11 23:14:27.744 Df ZenAlarm[6327:644f] [com.apple.runningboard:connection] Initializing connection
+2026-12-11 23:14:27.744 Df ZenAlarm[6327:644f] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-11 23:14:27.745 Df ZenAlarm[6327:644f] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-11 23:14:27.745 Df ZenAlarm[6327:644f] [com.apple.xpc:connection] [0x103e10140] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-11 23:14:27.745 Df ZenAlarm[6327:6451] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-11 23:14:27.747 A  ZenAlarm[6327:644e] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-11 23:14:27.748 A  ZenAlarm[6327:6450] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:14:27.748 Df ZenAlarm[6327:6451] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-11 23:14:27.749 Df ZenAlarm[6327:6451] [com.apple.runningboard:connection] Identity resolved as app<com.willharrison.zenalarm.preview((null))>
+2026-12-11 23:14:27.749 Df ZenAlarm[6327:644f] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10361b670>
+2026-12-11 23:14:27.750 Df ZenAlarm[6327:644f] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x103c88e00>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 500 (elapsed = 0).
+2026-12-11 23:14:27.750 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-11 23:14:27.751 Df ZenAlarm[6327:643e] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 23:14:27.751 Df backboardd[1357:6443] [com.apple.iohid:default] Connection added: IOHIDEventSystemConnection uuid:16367CD2-FECC-4237-AE7D-70F255EBB906 pid:6327 process:ZenAlarm type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 296 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.willharrison.zenalarm.preview";
+    pid = 6327;
+} state:0x0 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-11 23:14:27.751 Df backboardd[1357:6443] [com.apple.BackBoard:HID] Adding client connection: <BKHIDClientConnection: 0x10b339c00; IOHIDEventSystemConnectionRef: 0x101b71400; vpid: 6327(v3379); taskPort: 0x20373; bundleID: com.willharrison.zenalarm.preview> for client: IOHIDEventSystemConnection uuid:16367CD2-FECC-4237-AE7D-70F255EBB906 pid:6327 process:ZenAlarm type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 296 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.willharrison.zenalarm.preview";
+    pid = 6327;
+} state:0x0 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-11 23:14:27.752 Df ZenAlarm[6327:643e] [com.apple.xpc:connection] [0x103e10280] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-11 23:14:27.770 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-12-11 23:14:27.771 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2026-12-11 23:14:27.772 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-11 23:14:27.773 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-11 23:14:27.773 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-11 23:14:27.774 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-12-11 23:14:27.774 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-11 23:14:27.775 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-11 23:14:27.776 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-11 23:14:27.776 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-11 23:14:27.776 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-11 23:14:27.776 Df ZenAlarm[6327:643e] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-11 23:14:27.777 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-11 23:14:27.777 Df ZenAlarm[6327:643e] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-11 23:14:27.777 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2026-12-11 23:14:27.777 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2026-12-11 23:14:27.778 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-11 23:14:27.778 Df ZenAlarm[6327:643e] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-11 23:14:27.779 Df ZenAlarm[6327:643e] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x103d61a80; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-11 23:14:27.780 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-11 23:14:27.780 Df ZenAlarm[6327:643e] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x103cbc5a0 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-11 23:14:27.781 Df ZenAlarm[6327:643e] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x103cbc5a0 com.apple.frontboard.systemappservices> sent handshake
+2026-12-11 23:14:27.781 Df ZenAlarm[6327:643e] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x103d61f00>
+2026-12-11 23:14:27.781 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-11 23:14:27.787 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-11 23:14:27.788 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-11 23:14:27.790 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-11 23:14:27.792 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-11 23:14:27.794 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-11 23:14:27.794 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-11 23:14:27.796 Df ZenAlarm[6327:644f] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-11 23:14:27.797 Df ZenAlarm[6327:643e] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x103e10780> for initial
+2026-12-11 23:14:27.798 Df ZenAlarm[6327:644e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-11 23:14:27.798 Df ZenAlarm[6327:643e] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x103e10780> for CADisplay KVO
+2026-12-11 23:14:27.801 Df ZenAlarm[6327:644e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-11 23:14:27.808 Df ZenAlarm[6327:643e] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-12-11 23:14:27.808 Df ZenAlarm[6327:643e] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-11 23:14:27.818 Df ZenAlarm[6327:644e] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-11 23:14:27.819 Df ZenAlarm[6327:644e] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-11 23:14:27.819 Df ZenAlarm[6327:644e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-11 23:14:27.822 Df ZenAlarm[6327:643e] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 23:14:27.823 Df ZenAlarm[6327:643e] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 23:14:27.825 Df ZenAlarm[6327:643e] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 23:14:27.825 Df ZenAlarm[6327:643e] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 23:14:27.826 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-11 23:14:27.832 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-11 23:14:27.836 Df ZenAlarm[6327:643e] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-11 23:14:27.836 Df ZenAlarm[6327:643e] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-11 23:14:27.837 Df ZenAlarm[6327:643e] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2026-12-11 23:14:27.845 Df ZenAlarm[6327:643e] [com.apple.xpc:connection] [0x103e10dc0] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-11 23:14:27.926 Df ZenAlarm[6327:643e] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 23:14:27.926 Df ZenAlarm[6327:643e] [com.apple.xpc:connection] [0x103e11040] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-11 23:14:27.929 Df ZenAlarm[6327:6457] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-11 23:14:27.936 Df ZenAlarm[6327:643e] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-12-11 23:14:27.944 Df ZenAlarm[6327:643e] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-11 23:14:27.944 Df ZenAlarm[6327:643e] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x10361b670>
+2026-12-11 23:14:27.947 Df ZenAlarm[6327:643e] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10361b670>
+2026-12-11 23:14:27.947 Df ZenAlarm[6327:643e] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x103ec1940>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 500 (elapsed = 0).
+2026-12-11 23:14:27.947 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-11 23:14:27.948 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:27.949 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:27.949 Df ZenAlarm[6327:643e] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x103ee9650>; with scene: <UIWindowScene: 0x1036270c0>
+2026-12-11 23:14:27.949 Df ZenAlarm[6327:643e] [com.apple.BacklightServices:scenes] 0x103c2b270 setDelegate:<0x103c2b060 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:27.951 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:27.951 Df ZenAlarm[6327:643e] [com.apple.UIKit:EventDeferring] [0x103ee8e70] Initialized with scene: <UIWindowScene: 0x1036270c0>; behavior: <_UIEventDeferringBehavior_iOS: 0x103f023a0>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-12-11 23:14:27.954 Df ZenAlarm[6327:6453] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-11 23:14:27.954 Df ZenAlarm[6327:643e] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x103c51680; process scope; status: target> was:none
+2026-12-11 23:14:27.954 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPad to LastOneWins
+2026-12-11 23:14:27.954 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 1; scene: UIWindowScene: 0x1036270c0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:27.954 Df ZenAlarm[6327:643e] [com.apple.UIKit:UIFocus] Focus system enabled
+2026-12-11 23:14:27.955 Df ZenAlarm[6327:643e] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x103cbce60; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-11 23:14:27.956 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:27.956 Df ZenAlarm[6327:643e] [com.apple.UIKit:EventDeferring] [0x103ee8e70] Scene target of event deferring environments did update: scene: 0x1036270c0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-12-11 23:14:27.956 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x1036270c0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:27.956 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x103c2b090: Taking no further action for migration from LastOneWins -> SystemShellManaged as there are no scenes
+2026-12-11 23:14:27.956 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPad to SystemShellManaged
+2026-12-11 23:14:27.956 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x1036270c0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x1036270c0: Window scene became target of keyboard environment
+2026-12-11 23:14:27.957 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:27.957 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:27.960 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:28.157 Df ZenAlarm[6327:643e] [com.apple.UIKit:PointerLockState] preferredPointerLockStatus updated: scene: <UIWindowScene: 0x1036270c0; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 45977509-2C55-498A-AD1C-4954FEEA0E95; activationState: UISceneActivationStateUnattached>; viewController: <_TtGC7SwiftUI19UIHostingControllerGVS_15ModifiedContentVS_7AnyViewVS_12RootModifier__: 0x103e3c000>; preferredPointerLockStatus: _UIPointerLockStatusUnlocked
+2026-12-11 23:14:28.170 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-11 23:14:28.170 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x1036270c0: Window became key in scene: UIWindow: 0x103e38400; contextId: 0xE6982132: reason: UIWindowScene: 0x1036270c0: Window requested to become key in scene: 0x103e38400
+2026-12-11 23:14:28.170 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x1036270c0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x103e38400; reason: UIWindowScene: 0x1036270c0: Window requested to become key in scene: 0x103e38400
+2026-12-11 23:14:28.170 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x103e38400; contextId: 0xE6982132; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:28.170 Df ZenAlarm[6327:643e] [com.apple.UIKit:EventDeferring] [0x103ee8e70] Begin local event deferring requested for token: 0x103c52d60; environments: 1; reason: UIWindowScene: 0x1036270c0: Begin event deferring in keyboardFocus for window: 0x103e38400
+2026-12-11 23:14:28.173 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:28.185 Df ZenAlarm[6327:643e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:28.186 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-12-11 23:14:28.186 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-12-11 23:14:28.186 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-12-11 23:14:28.186 Df ZenAlarm[6327:6457] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x103c51680; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95; status: ancestor> was:target
+2026-12-11 23:14:28.187 Df ZenAlarm[6327:643e] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-11 23:14:28.190 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:28.196 Df ZenAlarm[6327:6457] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-11 23:14:28.200 Df ZenAlarm[6327:6457] [com.apple.xpc:session] [0x103e414a0] Session created.
+2026-12-11 23:14:28.200 Df ZenAlarm[6327:6457] [com.apple.xpc:session] [0x103e414a0] Session created from connection [0x106c4cc80]
+2026-12-11 23:14:28.200 Df ZenAlarm[6327:6457] [com.apple.xpc:connection] [0x106c4cc80] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-11 23:14:28.200 Df ZenAlarm[6327:6457] [com.apple.xpc:session] [0x103e414a0] Session activated
+2026-12-11 23:14:28.204 A  ZenAlarm[6327:643e] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-11 23:14:28.475 Df ZenAlarm[6327:6457] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 2
+2026-12-11 23:14:28.475 Df ZenAlarm[6327:6457] [com.apple.UIKit:BackgroundTask] Ending task with identifier 2 and description: <_UIBackgroundTaskInfo: 0x103ec1940>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 500 (elapsed = 1), _expireHandler: <__NSGlobalBlock__: 0x1e78c84e8>
+2026-12-11 23:14:28.475 Df ZenAlarm[6327:6457] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10361b670> (used by background task with identifier 2: <_UIBackgroundTaskInfo: 0x103ec1940>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 500 (elapsed = 1))
+2026-12-11 23:14:28.781 Df ZenAlarm[6327:6457] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-11 23:14:28.781 Df ZenAlarm[6327:6457] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x103c88e00>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 500 (elapsed = 1), _expireHandler: (null)
+2026-12-11 23:14:28.781 Df ZenAlarm[6327:6457] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10361b670> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x103c88e00>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 500 (elapsed = 1))
+2026-12-11 23:14:28.781 Df ZenAlarm[6327:6457] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10361b670> for task identifier: 1
+2026-12-11 23:14:28.891 A  ZenAlarm[6327:6457] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:14:29.056 Df ZenAlarm[6327:6457] [com.apple.BoardServices:XPCErrors] [C:3] Alloc com.apple.PointerUI.pointeruid.service
+2026-12-11 23:14:29.056 Df ZenAlarm[6327:6457] [com.apple.xpc:connection] [0x106c4e080] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-11 23:14:29.126 Df ZenAlarm[6327:643e] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-11 23:14:29.358 Df ZenAlarm[6327:6457] [com.apple.UserNotifications:Connections] [com.willharrison.zenalarm.preview] Requesting authorization with options 6
+2026-12-11 23:14:29.359 Df ZenAlarm[6327:6457] [com.apple.xpc:connection] [0x106eccdc0] activating connection: mach=true listener=false peer=false name=com.apple.usernotifications.listener
+2026-12-11 23:14:29.400 Df SpringBoard[1334:1dbe] [com.apple.SpringBoard:AlertItems] Received request to activate alertItem: <SBUserNotificationAlert: 0x11a679b80; title: “ZenAlarm” Would Like to Send You Notifications; source: SpringBoard; pid: 1334>
+2026-12-11 23:14:29.400 Df SpringBoard[1334:1dbe] [com.apple.SpringBoard:AlertItems] Activation - Pending activation of <SBUserNotificationAlert: 0x11a679b80; title: “ZenAlarm” Would Like to Send You Notifications; source: SpringBoard; pid: 1334> due to reason: (
+    "Forced to pend for reasons: {(\134n    SBFluidSwitcherAnimationController,\134n    SBUISwitcherAnimationController\134n)}"
+)
+2026-12-11 23:14:30.183 Df ZenAlarm[6327:643e] [com.apple.xpc:connection] [0x111585e00] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-11 23:14:30.197 A  ZenAlarm[6327:6457] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:14:30.247 A  ZenAlarm[6327:6457] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:14:30.250 Df SpringBoard[1334:1dbe] [com.apple.SpringBoard:AlertItems] Activation - Presenting <SBUserNotificationAlert: 0x11a679b80; title: “ZenAlarm” Would Like to Send You Notifications; source: SpringBoard; pid: 1334> with presenter: <SBUnlockedAlertItemPresenter: 0x106e7b2a0>
+2026-12-11 23:14:30.277 Df ZenAlarm[6327:644f] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x103c51680; token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95; status: none> was:ancestor
+2026-12-11 23:14:30.302 Df ZenAlarm[6327:643e] [com.apple.UIKit:UIFocus] Failed to update focus with context <UIFocusUpdateContext: 0x106e7d040; previouslyFocusedItem: (nil); nextFocusedItem: (nil); focusHeading: None>. No additional info available.
+2026-12-11 23:14:30.305 Df ZenAlarm[6327:643e] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [4AD30ECB-57CE-4B69-B67C-96737BEC0784] (reporting strategy default)>
+2026-12-11 23:14:30.306 Df ZenAlarm[6327:643e] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [26697428-A20E-4466-B22C-8ECC5A339C21] (reporting strategy default)>
+2026-12-11 23:14:30.306 Df ZenAlarm[6327:643e] [com.apple.network:activity] Set activity <nw_activity 50:1 [4AD30ECB-57CE-4B69-B67C-96737BEC0784] (reporting strategy default)> as the global parent
+2026-12-11 23:14:30.307 Df ZenAlarm[6327:643e] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-11 23:14:30.308 Df ZenAlarm[6327:6457] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-12-11 23:14:30.309 E  ZenAlarm[6327:6457] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-11 23:14:30.318 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: 0; scene: UIWindowScene: 0x1036270c0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:30.318 Df ZenAlarm[6327:643e] [com.apple.UIKit:UIFocus] Focus system disabled
+2026-12-11 23:14:30.319 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:30.319 Df ZenAlarm[6327:643e] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-11 23:14:30.320 Df ZenAlarm[6327:643e] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-11 23:14:30.324 Df ZenAlarm[6327:643e] [com.apple.xpc:connection] [0x111605040] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-11 23:14:30.326 Df ZenAlarm[6327:643e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:30.327 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:30.330 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:30.331 Df ZenAlarm[6327:643e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:30.331 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-12-11 23:14:30.331 Df ZenAlarm[6327:643e] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-12-11 23:14:30.338 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-12-11 23:14:30.482 Df ZenAlarm[6327:643e] [com.apple.UserNotifications:Connections] [com.willharrison.zenalarm.preview] Getting pending notification requests (async)
+2026-12-11 23:14:30.497 Df ZenAlarm[6327:643e] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-11 23:14:30.512 Df ZenAlarm[6327:644f] [com.apple.UserNotifications:Connections] [com.willharrison.zenalarm.preview] Got 0 pending notification [ hasCompletionHandler: 1 ]
+2026-12-11 23:14:30.563 Df ZenAlarm[6327:644f] [com.apple.UserNotifications:Connections] [com.willharrison.zenalarm.preview] Removing 0 pending notification requests with identifiers (
+)
+2026-12-11 23:14:30.599 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-11 23:14:30.599 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for key-window scene responder: <(null): 0x0; > force:Y
+2026-12-11 23:14:30.601 Df ZenAlarm[6327:643e] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-11 23:14:30.657 Df ZenAlarm[6327:643e] [com.apple.network:activity] <nw_activity 50:1 [4AD30ECB-57CE-4B69-B67C-96737BEC0784] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 3864ms
+2026-12-11 23:14:30.657 Df ZenAlarm[6327:643e] [com.apple.network:activity] <nw_activity 50:2 [26697428-A20E-4466-B22C-8ECC5A339C21] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 3863ms
+2026-12-11 23:14:30.657 Df ZenAlarm[6327:643e] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [4AD30ECB-57CE-4B69-B67C-96737BEC0784] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-11 23:14:30.657 Df ZenAlarm[6327:643e] [com.apple.network:activity] Unset the global parent activity
+2026-12-11 23:14:30.657 Df ZenAlarm[6327:643e] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-12-11 23:14:30.657 E  ZenAlarm[6327:644f] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-11 23:14:31.047 Df ZenAlarm[6327:643e] [com.apple.runningboard:connection] Creating side-channel connection to com.apple.runningboard
+2026-12-11 23:14:31.048 Df ZenAlarm[6327:643e] [com.apple.xpc:connection] [0x106ee1e00] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-11 23:14:31.048 Df ZenAlarm[6327:643e] [com.apple.runningboard:process] Hit the server for a process handle 14ef29a1000018b7 that resolved to: [app<com.willharrison.zenalarm.preview((null))>:6327]
+2026-12-11 23:14:31.051 Df ZenAlarm[6327:643e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:31.052 Df ZenAlarm[6327:643e] [com.apple.UIKit:UIAlertControllerStackManager] canShowAlerts Updated: <FBSSceneSettingsDiff: 0x1115fb400; UIApplicationSceneSettings> {
+    subclassSettings = <BSSettingsDiff: 0x11167a970> {
+        canShowAlerts = NO;
+    };
+}
+2026-12-11 23:14:31.053 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:31.057 Df ZenAlarm[6327:643e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:31.059 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason added: 13; deactivation reasons: 0 -> 8192; animating application lifecycle event: 0
+2026-12-11 23:14:31.059 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 13; deactivation reasons: 8192
+2026-12-11 23:14:31.059 Df ZenAlarm[6327:643e] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 8192 -> 12288; animating application lifecycle event: 0
+2026-12-11 23:14:31.116 Df ZenAlarm[6327:643e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:55.234 Df ZenAlarm[6327:643e] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:14:55.235 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Scene did update interface style to 2, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:55.331 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:55.347 Df ZenAlarm[6327:643e] [com.apple.UIKit:InterfaceStyle] Push traits update to screen for new style 2, <UIWindowScene: 0x1036270c0> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:14:56.476 Df ZenAlarm[6327:643e] [com.apple.UIKit:EventEnvironment] Enqueuing clear events of window: <_UIWindowSceneUserInterfaceStyleAnimationSnapshotWindow: 0x1116d8000>; contextId: 0x4A01816D
+2026-12-11 23:14:56.479 Df ZenAlarm[6327:643e] [com.apple.UIKit:EventEnvironment] Performing clear events of window: <_UIWindowSceneUserInterfaceStyleAnimationSnapshotWindow: 0x1116d8000>; contextId: 0x0
+2026-12-11 23:14:58.300 Df backboardd[1357:718d] [com.apple.iohid:default] Connection removed: IOHIDEventSystemConnection uuid:16367CD2-FECC-4237-AE7D-70F255EBB906 pid:6327 process:ZenAlarm type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 296 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.willharrison.zenalarm.preview";
+    pid = 6327;
+} state:0x1 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-11 23:14:58.300 Df backboardd[1357:718d] [com.apple.BackBoard:HID] Removing client connection <BKHIDClientConnection: 0x10b339c00; IOHIDEventSystemConnectionRef: 0x101b71400; vpid: 6327(v3379); taskPort: 0x20373; bundleID: com.willharrison.zenalarm.preview> for client: IOHIDEventSystemConnection uuid:16367CD2-FECC-4237-AE7D-70F255EBB906 pid:6327 process:ZenAlarm type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 296 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.willharrison.zenalarm.preview";
+    pid = 6327;
+} state:0x1 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE source:HID
+2026-12-11 23:14:59.599 Df runningboardd[1337:28e0] [com.apple.runningboard:job_oversize] 'app<com.willharrison.zenalarm.preview((null))>' Constructed job description:
+<dictionary: 0x1069fb060> { count = 20, transaction: 0, voucher = 0x0, contents =
+	"ProcessType" => <string: 0x10698e2e0> { string cache = 0x0, length = 3, contents = "App" }
+	"EnableTransactions" => <bool: 0x1e6e64560>: false
+	"_ManagedBy" => <string: 0x10698eac0> { string cache = 0x0, length = 22, contents = "com.apple.runningboard" }
+	"RootedSimulatorPath" => <bool: 0x1e6e64540>: true
+	"CFBundleIdentifier" => <string: 0x10698eeb0> { string cache = 0x0, length = 33, contents = "com.willharrison.zenalarm.preview" }
+	"_ResourceCoalition" => <string: 0x10698fd20> { string cache = 0x0, length = 46, contents = "app<com.willharrison.zenalarm.preview((null))>" }
+	"_POSIXSpawnTelemetryPageIn" => <bool: 0x1e6e64540>: true
+	"ThrottleInterval" => <int64: 0xbe48af72bd636a8f>: 2147483647
+	"MachServices" => <dictionary: 0x1069f8b40> { count = 0, transaction: 0, voucher = 0x0, contents =
+	}
+	"EnablePressuredExit" => <bool: 0x1e6e64560>: false
+	"InitialTaskRole" => <int64: 0xbe48af71429c957f>: 1
+	"UserName" => <string: 0x10698f6f0> { string cache = 0x0, length = 6, contents = "mobile" }
+	"EnvironmentVariables" => <dictionary: 0x1069f96e0> { count = 3, transaction: 0, voucher = 0x0, contents =
+		"TMPDIR" => <string: 0x10698eb80> { string cache = 0x0, length = 164, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Data/Application/A94EBBA8-CA95-41CB-9B49-DFBB3AA54D75/tmp" }
+		"HOME" => <string: 0x10698e4f0> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Data/Application/A94EBBA8-CA95-41CB-9B49-DFBB3AA54D75" }
+		"CFFIXED_USER_HOME" => <string: 0x10698f690> { string cache = 0x0, length = 160, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Data/Application/A94EBBA8-CA95-41CB-9B49-DFBB3AA54D75" }
+	}
+	"_AdditionalProperties" => <dictionary: 0x1069f8660> { count = 1, transaction: 0, voucher = 0x0, contents =
+		"RunningBoard" => <dictionary: 0x1069fb300> { count = 3, transaction: 0, voucher = 0x0, contents =
+			"Managed" => <bool: 0x1e6e64540>: true
+			"RunningBoardLaunchedIdentity" => <dictionary: 0x1069f85a0> { count = 2, transaction: 0, voucher = 0x0, contents =
+				"TYPE" => <int64: 0xbe48af71429c9567>: 2
+				"EAI" => <string: 0x10698df50> { string cache = 0x0, length = 33, contents = "com.willharrison.zenalarm.preview" }
+			}
+			"RunningBoardLaunched" => <bool: 0x1e6e64540>: true
+		}
+	}
+	"ExitTimeOut" => <int64: 0xbe48af71429c957f>: 1
+	"Label" => <string: 0x10698dd10> { string cache = 0x0, length = 67, contents = "UIKitApplication:com.willharrison.zenalarm.preview[790b][rb-legacy]" }
+	"MaterializeDatalessFiles" => <bool: 0x1e6e64540>: true
+	"_LaunchType" => <int64: 0xbe48af71429c956f>: 3
+	"ProgramArguments" => <array: 0x10698eb50> { count = 1, capacity = 8, contents =
+		0: <string: 0x10698e460> { string cache = 0x0, length = 184, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ZenAlarm" }
+	}
+	"Program" => <string: 0x10698d620> { string cache = 0x0, length = 184, contents = "/Users/runner/Library/Developer/CoreSimulator/Devices/766C11E0-B3A0-4752-A89C-13EB6F38825C/data/Containers/Bundle/Application/DC189DA1-0AC7-4BFF-911D-5100F05D8821/ZenAlarm.app/ZenAlarm" }
+}
+2026-12-11 23:14:59.817 Df launchd_sim[1329:6cfc] [user/501/UIKitApplication:com.willharrison.zenalarm.preview[790b][rb-legacy] [7787]:] Successfully spawned ZenAlarm[7787] because launch job demand
+2026-12-11 23:14:59.834 Df CoreSimulatorBridge[1366:7190] [com.apple.FrontBoard:Common] [FBSSystemService][0x1e29] Request successful: <BSProcessHandle: 0x106045ef0; ZenAlarm:7787; valid: YES>
+2026-12-11 23:15:00.183 Df ZenAlarm[7787:7211] [com.apple.xpc:connection] [0x105317ac0] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-12-11 23:15:00.230 Df ZenAlarm[7787:7211] [com.apple.UserNotifications:Connections] [com.willharrison.zenalarm.preview] Creating a user notification center
+2026-12-11 23:15:00.271 Df ZenAlarm[7787:7211] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-12-11 23:15:00.274 Df backboardd[1357:6466] [com.apple.iohid:default] Connection added: IOHIDEventSystemConnection uuid:140F797D-3AC6-4D1A-8FA6-7164AFF0B860 pid:7787 process:ZenAlarm type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 296 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.willharrison.zenalarm.preview";
+    pid = 7787;
+} state:0x0 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-11 23:15:00.275 Df backboardd[1357:6466] [com.apple.BackBoard:HID] Adding client connection: <BKHIDClientConnection: 0x10b0fc000; IOHIDEventSystemConnectionRef: 0x101b71200; vpid: 7787(v3EA4); taskPort: 0x3CD23; bundleID: com.willharrison.zenalarm.preview> for client: IOHIDEventSystemConnection uuid:140F797D-3AC6-4D1A-8FA6-7164AFF0B860 pid:7787 process:ZenAlarm type:Passive entitlements:0x0 caller:BackBoardServices: ___getHIDEventSystemClient_block_invoke + 296 attributes:{
+    HighFrequency = 0;
+    bundleID = "com.willharrison.zenalarm.preview";
+    pid = 7787;
+} state:0x0 events:0 mask:0x0 dropped:0 dropStatus:0 droppedMask:0x0 lastDroppedTime:NONE
+2026-12-11 23:15:00.276 Df ZenAlarm[7787:7211] [com.apple.BoardServices:XPCErrors] [C:1] Alloc com.apple.frontboard.systemappservices
+2026-12-11 23:15:00.276 Df ZenAlarm[7787:7211] [com.apple.xpc:connection] [0x1059f8140] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-11 23:15:00.281 Df ZenAlarm[7787:721a] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-12-11 23:15:00.283 Df ZenAlarm[7787:7216] [com.apple.xpc:connection] [0x10531d7b0] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-12-11 23:15:00.283 A  ZenAlarm[7787:721f] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-11 23:15:00.284 Df ZenAlarm[7787:721a] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-12-11 23:15:00.285 Df ZenAlarm[7787:721a] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x10530c760>
+2026-12-11 23:15:00.285 Df ZenAlarm[7787:721a] [com.apple.runningboard:connection] Initializing connection
+2026-12-11 23:15:00.285 Df ZenAlarm[7787:721a] [com.apple.runningboard:process] Removing all cached process handles
+2026-12-11 23:15:00.286 Df ZenAlarm[7787:721a] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-12-11 23:15:00.286 Df ZenAlarm[7787:721a] [com.apple.xpc:connection] [0x1059f8280] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-12-11 23:15:00.287 Df ZenAlarm[7787:7220] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-12-11 23:15:00.289 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-12-11 23:15:00.289 Df ZenAlarm[7787:7211] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-12-11 23:15:00.290 Df ZenAlarm[7787:7211] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-12-11 23:15:00.290 Df ZenAlarm[7787:7211] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-12-11 23:15:00.291 Df ZenAlarm[7787:7220] [com.apple.runningboard:connection] Handshake succeeded
+2026-12-11 23:15:00.291 Df ZenAlarm[7787:7220] [com.apple.runningboard:connection] Identity resolved as app<com.willharrison.zenalarm.preview((null))>
+2026-12-11 23:15:00.292 Df ZenAlarm[7787:721a] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x10530c760>
+2026-12-11 23:15:00.292 Df ZenAlarm[7787:721a] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x1058897c0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 533 (elapsed = 0).
+2026-12-11 23:15:00.292 Df ZenAlarm[7787:7211] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x10594cfa0; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-12-11 23:15:00.293 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-12-11 23:15:00.293 Df ZenAlarm[7787:7211] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x1058c0960 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-12-11 23:15:00.294 Df ZenAlarm[7787:7211] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x1058c0960 com.apple.frontboard.systemappservices> sent handshake
+2026-12-11 23:15:00.296 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-12-11 23:15:00.296 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2026-12-11 23:15:00.296 Df ZenAlarm[7787:7211] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x10594d3a0>
+2026-12-11 23:15:00.297 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-12-11 23:15:00.297 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-12-11 23:15:00.300 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-12-11 23:15:00.302 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-12-11 23:15:00.302 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-12-11 23:15:00.303 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-12-11 23:15:00.303 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneRenderingEnvironmentClientSettings> on FBSSceneClientSettings
+2026-12-11 23:15:00.305 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-12-11 23:15:00.305 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-12-11 23:15:00.305 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2026-12-11 23:15:00.306 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2026-12-11 23:15:00.307 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-12-11 23:15:00.307 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-12-11 23:15:00.308 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-12-11 23:15:00.309 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-12-11 23:15:00.310 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-12-11 23:15:00.311 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingEventDeferringSettings> on FBSSceneSettings
+2026-12-11 23:15:00.312 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-12-11 23:15:00.312 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-12-11 23:15:00.313 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-12-11 23:15:00.313 Df ZenAlarm[7787:7211] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1059f8500> for initial
+2026-12-11 23:15:00.313 Df ZenAlarm[7787:721a] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-12-11 23:15:00.313 Df ZenAlarm[7787:7220] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-12-11 23:15:00.314 Df ZenAlarm[7787:7211] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x1059f8500> for CADisplay KVO
+2026-12-11 23:15:00.316 Df ZenAlarm[7787:7220] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-12-11 23:15:00.319 Df ZenAlarm[7787:7211] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-12-11 23:15:00.321 Df ZenAlarm[7787:7211] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-12-11 23:15:00.323 Df ZenAlarm[7787:7220] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-12-11 23:15:00.324 Df ZenAlarm[7787:7220] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-12-11 23:15:00.324 Df ZenAlarm[7787:7220] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-12-11 23:15:00.329 Df ZenAlarm[7787:7211] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-12-11 23:15:00.329 Df ZenAlarm[7787:7211] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 23:15:00.329 Df ZenAlarm[7787:7211] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 23:15:00.329 Df ZenAlarm[7787:7211] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-12-11 23:15:00.331 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-12-11 23:15:00.334 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-12-11 23:15:00.334 Df ZenAlarm[7787:7211] [com.apple.UIKit:EventBus] Event Timing Profile for Touch: not found, path="/System/Library/EventTimingProfiles/Sim.Touch.plist"
+2026-12-11 23:15:00.335 Df ZenAlarm[7787:7211] [com.apple.UIKit:EventBus] Event Timing Profile for Pencil: not found, path="/System/Library/EventTimingProfiles/Sim.Pencil.plist"
+2026-12-11 23:15:00.335 Df ZenAlarm[7787:7211] [com.apple.UIKit:UpdateScheduler] Selected display: name=LCD (PurpleMain), id=1
+2026-12-11 23:15:00.342 Df ZenAlarm[7787:7211] [com.apple.xpc:connection] [0x1059f8b40] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-12-11 23:15:00.359 A  ZenAlarm[7787:7221] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:15:00.426 Df ZenAlarm[7787:7211] [com.apple.BoardServices:XPCErrors] [C:2] Alloc com.apple.backboard.hid-services.xpc
+2026-12-11 23:15:00.426 Df ZenAlarm[7787:7211] [com.apple.xpc:connection] [0x1059f8dc0] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-11 23:15:00.430 Df ZenAlarm[7787:7211] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-12-11 23:15:00.434 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-12-11 23:15:00.434 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason added: 13; deactivation reasons: 2080 -> 10272; animating application lifecycle event: 1
+2026-12-11 23:15:00.435 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 2 -> 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.438 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.439 Df ZenAlarm[7787:7211] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x105ac92d0>; with scene: <UIWindowScene: 0x105328a20>
+2026-12-11 23:15:00.439 Df ZenAlarm[7787:7211] [com.apple.BacklightServices:scenes] 0x10582b2a0 setDelegate:<0x10582b210 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:15:00.441 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.441 Df ZenAlarm[7787:7211] [com.apple.UIKit:EventDeferring] [0x105ac9650] Initialized with scene: <UIWindowScene: 0x105328a20>; behavior: <_UIEventDeferringBehavior_iOS: 0x105bb14c0>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-12-11 23:15:00.455 Df ZenAlarm[7787:7211] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x105851b60; process scope; status: none> was:none
+2026-12-11 23:15:00.455 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPad to LastOneWins
+2026-12-11 23:15:00.455 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.456 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.458 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.472 Df ZenAlarm[7787:721b] [com.apple.BackBoard:EventDelivery] BKSHIDEventObserver - connection activation
+2026-12-11 23:15:00.475 Df ZenAlarm[7787:7216] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-12-11 23:15:00.562 Df ZenAlarm[7787:7211] [com.apple.UIKit:PointerLockState] preferredPointerLockStatus updated: scene: <UIWindowScene: 0x105328a20; role: UIWindowSceneSessionRoleApplication; persistentIdentifier: 45977509-2C55-498A-AD1C-4954FEEA0E95; activationState: UISceneActivationStateUnattached>; viewController: <_TtGC7SwiftUI19UIHostingControllerGVS_15ModifiedContentVS_7AnyViewVS_12RootModifier__: 0x105a30000>; preferredPointerLockStatus: _UIPointerLockStatusUnlocked
+2026-12-11 23:15:00.576 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-12-11 23:15:00.576 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x105328a20: Window became key in scene: UIWindow: 0x105a28400; contextId: 0xE2AB5704: reason: UIWindowScene: 0x105328a20: Window requested to become key in scene: 0x105a28400
+2026-12-11 23:15:00.576 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x105328a20; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x105a28400; reason: UIWindowScene: 0x105328a20: Window requested to become key in scene: 0x105a28400
+2026-12-11 23:15:00.577 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x105a28400; contextId: 0xE2AB5704; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Acom.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:15:00.577 Df ZenAlarm[7787:7211] [com.apple.UIKit:EventDeferring] [0x105ac9650] Begin local event deferring requested for token: 0x105853d80; environments: 1; reason: UIWindowScene: 0x105328a20: Begin event deferring in keyboardFocus for window: 0x105a28400
+2026-12-11 23:15:00.581 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.591 Df ZenAlarm[7787:7211] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:15:00.593 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 13; deactivation reasons: 10272
+2026-12-11 23:15:00.594 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 10272
+2026-12-11 23:15:00.594 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 13; deactivation reasons: 10272
+2026-12-11 23:15:00.594 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 10272 -> 14368; animating application lifecycle event: 1
+2026-12-11 23:15:00.596 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 14368 -> 12320; animating application lifecycle event: 1
+2026-12-11 23:15:00.598 Df ZenAlarm[7787:7211] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-12-11 23:15:00.602 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:00.613 A  ZenAlarm[7787:7211] (CoreFoundation) Updating Key-Value Observers Of Preferences
+2026-12-11 23:15:00.635 Df ZenAlarm[7787:7216] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-12-11 23:15:00.635 Df ZenAlarm[7787:7216] [com.apple.xpc:session] [0x105a2ec10] Session created.
+2026-12-11 23:15:00.636 Df ZenAlarm[7787:7216] [com.apple.xpc:session] [0x105a2ec10] Session created from connection [0x10883cb40]
+2026-12-11 23:15:00.641 Df ZenAlarm[7787:7216] [com.apple.xpc:connection] [0x10883cb40] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-12-11 23:15:00.652 Df ZenAlarm[7787:7216] [com.apple.xpc:session] [0x105a2ec10] Session activated
+2026-12-11 23:15:00.791 Df ZenAlarm[7787:7224] [com.apple.BoardServices:XPCErrors] [C:3] Alloc com.apple.PointerUI.pointeruid.service
+2026-12-11 23:15:00.792 Df ZenAlarm[7787:7224] [com.apple.xpc:connection] [0x10883e080] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-12-11 23:15:00.802 Df ZenAlarm[7787:7211] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-11 23:15:00.848 Df ZenAlarm[7787:7216] [com.apple.UserNotifications:Connections] [com.willharrison.zenalarm.preview] Requesting authorization with options 6
+2026-12-11 23:15:00.849 Df ZenAlarm[7787:7216] [com.apple.xpc:connection] [0x108ad12c0] activating connection: mach=true listener=false peer=false name=com.apple.usernotifications.listener
+2026-12-11 23:15:01.035 Df ZenAlarm[7787:7211] [com.apple.xpc:connection] [0x108b63ac0] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-11 23:15:01.041 Df ZenAlarm[7787:7211] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [3C9DC1AF-1A72-4080-81D8-75ECB33A1B79] (reporting strategy default)>
+2026-12-11 23:15:01.041 Df ZenAlarm[7787:7211] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [E3BB8C3E-2F5B-47D3-9A76-1B830439E574] (reporting strategy default)>
+2026-12-11 23:15:01.041 Df ZenAlarm[7787:7211] [com.apple.network:activity] Set activity <nw_activity 50:1 [3C9DC1AF-1A72-4080-81D8-75ECB33A1B79] (reporting strategy default)> as the global parent
+2026-12-11 23:15:01.041 Df ZenAlarm[7787:7211] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-11 23:15:01.041 Df ZenAlarm[7787:7211] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x1058897c0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 533 (elapsed = 0), _expireHandler: (null)
+2026-12-11 23:15:01.041 Df ZenAlarm[7787:7211] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x10530c760> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x1058897c0>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 533 (elapsed = 0))
+2026-12-11 23:15:01.041 Df ZenAlarm[7787:7211] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x10530c760> for task identifier: 1
+2026-12-11 23:15:01.043 Df ZenAlarm[7787:7211] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-11 23:15:01.043 Df ZenAlarm[7787:7211] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:15:01.043 Df ZenAlarm[7787:7211] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 2, <UIWindowScene: 0x105328a20> (45977509-2C55-498A-AD1C-4954FEEA0E95)
+2026-12-11 23:15:01.047 A  ZenAlarm[7787:7224] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:15:01.048 Df ZenAlarm[7787:7211] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-11 23:15:01.049 Df ZenAlarm[7787:7211] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:15:01.049 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 13; deactivation reasons: 12320
+2026-12-11 23:15:01.049 Df ZenAlarm[7787:7211] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 12320 -> 12288; animating application lifecycle event: 0
+2026-12-11 23:15:01.050 Df ZenAlarm[7787:7211] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-11 23:15:01.051 Df ZenAlarm[7787:7211] [com.apple.xpc:connection] [0x108b60280] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-11 23:15:01.054 Df ZenAlarm[7787:7211] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-11 23:15:01.057 A  ZenAlarm[7787:7216] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:15:01.060 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-12-11 23:15:01.060 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for key-window scene responder: <(null): 0x0; > force:Y
+2026-12-11 23:15:01.061 Df ZenAlarm[7787:7211] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-11 23:15:01.062 Df ZenAlarm[7787:7211] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.willharrison.zenalarm.preview-45977509-2C55-498A-AD1C-4954FEEA0E95  persistentID: 45977509-2C55-498A-AD1C-4954FEEA0E95
+2026-12-11 23:15:01.106 Df ZenAlarm[7787:7211] [com.apple.network:activity] <nw_activity 50:1 [3C9DC1AF-1A72-4080-81D8-75ECB33A1B79] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1511ms
+2026-12-11 23:15:01.106 Df ZenAlarm[7787:7211] [com.apple.network:activity] <nw_activity 50:2 [E3BB8C3E-2F5B-47D3-9A76-1B830439E574] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 1512ms
+2026-12-11 23:15:01.106 Df ZenAlarm[7787:7211] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [3C9DC1AF-1A72-4080-81D8-75ECB33A1B79] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-11 23:15:01.106 Df ZenAlarm[7787:7211] [com.apple.network:activity] Unset the global parent activity
+2026-12-11 23:15:01.106 Df ZenAlarm[7787:7211] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-12-11 23:15:01.148 A  ZenAlarm[7787:7216] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:15:01.456 A  ZenAlarm[7787:7216] (RunningBoardServices) didChangeInheritances
+2026-12-11 23:15:50.714 Df log[9692:0] [com.apple.log:] log run noninteractively, parent: 1329 (launchd_sim), args: 'log' 'show' '--last' '3m' '--style' 'compact' '--predicate' 'process CONTAINS "ZenAlarm" OR eventMessage CONTAINS "ZenAlarm"'
