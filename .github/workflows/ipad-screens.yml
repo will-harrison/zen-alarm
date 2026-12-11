@@ -2,6 +2,9 @@ name: iPad preview screenshots
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ipad-preview]
+    paths: ["ipad/**", ".github/workflows/ipad-screens.yml"]
 
 jobs:
   screens:
