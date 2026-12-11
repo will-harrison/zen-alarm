@@ -44,7 +44,7 @@ fun NumberSpinner(value: Int, range: IntRange, format: (Int) -> String = { it.to
         IconButton(onClick = { onChange(if (value >= range.last) range.first else value + 1) }) {
             Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Up")
         }
-        Text(format(value), fontSize = 44.sp, fontWeight = FontWeight.Light, fontFamily = Gabarito)
+        Text(format(value), fontSize = 44.sp, fontFamily = Inconsolata)
         IconButton(onClick = { onChange(if (value <= range.first) range.last else value - 1) }) {
             Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Down")
         }
@@ -60,7 +60,7 @@ fun ExplicitTimePicker(draft: ClockTimeDraft, onChange: (ClockTimeDraft) -> Unit
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NumberSpinner(draft.hour12, 1..12) { onChange(draft.withHour(it)) }
-            Text(":", fontSize = 40.sp, modifier = Modifier.padding(horizontal = 8.dp))
+            Text(":", fontSize = 40.sp, fontFamily = Inconsolata, modifier = Modifier.padding(horizontal = 8.dp))
             NumberSpinner(draft.minute, 0..59, { "%02d".format(it) }) { onChange(draft.copy(minute = it)) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -71,12 +71,12 @@ fun ExplicitTimePicker(draft: ClockTimeDraft, onChange: (ClockTimeDraft) -> Unit
                         onClick = { onChange(draft.copy(meridiem = m)) },
                         colors = ButtonDefaults.buttonColors(containerColor = ZenColors.tint),
                         modifier = Modifier.weight(1f).height(52.dp),
-                    ) { Text(m.label, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                    ) { Text(m.label, fontWeight = FontWeight.Bold, fontSize = 18.sp, fontFamily = Inconsolata) }
                 } else {
                     OutlinedButton(
                         onClick = { onChange(draft.copy(meridiem = m)) },
                         modifier = Modifier.weight(1f).height(52.dp),
-                    ) { Text(m.label, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                    ) { Text(m.label, fontWeight = FontWeight.Bold, fontSize = 18.sp, fontFamily = Inconsolata) }
                 }
             }
         }

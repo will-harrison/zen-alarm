@@ -84,7 +84,7 @@ fun AlarmsScreen() {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Snoozed · ${sn.label}", fontWeight = FontWeight.SemiBold)
-                            Text("Rings again at " + timeText(sn.until), style = MaterialTheme.typography.bodySmall)
+                            Text(monoNumbers("Rings again at " + timeText(sn.until)), style = MaterialTheme.typography.bodySmall)
                         }
                         Button(
                             onClick = { Repository.update { s -> s.copy(snoozes = s.snoozes.filter { it.key != sn.key }) } },
@@ -154,8 +154,8 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
         ) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text("${a.time.hour12}:%02d".format(a.time.minute), fontSize = 40.sp, fontWeight = FontWeight.Light, fontFamily = Gabarito)
-                    Text(" " + a.time.meridiem.label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
+                    Text("${a.time.hour12}:%02d".format(a.time.minute), fontSize = 44.sp, fontFamily = Inconsolata)
+                    Text(" " + a.time.meridiem.label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = Inconsolata, modifier = Modifier.padding(bottom = 6.dp))
                     if (a.pinned) Icon(Icons.Default.Star, contentDescription = "Pinned", tint = ZenColors.snooze)
                 }
                 Text(
@@ -166,10 +166,10 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                 val skip = Planner.skipStatus(a, now, zone)
                 val silenced = a.silencedThrough?.takeIf { it.isAfter(now) }
                 when {
-                    skip != null -> Text(skip, color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
-                    silenced != null -> Text("Silenced until ${timeText(silenced)}", style = MaterialTheme.typography.bodySmall)
+                    skip != null -> Text(monoNumbers(skip), color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
+                    silenced != null -> Text(monoNumbers("Silenced until ${timeText(silenced)}"), style = MaterialTheme.typography.bodySmall)
                     a.enabled -> Planner.nextRing(a, now, zone)?.let {
-                        Text("Rings " + Format.relative(now, it.toInstant()), style = MaterialTheme.typography.bodySmall)
+                        Text(monoNumbers("Rings " + Format.relative(now, it.toInstant())), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -289,7 +289,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                 if (result != null) {
                     Planner.nextRing(result, Instant.now(), Repository.zone)?.let {
                         Text(
-                            Format.confirmation(it, result.time, Instant.now()), color = ZenColors.tint,
+                            monoNumbers(Format.confirmation(it, result.time, Instant.now())), color = ZenColors.tint,
                             fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp),
                         )
                     }

@@ -52,12 +52,12 @@ struct CountdownRow: View {
             HStack {
                 Text(countdown.label.isEmpty ? "Zen countdown" : countdown.label).font(.zen(.headline, semibold: true))
                 Spacer()
-                Text(Format.relative(from: now, to: countdown.end)).foregroundStyle(.secondary)
+                Text(monoNumbers: Format.relative(from: now, to: countdown.end)).foregroundStyle(.secondary)
             }
             ChimeStrip(chimes: chimes, start: countdown.start, end: countdown.end, now: now)
                 .frame(height: 18)
-            Text("Rings \(countdown.end.formatted(date: .abbreviated, time: .shortened))"
-                 + (next.map { " · next chime \($0.formatted(date: .omitted, time: .shortened))" } ?? ""))
+            Text(monoNumbers: "Rings \(countdown.end.formatted(date: .abbreviated, time: .shortened))"
+                 + (next.map { " · next chime \($0.formatted(date: .omitted, time: .shortened))" } ?? ""), style: .footnote)
                 .font(.zen(.footnote)).foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)

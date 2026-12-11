@@ -10,13 +10,13 @@ struct ExplicitTimePicker: View {
         VStack(spacing: 12) {
             HStack(spacing: 0) {
                 Picker("Hour", selection: Binding(get: { draft.hour12 }, set: { draft.setHour($0) })) {
-                    ForEach(1...12, id: \.self) { Text("\($0)").tag($0) }
+                    ForEach(1...12, id: \.self) { Text("\($0)").font(.zenMono(.title2)).tag($0) }
                 }
                 .pickerStyle(.wheel)
                 .frame(maxWidth: 90)
-                Text(":").font(.zen(.title))
+                Text(":").font(.zenMono(.title))
                 Picker("Minute", selection: $draft.minute) {
-                    ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).tag($0) }
+                    ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(.zenMono(.title2)).tag($0) }
                 }
                 .pickerStyle(.wheel)
                 .frame(maxWidth: 90)
@@ -134,7 +134,7 @@ struct AlarmEditor: View {
                 Section {
                     ExplicitTimePicker(draft: $draft)
                     if let a = result, let next = Planner.nextRing(of: a, after: Date(), calendar: model.calendar) {
-                        Text(Format.confirmation(fire: next, time: a.time, now: Date(), calendar: model.calendar))
+                        Text(monoNumbers: Format.confirmation(fire: next, time: a.time, now: Date(), calendar: model.calendar), style: .callout, semibold: true)
                             .font(.zen(.callout, semibold: true))
                             .foregroundStyle(ZenStyle.tint)
                             .frame(maxWidth: .infinity, alignment: .center)

@@ -120,7 +120,10 @@ Carried over from the original Expo version of this repo.
 
 - **Fonts:** Montserrat for screen titles and section headers (section headers
   uppercase at 50% opacity, like the old `Title` component); Gabarito for
-  everything else. Both are SIL Open Font License; see `fonts/`.
+  everything else. **Inconsolata** (monospace) for numbers: times, durations,
+  countdowns and picker digits on their own, and numbers inside sentences too
+  ("Rings again at **7:19 AM**", "Ends at **10:42 AM** · **35** min"), where the
+  words stay in Gabarito. All three are SIL Open Font License; see `fonts/`.
 - **Colors:** light mode uses the Tally palette (`will-harrison/tally`,
   `index.html`); dark mode keeps the original Expo theme (`app/constants/theme.ts`).
 

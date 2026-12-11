@@ -125,9 +125,9 @@ struct AlarmRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(alarm.time.hour12):\(String(format: "%02d", alarm.time.minute))")
-                        .font(.zen(size: 40, relativeTo: .largeTitle))
+                        .font(.zenMono(size: 44, relativeTo: .largeTitle))
                     Text(alarm.time.meridiem.label)
-                        .font(.zen(.title3, semibold: true))
+                        .font(.zenMono(.title3, semibold: true))
                     if alarm.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                 }
                 Text([alarm.label.isEmpty ? nil : alarm.label,
@@ -138,15 +138,15 @@ struct AlarmRow: View {
                     .font(.zen(.subheadline))
                     .foregroundStyle(.secondary)
                 if let skip = Planner.skipStatus(of: alarm, now: now, calendar: cal) {
-                    Label(skip, systemImage: "calendar.badge.minus")
+                    Label { Text(monoNumbers: skip, style: .footnote, semibold: true) } icon: { Image(systemName: "calendar.badge.minus") }
                         .font(.zen(.footnote, semibold: true))
                         .foregroundStyle(.indigo)
                 } else if let silenced = alarm.silencedThrough, silenced > now {
-                    Label("Silenced until \(silenced.formatted(date: .omitted, time: .shortened))", systemImage: "bell.slash")
+                    Label { Text(monoNumbers: "Silenced until \(silenced.formatted(date: .omitted, time: .shortened))", style: .footnote) } icon: { Image(systemName: "bell.slash") }
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)
                 } else if alarm.enabled, let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
-                    Text("Rings " + Format.relative(from: now, to: next))
+                    Text(monoNumbers: "Rings " + Format.relative(from: now, to: next), style: .footnote)
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)
                 }
@@ -170,7 +170,7 @@ struct SnoozeBanner: View {
             VStack(alignment: .leading) {
                 Text("Snoozed · \(snooze.label)").font(.zen(.headline, semibold: true))
                 if let until = snooze.until {
-                    Text("Rings again at \(until.formatted(date: .omitted, time: .shortened))")
+                    Text(monoNumbers: "Rings again at \(until.formatted(date: .omitted, time: .shortened))", style: .subheadline)
                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
                 }
             }

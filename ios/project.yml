@@ -42,7 +42,7 @@ targets:
         UIBackgroundModes: [audio, fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.willharrison.zenalarm.refresh]
         ITSAppUsesNonExemptEncryption: false
-        UIAppFonts: [Gabarito_400Regular.ttf, Gabarito_600SemiBold.ttf, Montserrat_400Regular.ttf]
+        UIAppFonts: [Gabarito_400Regular.ttf, Gabarito_600SemiBold.ttf, Montserrat_400Regular.ttf, Inconsolata_400Regular.ttf, Inconsolata_600SemiBold.ttf]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.willharrison.zenalarm

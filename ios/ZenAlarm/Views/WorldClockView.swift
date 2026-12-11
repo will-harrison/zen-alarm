@@ -16,12 +16,12 @@ struct WorldClockView: View {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(place.name).font(.zen(.headline, semibold: true))
-                                Text(offsetText(place.timeZone, now: context.date))
+                                Text(monoNumbers: offsetText(place.timeZone, now: context.date), style: .subheadline)
                                     .font(.zen(.subheadline)).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Text(time(in: place.timeZone, now: context.date))
-                                .font(.zen(size: 34, relativeTo: .largeTitle))
+                                .font(.zenMono(size: 36, relativeTo: .largeTitle))
                         }
                     }
                     .onDelete { model.deletePlaces(at: $0) }

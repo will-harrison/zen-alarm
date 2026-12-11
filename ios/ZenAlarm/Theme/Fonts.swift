@@ -47,3 +47,30 @@ struct ZenHeader: View {
             .foregroundStyle(ZenStyle.text.opacity(0.5))
     }
 }
+
+// MARK: Numbers in Inconsolata
+
+extension Font {
+    /// Inconsolata, for numbers shown on their own (times, durations, countdowns).
+    static func zenMono(_ style: Font.TextStyle, semibold: Bool = false) -> Font {
+        .custom(semibold ? "Inconsolata-SemiBold" : "Inconsolata-Regular", size: style.zenSize, relativeTo: style)
+    }
+
+    static func zenMono(size: CGFloat, semibold: Bool = false, relativeTo style: Font.TextStyle = .body) -> Font {
+        .custom(semibold ? "Inconsolata-SemiBold" : "Inconsolata-Regular", size: size, relativeTo: style)
+    }
+}
+
+extension Text {
+    /// Text whose numbers (and times like "3:00 AM") are set in Inconsolata while
+    /// the words keep the surrounding font. Pass the same style as the `.font` you apply.
+    init(monoNumbers string: String, style: Font.TextStyle = .body, semibold: Bool = false) {
+        var attributed = AttributedString(string)
+        for range in string.ranges(of: /\d+(?:[:.]\d+)*(?:\s(?:AM|PM))?/) {
+            if let r = Range(range, in: attributed) {
+                attributed[r].font = .zenMono(style, semibold: semibold)
+            }
+        }
+        self.init(attributed)
+    }
+}

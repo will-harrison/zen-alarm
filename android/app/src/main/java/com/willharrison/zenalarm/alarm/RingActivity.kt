@@ -27,7 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.willharrison.zenalarm.ui.Gabarito
+import com.willharrison.zenalarm.ui.Inconsolata
+import com.willharrison.zenalarm.ui.monoNumbers
 import com.willharrison.zenalarm.ui.ZenColors
 import com.willharrison.zenalarm.ui.ZenTheme
 import java.time.LocalTime
@@ -52,7 +53,7 @@ class RingActivity : ComponentActivity() {
     private fun RingScreen(r: Ringing) {
         Box(Modifier.fillMaxSize().background(ZenColors.night), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                Text(LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a")), color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Light, fontFamily = Gabarito)
+                Text(LocalTime.now().format(DateTimeFormatter.ofPattern("h:mm a")), color = Color.White, fontSize = 64.sp, fontFamily = Inconsolata)
                 Spacer(Modifier.height(8.dp))
                 Text(r.label, color = Color.White.copy(alpha = 0.85f), fontSize = 24.sp)
                 Spacer(Modifier.height(64.dp))
@@ -63,7 +64,7 @@ class RingActivity : ComponentActivity() {
                             colors = ButtonDefaults.buttonColors(containerColor = ZenColors.snooze),
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier.weight(1f).height(88.dp),
-                        ) { Text("Snooze ${r.snoozeMinutes} min", fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
+                        ) { Text(monoNumbers("Snooze ${r.snoozeMinutes} min"), fontSize = 20.sp, fontWeight = FontWeight.SemiBold) }
                     } else {
                         Spacer(Modifier.weight(1f))
                     }

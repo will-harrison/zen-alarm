@@ -55,8 +55,9 @@ struct TimersView: View {
                     // Always shows when the timer will end, updating live.
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         if let end = plannedEnd(now: context.date) {
-                            Text(TimerEnd.endsText(at: end, now: context.date, calendar: model.calendar)
-                                 + " · " + TimerRecents.format(end.timeIntervalSince(context.date).rounded()))
+                            Text(monoNumbers: TimerEnd.endsText(at: end, now: context.date, calendar: model.calendar)
+                                 + " · " + TimerRecents.format(end.timeIntervalSince(context.date).rounded()),
+                                 style: .callout, semibold: true)
                                 .font(.zen(.callout, semibold: true))
                                 .foregroundStyle(ZenStyle.tint)
                                 .frame(maxWidth: .infinity, alignment: .center)
@@ -82,7 +83,7 @@ struct TimersView: View {
                         ForEach(recents) { r in
                             HStack {
                                 VStack(alignment: .leading) {
-                                    Text(r.durationText).font(.zen(.title3, semibold: true))
+                                    Text(r.durationText).font(.zenMono(.title3, semibold: true))
                                     if !r.label.isEmpty { Text(r.label).font(.zen(.subheadline)).foregroundStyle(.secondary) }
                                 }
                                 if r.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
@@ -117,7 +118,7 @@ struct TimersView: View {
 
     private func wheel(_ unit: String, _ range: Range<Int>, _ value: Binding<Int>) -> some View {
         Picker(unit, selection: value) {
-            ForEach(range, id: \.self) { Text("\($0) \(unit)").tag($0) }
+            ForEach(range, id: \.self) { Text("\($0) \(unit)").font(.zenMono(.title3)).tag($0) }
         }
         .pickerStyle(.wheel)
     }
@@ -132,17 +133,17 @@ struct ActiveTimerRow: View {
         HStack {
             VStack(alignment: .leading) {
                 if state == .paused || timer.pausedAt != nil {
-                    Text(TimerRecents.format(max(timer.remaining(at: Date()), 0)) + " · paused")
-                        .font(.zen(.title2).monospacedDigit())
+                    Text(monoNumbers: TimerRecents.format(max(timer.remaining(at: Date()), 0)) + " · paused", style: .title2)
+                        .font(.zen(.title2))
                 } else if state == .alerting {
                     Text("Ringing").font(.zen(.title2)).foregroundStyle(ZenStyle.stopColor)
                 } else {
                     Text(timerInterval: Date()...max(timer.endDate, Date()), countsDown: true)
-                        .font(.zen(.title2).monospacedDigit())
+                        .font(.zenMono(.title2))
                 }
-                Text([timer.label.isEmpty ? TimerRecents.format(timer.duration) : timer.label,
+                Text(monoNumbers: [timer.label.isEmpty ? TimerRecents.format(timer.duration) : timer.label,
                       timer.pausedAt == nil ? TimerEnd.endsText(at: timer.endDate, now: Date(), calendar: model.calendar) : nil]
-                    .compactMap { $0 }.joined(separator: " · "))
+                    .compactMap { $0 }.joined(separator: " · "), style: .subheadline)
                     .font(.zen(.subheadline)).foregroundStyle(.secondary)
             }
             Spacer()

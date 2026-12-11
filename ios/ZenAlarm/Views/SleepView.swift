@@ -20,13 +20,13 @@ struct SleepView: View {
                     Section(header: ZenHeader("Tracking")) {
                         TimelineView(.periodic(from: .now, by: 60)) { _ in
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("Since \(s.start.formatted(date: .omitted, time: .shortened))").font(.zen(.headline, semibold: true))
+                                Text(monoNumbers: "Since \(s.start.formatted(date: .omitted, time: .shortened))", style: .headline, semibold: true).font(.zen(.headline, semibold: true))
                                 if let t = s.smartWakeTarget {
                                     Text("Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))")
                                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
                                 }
                                 ActivityGraph(minutes: s.minutes).frame(height: 80)
-                                Text("\(s.snoreEpisodes.count) snoring episodes so far").font(.zen(.footnote))
+                                Text(monoNumbers: "\(s.snoreEpisodes.count) snoring episodes so far", style: .footnote).font(.zen(.footnote))
                             }
                         }
                         Button("I'm awake: stop tracking", role: .destructive) { Task { await tracker.stop() } }
@@ -67,7 +67,7 @@ struct SleepView: View {
                                 HStack {
                                     Text(s.start.formatted(date: .abbreviated, time: .shortened)).font(.zen(.headline, semibold: true))
                                     Spacer()
-                                    Text(TimerRecents.format(s.duration)).foregroundStyle(.secondary)
+                                    Text(TimerRecents.format(s.duration)).font(.zenMono(.body)).foregroundStyle(.secondary)
                                 }
                                 ActivityGraph(minutes: s.minutes).frame(height: 50)
                                 Text("\(s.snoreEpisodes.count) snoring episodes"

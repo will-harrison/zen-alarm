@@ -117,11 +117,11 @@ fun TimersScreen() {
             val remaining = t.pausedRemainingSec ?: maxOf(0, Duration.between(now, t.endsAt).seconds)
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(TimerRecents.format(remaining) + if (t.pausedRemainingSec != null) " · paused" else "", fontSize = 28.sp)
+                    Text(monoNumbers(TimerRecents.format(remaining) + if (t.pausedRemainingSec != null) " · paused" else ""), fontSize = 28.sp)
                     Text(
-                        listOfNotNull(t.label.ifBlank { TimerRecents.format(t.durationSec) },
+                        monoNumbers(listOfNotNull(t.label.ifBlank { TimerRecents.format(t.durationSec) },
                             if (t.pausedRemainingSec == null) TimerEnd.endsText(t.endsAt, now, Repository.zone) else null)
-                            .joinToString(" · "),
+                            .joinToString(" · ")),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -157,7 +157,7 @@ fun TimersScreen() {
             // Always shows when the timer will end, updating every second.
             plannedEnd(now)?.let { end ->
                 Text(
-                    TimerEnd.endsText(end, now, Repository.zone) + " · " + TimerRecents.format(Duration.between(now, end).seconds),
+                    monoNumbers(TimerEnd.endsText(end, now, Repository.zone) + " · " + TimerRecents.format(Duration.between(now, end).seconds)),
                     color = ZenColors.tint, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 )
@@ -180,7 +180,7 @@ fun TimersScreen() {
             items(recents, key = { "r" + it.key }) { r ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(TimerRecents.format(r.durationSec), fontSize = 20.sp)
+                        Text(TimerRecents.format(r.durationSec), fontSize = 20.sp, fontFamily = Inconsolata)
                         if (r.label.isNotBlank()) Text(r.label, style = MaterialTheme.typography.bodySmall)
                     }
                     IconButton(onClick = {
@@ -217,11 +217,11 @@ fun ZenScreen() {
                 Column(Modifier.padding(12.dp)) {
                     Row {
                         Text(c.label.ifBlank { "Zen countdown" }, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                        Text(Format.relative(now, c.end))
+                        Text(monoNumbers(Format.relative(now, c.end)))
                     }
                     ChimeStrip(c, now)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Rings " + c.end.atZone(Repository.zone).format(DateTimeFormatter.ofPattern("EEE MMM d, h:mm a")),
+                        Text(monoNumbers("Rings " + c.end.atZone(Repository.zone).format(DateTimeFormatter.ofPattern("EEE MMM d, h:mm a"))),
                             Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                         TextButton(onClick = { Repository.update { st -> st.copy(countdowns = st.countdowns.filter { it.id != c.id }) } }) {
                             Text("Delete", color = ZenColors.stop)
@@ -319,7 +319,7 @@ fun SleepScreen() {
         Text("Sleep", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 12.dp))
         val l = live
         if (l != null) {
-            Text("Tracking since ${timeText(l.start)}", fontWeight = FontWeight.SemiBold)
+            Text(monoNumbers("Tracking since ${timeText(l.start)}"), fontWeight = FontWeight.SemiBold)
             l.target?.let { Text("Smart wake between ${timeText(it.minus(l.window))} and ${timeText(it)}") }
             ActivityBars(l.minutes)
             Text("${SmartWake.snoreEpisodes(l.minutes)} snoring episodes so far", style = MaterialTheme.typography.bodySmall)
@@ -404,9 +404,9 @@ fun WorldScreen() {
                 Column(Modifier.weight(1f)) {
                     Text(p.name, fontWeight = FontWeight.SemiBold)
                     val diffH = (local.offset.totalSeconds - now.atZone(Repository.zone).offset.totalSeconds) / 3600.0
-                    Text(if (diffH == 0.0) "Same time" else "%+.1f h".format(diffH).replace(".0", ""), style = MaterialTheme.typography.bodySmall)
+                    Text(monoNumbers(if (diffH == 0.0) "Same time" else "%+.1f h".format(diffH).replace(".0", "")), style = MaterialTheme.typography.bodySmall)
                 }
-                Text(local.format(DateTimeFormatter.ofPattern("h:mm a")), fontSize = 30.sp, fontWeight = FontWeight.Light, fontFamily = Gabarito)
+                Text(local.format(DateTimeFormatter.ofPattern("h:mm a")), fontSize = 32.sp, fontFamily = Inconsolata)
                 IconButton(onClick = { Repository.update { st -> st.copy(places = st.places.filter { it.id != p.id }) } }) {
                     Icon(Icons.Default.Close, "Remove")
                 }
