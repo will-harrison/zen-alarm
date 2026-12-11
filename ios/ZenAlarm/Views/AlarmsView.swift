@@ -16,6 +16,7 @@ struct AlarmsView: View {
                     Section {
                         ForEach(model.state.snoozes, id: \.osID) { snooze in
                             SnoozeBanner(snooze: snooze)
+                                .listRowBackground(ZenStyle.highlight)
                         }
                     }
                 }
@@ -28,6 +29,7 @@ struct AlarmsView: View {
                                 Spacer()
                                 Button("I'm up") { Task { await model.imUp(wakeSetID: set) } }
                                     .buttonStyle(.borderedProminent)
+                                    .tint(ZenStyle.success)
                             }
                         }
                     }
@@ -56,6 +58,8 @@ struct AlarmsView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle("Alarms")
             .toolbar {
                 Button {
@@ -193,6 +197,8 @@ struct SkipDaysSheet: View {
                         .font(.zen(.footnote)).foregroundStyle(.secondary)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle("Skip dates")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

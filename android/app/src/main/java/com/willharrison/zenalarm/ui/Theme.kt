@@ -13,8 +13,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.willharrison.zenalarm.R
 
-// Colors and fonts carried over from the Expo version (app/constants/theme.ts,
-// Montserrat titles, Gabarito text).
+// Fonts carried over from the Expo version (Montserrat titles, Gabarito text).
+// Light colors come from the Tally palette (will-harrison/tally, index.html :root);
+// dark colors keep the original Expo theme (app/constants/theme.ts).
 
 val Gabarito = FontFamily(
     Font(R.font.gabarito_regular, FontWeight.Normal),
@@ -24,13 +25,22 @@ val Gabarito = FontFamily(
 val Montserrat = FontFamily(Font(R.font.montserrat_regular, FontWeight.Normal))
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0A7EA4), onPrimary = Color.White,
-    background = Color.White, onBackground = Color(0xFF11181C),
-    surface = Color.White, onSurface = Color(0xFF11181C),
-    onSurfaceVariant = Color(0xFF687076),
+    primary = Color(0xFF1D3A5A), onPrimary = Color.White,              // Tally navy
+    secondary = Color(0xFF2A6FB0), onSecondary = Color.White,          // Tally link blue
+    tertiary = Color(0xFF4C8A1A), onTertiary = Color.White,            // Tally green
+    primaryContainer = Color(0xFFCDD5EA), onPrimaryContainer = Color(0xFF1D3A5A), // Tally hero band
+    background = Color(0xFFF7F8FA), onBackground = Color(0xFF1F2A37),
+    surface = Color(0xFFFFFFFF), onSurface = Color(0xFF1F2A37),
+    surfaceVariant = Color(0xFFECEEF5), onSurfaceVariant = Color(0xFF6B7583),
+    outline = Color(0xFFE2E5EA),
+    error = Color(0xFFB4462F), onError = Color.White,
 )
 private val DarkColors = darkColorScheme(
-    primary = Color.White, onPrimary = Color(0xFF151718),
+    primary = Color(0xFF0A7EA4), onPrimary = Color.White,
+    secondary = Color.White, onSecondary = Color(0xFF151718),
+    tertiary = Color(0xFF6FB43A), onTertiary = Color(0xFF151718),
+    primaryContainer = Color(0xFF1F2A37), onPrimaryContainer = Color(0xFFECEDEE),
+    error = Color(0xFFDC2626), onError = Color.White,
     background = Color(0xFF151718), onBackground = Color(0xFFECEDEE),
     surface = Color(0xFF151718), onSurface = Color(0xFFECEDEE),
     onSurfaceVariant = Color(0xFF9BA1A6),

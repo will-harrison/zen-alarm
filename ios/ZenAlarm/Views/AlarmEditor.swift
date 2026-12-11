@@ -194,6 +194,8 @@ struct AlarmEditor: View {
                     Toggle("Pin (never auto-remove)", isOn: $pinned)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle(isNew ? "New Alarm" : "Edit Alarm")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

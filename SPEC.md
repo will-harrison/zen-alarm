@@ -121,18 +121,25 @@ Carried over from the original Expo version of this repo.
 - **Fonts:** Montserrat for screen titles and section headers (section headers
   uppercase at 50% opacity, like the old `Title` component); Gabarito for
   everything else. Both are SIL Open Font License; see `fonts/`.
-- **Colors** (from the old `app/constants/theme.ts`):
+- **Colors:** light mode uses the Tally palette (`will-harrison/tally`,
+  `index.html`); dark mode keeps the original Expo theme (`app/constants/theme.ts`).
 
-| Role | Light | Dark |
+| Role | Light (Tally) | Dark (Expo) |
 |---|---|---|
-| Tint (text, icons) | `#0a7ea4` | `#ffffff` |
-| Text | `#11181C` | `#ECEDEE` |
-| Background | `#ffffff` | `#151718` |
-| Icon | `#687076` | `#9BA1A6` |
+| Buttons, selected controls | `#1d3a5a` navy | `#0a7ea4` |
+| Tint (links, icons, highlights) | `#2a6fb0` | `#ffffff` |
+| Text | `#1f2a37` | `#ECEDEE` |
+| Page background | `#f7f8fa` | `#151718` |
+| Cards and rows | `#ffffff` | system dark row |
+| Secondary text, icons | `#6b7583` | `#9BA1A6` |
+| Dividers | `#e2e5ea` | system |
+| Snooze banner | `#cdd5ea` | `#1f2a37` |
+| "I'm up" (success) | `#4c8a1a` | `#6fb43a` |
+| Stop | `#b4462f` | `#DC2626` |
+| Snooze | `#F59E0B` | `#F59E0B` |
 
-- Filled buttons and selected controls use `#0a7ea4` in both modes, since a
-  white fill would hide white button text in dark mode.
-- Alert colors, same in both modes: Snooze `#F59E0B`, Stop `#DC2626`.
+- System alerts and the Live Activity use `#2a6fb0`, which reads on the light
+  and dark Lock Screen.
 
 ## Platform limits (cannot be fixed by an app)
 

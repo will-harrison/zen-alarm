@@ -11,17 +11,23 @@ struct ZenMetadata: AlarmMetadata {
     var wakeSetID: String?
 }
 
-/// Theme colors carried over from the Expo version (app/constants/theme.ts).
+/// Light mode uses the Tally palette (will-harrison/tally, index.html :root);
+/// dark mode keeps the original Expo theme (app/constants/theme.ts).
 enum ZenStyle {
-    /// Fill color for buttons and selected controls, both modes (#0a7ea4).
-    static let accent = Color(hex: 0x0A7EA4)
-    /// Tint for text and icons: #0a7ea4 in light mode, white in dark mode.
-    static let tint = Color.dynamic(light: 0x0A7EA4, dark: 0xFFFFFF)
-    static let text = Color.dynamic(light: 0x11181C, dark: 0xECEDEE)
-    static let background = Color.dynamic(light: 0xFFFFFF, dark: 0x151718)
-    static let icon = Color.dynamic(light: 0x687076, dark: 0x9BA1A6)
+    /// Fill for buttons and selected controls: Tally navy / Expo #0a7ea4.
+    static let accent = Color.dynamic(light: 0x1D3A5A, dark: 0x0A7EA4)
+    /// Tint for text and icons: Tally link blue / white.
+    static let tint = Color.dynamic(light: 0x2A6FB0, dark: 0xFFFFFF)
+    static let text = Color.dynamic(light: 0x1F2A37, dark: 0xECEDEE)
+    static let background = Color.dynamic(light: 0xF7F8FA, dark: 0x151718)
+    static let icon = Color.dynamic(light: 0x6B7583, dark: 0x9BA1A6)
+    static let success = Color.dynamic(light: 0x4C8A1A, dark: 0x6FB43A)
+    /// Highlight panel (Tally's hero band) for the snooze banner.
+    static let highlight = Color.dynamic(light: 0xCDD5EA, dark: 0x1F2A37)
+    /// Fixed color for system alerts and the Live Activity (shown on light and dark).
+    static let alertTint = Color(hex: 0x2A6FB0)
     static let snoozeColor = Color(hex: 0xF59E0B)
-    static let stopColor = Color(hex: 0xDC2626)
+    static let stopColor = Color.dynamic(light: 0xB4462F, dark: 0xDC2626)
 
     static let snoozeButton = AlarmButton(text: "Snooze", textColor: snoozeColor, systemImageName: "zzz")
     static let pauseButton = AlarmButton(text: "Pause", textColor: .white, systemImageName: "pause.fill")

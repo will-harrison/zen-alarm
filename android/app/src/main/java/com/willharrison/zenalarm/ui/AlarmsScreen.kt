@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -76,7 +77,10 @@ fun AlarmsScreen() {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             item { Text("Alarms", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 12.dp)) }
             items(state.snoozes, key = { "s" + it.key }) { sn ->
-                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Card(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                ) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Snoozed · ${sn.label}", fontWeight = FontWeight.SemiBold)
@@ -93,7 +97,10 @@ fun AlarmsScreen() {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     val first = state.alarms.filter { it.wakeSetId == set }.minByOrNull { it.time.hour24 * 60 + it.time.minute }
                     Text("Wake-up set from ${first?.time?.display ?: ""}", Modifier.weight(1f))
-                    Button(onClick = { Repository.update { s -> s.copy(alarms = WakeSet.imUp(set, s.alarms, Instant.now())) } }) {
+                    Button(
+                        onClick = { Repository.update { s -> s.copy(alarms = WakeSet.imUp(set, s.alarms, Instant.now())) } },
+                        colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
+                    ) {
                         Text("I'm up")
                     }
                 }

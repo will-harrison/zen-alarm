@@ -28,10 +28,12 @@ import androidx.compose.ui.unit.sp
 import com.willharrison.zenalarm.core.ClockTimeDraft
 import com.willharrison.zenalarm.core.Meridiem
 
+/** Theme-aware colors; see Theme.kt. */
 object ZenColors {
-    val tint = Color(0xFF0A7EA4)        // theme tint from the Expo version
+    val tint: Color @Composable get() = MaterialTheme.colorScheme.primary
+    val success: Color @Composable get() = MaterialTheme.colorScheme.tertiary
+    val stop: Color @Composable get() = MaterialTheme.colorScheme.error
     val snooze = Color(0xFFF59E0B)
-    val stop = Color(0xFFDC2626)
     val night = Color(0xFF151718)       // theme dark background
 }
 

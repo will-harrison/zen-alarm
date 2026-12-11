@@ -27,6 +27,8 @@ struct ZenView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle("Zen")
             .toolbar {
                 Button { creating = true } label: { Image(systemName: "plus") }
@@ -159,6 +161,8 @@ struct CountdownEditor: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle("Zen countdown")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

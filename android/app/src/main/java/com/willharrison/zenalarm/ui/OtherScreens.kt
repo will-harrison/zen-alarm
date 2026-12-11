@@ -237,11 +237,12 @@ fun ZenScreen() {
 @Composable
 private fun ChimeStrip(c: ZenCountdown, now: Instant) {
     val span = Duration.between(c.start, c.end).toMillis().coerceAtLeast(1).toFloat()
+    val tint = ZenColors.tint
     Canvas(Modifier.fillMaxWidth().height(20.dp).padding(vertical = 6.dp)) {
         drawRect(Color.Gray.copy(alpha = 0.2f), size = Size(size.width, 4f), topLeft = Offset(0f, size.height / 2 - 2))
         c.chimes.forEach { t ->
             val x = size.width * Duration.between(c.start, t).toMillis() / span
-            drawCircle(if (t.isAfter(now)) Color.Gray else ZenColors.tint, radius = 8f, center = Offset(x, size.height / 2))
+            drawCircle(if (t.isAfter(now)) Color.Gray else tint, radius = 8f, center = Offset(x, size.height / 2))
         }
     }
 }
@@ -371,12 +372,14 @@ fun SleepScreen() {
 
 @Composable
 private fun ActivityBars(minutes: List<SleepMinute>) {
+    val tint = ZenColors.tint
+    val snooze = ZenColors.snooze
     Canvas(Modifier.fillMaxWidth().height(60.dp).padding(vertical = 4.dp)) {
         if (minutes.isEmpty()) return@Canvas
         val w = size.width / minutes.size
         minutes.forEachIndexed { i, m ->
             val h = (size.height * m.activity.toFloat()).coerceAtLeast(1f)
-            drawRect(if (m.snoring) ZenColors.snooze else ZenColors.tint, topLeft = Offset(i * w, size.height - h), size = Size(w, h))
+            drawRect(if (m.snoring) snooze else tint, topLeft = Offset(i * w, size.height - h), size = Size(w, h))
         }
     }
 }

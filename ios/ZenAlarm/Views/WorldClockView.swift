@@ -27,6 +27,8 @@ struct WorldClockView: View {
                     .onDelete { model.deletePlaces(at: $0) }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle("World")
             .toolbar {
                 Button { adding = true } label: { Image(systemName: "plus") }
@@ -90,6 +92,8 @@ struct PlaceSearch: View {
             .searchable(text: $query, prompt: "Sandpoint, ID")
             .onSubmit(of: .search) { Task { await search() } }
             .overlay { if searching { ProgressView() } }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle("Add place")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

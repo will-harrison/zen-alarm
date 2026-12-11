@@ -109,6 +109,8 @@ struct TimersView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
             .navigationTitle("Timers")
         }
     }

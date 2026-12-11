@@ -48,7 +48,7 @@ final class AlarmScheduler {
             desired[id] = Desired { Self.countdownConfig(countdown, osID: id) }
         }
 
-        let existing = Dictionary(AlarmManager.shared.alarms.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let existing = Dictionary(((try? AlarmManager.shared.alarms) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var kept: Set<UUID> = []
 
         for id in model.state.managedIDs where desired[id] == nil {
@@ -91,7 +91,7 @@ final class AlarmScheduler {
             presentation: presentation,
             metadata: ZenMetadata(kind: alarm.zen == nil ? .alarm : .zen, label: alarm.displayLabel,
                                   wakeSetID: alarm.wakeSetID?.uuidString),
-            tintColor: ZenStyle.accent)
+            tintColor: ZenStyle.alertTint)
         return ZenConfiguration(
             countdownDuration: snooze > 0 ? Alarm.CountdownDuration(preAlert: nil, postAlert: TimeInterval(snooze * 60)) : nil,
             schedule: schedule,
@@ -119,7 +119,7 @@ final class AlarmScheduler {
             schedule: .fixed(c.end),
             attributes: AlarmAttributes(presentation: presentation,
                                         metadata: ZenMetadata(kind: .zen, label: label, wakeSetID: nil),
-                                        tintColor: ZenStyle.accent),
+                                        tintColor: ZenStyle.alertTint),
             stopIntent: AlarmStopIntent(osID: osID.uuidString, specID: ""),
             secondaryIntent: AlarmSnoozeIntent(osID: osID.uuidString, specID: "", label: label, minutes: 5),
             sound: .named("zen-chime.wav"))
@@ -142,7 +142,7 @@ final class AlarmScheduler {
             schedule: nil,
             attributes: AlarmAttributes(presentation: presentation,
                                         metadata: ZenMetadata(kind: .timer, label: title, wakeSetID: nil),
-                                        tintColor: ZenStyle.accent),
+                                        tintColor: ZenStyle.alertTint),
             stopIntent: AlarmStopIntent(osID: id.uuidString, specID: ""),
             secondaryIntent: AlarmSnoozeIntent(osID: id.uuidString, specID: "", label: title, minutes: 1),
             sound: .named("zen-chime.wav"))
@@ -166,7 +166,7 @@ final class AlarmScheduler {
             schedule: .fixed(date),
             attributes: AlarmAttributes(presentation: presentation,
                                         metadata: ZenMetadata(kind: .zen, label: label, wakeSetID: nil),
-                                        tintColor: ZenStyle.accent),
+                                        tintColor: ZenStyle.alertTint),
             stopIntent: AlarmStopIntent(osID: id.uuidString, specID: ""),
             secondaryIntent: AlarmSnoozeIntent(osID: id.uuidString, specID: "", label: label, minutes: 9),
             sound: .named("zen-chime.wav"))
