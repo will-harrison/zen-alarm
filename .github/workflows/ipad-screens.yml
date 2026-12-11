@@ -6,6 +6,9 @@ on:
     branches: [ipad-preview]
     paths: ["ipad/**", ".github/workflows/ipad-screens.yml"]
 
+permissions:
+  contents: write
+
 jobs:
   screens:
     runs-on: macos-26
@@ -40,6 +43,17 @@ jobs:
           xcrun simctl spawn "$SIM" launchctl list | grep -i zenalarm > shots/process.txt || echo "app process not running" > shots/process.txt
           xcrun simctl spawn "$SIM" log show --last 3m --style compact --predicate 'process CONTAINS "ZenAlarm" OR eventMessage CONTAINS "ZenAlarm"' > shots/log.txt || true
           cp -R ~/Library/Logs/DiagnosticReports shots/crashes 2>/dev/null || true
+      - name: Print app status and log tail
+        if: always()
+        run: cat shots/process.txt; tail -40 shots/log.txt || true; ls -R shots/crashes 2>/dev/null | head || true
+      - name: Publish screenshots to the ipad-screens-output branch
+        if: always()
+        run: |
+          cd shots
+          git init -q -b ipad-screens-output
+          git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ipad-screens-output
       - uses: actions/upload-artifact@v4
         if: always()
         with:
