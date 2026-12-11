@@ -1,50 +1,49 @@
-# Welcome to your Expo app 👋
+# ZenAlarm
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A replacement for Apple's Clock app: alarms, timers and a world clock, plus a
+Zen-style progressive alarm (chimes that speed up toward a deadline at any
+time scale) and overnight sleep tracking with smart wake. See [SPEC.md](SPEC.md)
+for every rule and the gripe it fixes.
 
-## Get started
+| | iOS (priority) | Android |
+|---|---|---|
+| Code | `ios/`: Swift, SwiftUI, AlarmKit, iOS 26+ | `android/`: Kotlin, Compose, Android 10+ |
+| Shared rules | `ios/Packages/ZenCore` (unit-tested) | `android/core` (same rules, unit-tested) |
+| Build | GitHub Actions on a cloud Mac, no Mac needed | GitHub Actions on Linux |
+| Install | TestFlight | APK from the workflow run |
 
-1. Install dependencies
+## iOS: getting it on your iPhone (no Mac)
 
-   ```bash
-   npm install
-   ```
+1. **Apple Developer Program** ($99/yr): enroll at developer.apple.com. Approval can take a day or two.
+2. **App Store Connect API key**: App Store Connect → Users and Access →
+   Integrations → App Store Connect API → generate a key with the *App Manager* role.
+   Download the `.p8` file (one chance) and note the Key ID and Issuer ID.
+3. **Create the app record**: App Store Connect → Apps → + → New App, bundle ID
+   `com.willharrison.zenalarm` (register it first under Certificates, IDs & Profiles →
+   Identifiers if it isn't offered), name "ZenAlarm (personal)".
+4. **Repo secrets** (GitHub → Settings → Secrets and variables → Actions):
+   - `ASC_KEY_ID`, `ASC_ISSUER_ID`
+   - `ASC_KEY_P8_BASE64`: the `.p8` file base64-encoded
+   - `APPLE_TEAM_ID`: from developer.apple.com → Membership
+5. **Run it**: Actions → iOS → Run workflow (TestFlight checked). After about 15 minutes
+   the build shows up in the TestFlight app on your phone.
 
-2. Start the app
+Every push also builds and tests the iOS app on a simulator, which needs no Apple account.
 
-   ```bash
-   npx expo start
-   ```
+## Android
 
-In the output, you'll find options to open the app in a
+Every push builds `android/` and runs its tests. The APK is attached to the
+workflow run as `zenalarm-apk`. It's signed with a debug key, which is fine for
+sideloading but must be replaced before any Play Store release.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Known limits
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Siri ("set an alarm for 7") and the Health app's sleep schedule still use Apple's Clock.
+- iOS: Zen build-up chimes are notifications, so they're silent on a muted phone
+  unless sleep tracking is running. The alarm at the end always rings.
+  Android plays chimes on the alarm stream, so they sound even when muted.
+- iOS (26.1+) draws the alert's Stop control itself (a slider on the Lock Screen), so
+  Stop can't be made a button like Snooze there. Android's ringing screen has two
+  matching buttons.
+- Sleep tracking needs the app left running overnight, phone plugged in.
+- "Zen Alarm Clock" is a Now & Zen trademark. Rename before any public release.

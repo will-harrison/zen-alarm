@@ -1,0 +1,199 @@
+import AlarmKit
+import CryptoKit
+import Foundation
+import SwiftUI
+import ZenCore
+
+typealias ZenConfiguration = AlarmManager.AlarmConfiguration<ZenMetadata>
+
+/// Translates the app's alarms into AlarmKit alarms.
+///
+/// Every OS alarm gets a deterministic ID derived from what it should do
+/// (alarm fingerprint + ring date, or "weekly"). Sync computes the desired set,
+/// cancels managed OS alarms that are no longer wanted, and schedules missing
+/// ones. Alarms that are ringing or snoozed are never cancelled mid-flight.
+@MainActor
+final class AlarmScheduler {
+    static let shared = AlarmScheduler()
+
+    private struct Desired {
+        var config: () -> ZenConfiguration
+    }
+
+    func sync(model: AppModel, now: Date) async {
+        guard AlarmManager.shared.authorizationState == .authorized else { return }
+        let cal = model.calendar
+        var desired: [UUID: Desired] = [:]
+
+        for alarm in model.state.alarms {
+            switch Planner.plan(for: alarm, now: now, calendar: cal) {
+            case .none:
+                break
+            case .weekly(let hour, let minute, let days):
+                let id = Self.stableID(alarm.scheduleFingerprint + "|weekly")
+                let schedule = Alarm.Schedule.relative(.init(
+                    time: .init(hour: hour, minute: minute),
+                    repeats: .weekly(days.map(Self.weekday))))
+                desired[id] = Desired { Self.alarmConfig(alarm, osID: id, schedule: schedule) }
+            case .dates(let dates):
+                for date in dates {
+                    let id = Self.stableID(alarm.scheduleFingerprint + "|\(Int(date.timeIntervalSince1970))")
+                    desired[id] = Desired { Self.alarmConfig(alarm, osID: id, schedule: .fixed(date)) }
+                }
+            }
+        }
+
+        for countdown in model.state.countdowns where countdown.end > now {
+            let id = Self.stableID("zen|\(countdown.id.uuidString)|\(Int(countdown.end.timeIntervalSince1970))")
+            desired[id] = Desired { Self.countdownConfig(countdown, osID: id) }
+        }
+
+        let existing = Dictionary(((try? AlarmManager.shared.alarms) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var kept: Set<UUID> = []
+
+        for id in model.state.managedIDs where desired[id] == nil {
+            if let alarm = existing[id], alarm.state == .alerting || alarm.state == .countdown {
+                kept.insert(id)     // ringing or snoozed right now: leave it alone
+                continue
+            }
+            try? AlarmManager.shared.cancel(id: id)
+        }
+
+        for (id, want) in desired where existing[id] == nil {
+            do {
+                _ = try await AlarmManager.shared.schedule(id: id, configuration: want.config())
+            } catch {
+                model.lastError = "Couldn't schedule an alarm: \(error.localizedDescription)"
+            }
+        }
+
+        model.state.managedIDs = Set(desired.keys).union(kept)
+        model.save()
+    }
+
+    // MARK: Configurations
+
+    static func alarmConfig(_ alarm: AlarmSpec, osID: UUID, schedule: Alarm.Schedule) -> ZenConfiguration {
+        let snooze = alarm.snoozeMinutes
+        let alert = AlarmPresentation.Alert(
+            title: LocalizedStringResource(stringLiteral: alarm.displayLabel),
+            secondaryButton: snooze > 0 ? ZenStyle.snoozeButton : nil,
+            secondaryButtonBehavior: snooze > 0 ? .countdown : nil)
+        let presentation = AlarmPresentation(
+            alert: alert,
+            countdown: AlarmPresentation.Countdown(
+                title: LocalizedStringResource(stringLiteral: "Snoozed · \(alarm.displayLabel)"),
+                pauseButton: ZenStyle.pauseButton),
+            paused: AlarmPresentation.Paused(
+                title: LocalizedStringResource(stringLiteral: "Paused · \(alarm.displayLabel)"),
+                resumeButton: ZenStyle.resumeButton))
+        let attributes = AlarmAttributes(
+            presentation: presentation,
+            metadata: ZenMetadata(kind: alarm.zen == nil ? .alarm : .zen, label: alarm.displayLabel,
+                                  wakeSetID: alarm.wakeSetID?.uuidString),
+            tintColor: ZenStyle.alertTint)
+        return ZenConfiguration(
+            countdownDuration: snooze > 0 ? Alarm.CountdownDuration(preAlert: nil, postAlert: TimeInterval(snooze * 60)) : nil,
+            schedule: schedule,
+            attributes: attributes,
+            stopIntent: AlarmStopIntent(osID: osID.uuidString, specID: alarm.id.uuidString),
+            secondaryIntent: snooze > 0
+                ? AlarmSnoozeIntent(osID: osID.uuidString, specID: alarm.id.uuidString,
+                                    label: alarm.displayLabel, minutes: snooze)
+                : nil,
+            sound: .named(alarm.sound))
+    }
+
+    static func countdownConfig(_ c: ZenCountdown, osID: UUID) -> ZenConfiguration {
+        let label = c.label.isEmpty ? "Zen countdown" : c.label
+        let presentation = AlarmPresentation(
+            alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: label),
+                                           secondaryButton: ZenStyle.snoozeButton,
+                                           secondaryButtonBehavior: .countdown),
+            countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: "Snoozed · \(label)"),
+                                                   pauseButton: ZenStyle.pauseButton),
+            paused: AlarmPresentation.Paused(title: LocalizedStringResource(stringLiteral: "Paused · \(label)"),
+                                             resumeButton: ZenStyle.resumeButton))
+        return ZenConfiguration(
+            countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: 5 * 60),
+            schedule: .fixed(c.end),
+            attributes: AlarmAttributes(presentation: presentation,
+                                        metadata: ZenMetadata(kind: .zen, label: label, wakeSetID: nil),
+                                        tintColor: ZenStyle.alertTint),
+            stopIntent: AlarmStopIntent(osID: osID.uuidString, specID: ""),
+            secondaryIntent: AlarmSnoozeIntent(osID: osID.uuidString, specID: "", label: label, minutes: 5),
+            sound: .named("zen-chime.wav"))
+    }
+
+    /// Timers use the exact same alert buttons as alarms. Timer snooze = 1 minute.
+    func startTimer(duration: TimeInterval, label: String) async throws -> UUID {
+        let id = UUID()
+        let title = label.isEmpty ? TimerRecents.format(duration) + " timer" : label
+        let presentation = AlarmPresentation(
+            alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title),
+                                           secondaryButton: ZenStyle.snoozeButton,
+                                           secondaryButtonBehavior: .countdown),
+            countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: title),
+                                                   pauseButton: ZenStyle.pauseButton),
+            paused: AlarmPresentation.Paused(title: LocalizedStringResource(stringLiteral: "Paused · \(title)"),
+                                             resumeButton: ZenStyle.resumeButton))
+        let config = ZenConfiguration(
+            countdownDuration: Alarm.CountdownDuration(preAlert: duration, postAlert: 60),
+            schedule: nil,
+            attributes: AlarmAttributes(presentation: presentation,
+                                        metadata: ZenMetadata(kind: .timer, label: title, wakeSetID: nil),
+                                        tintColor: ZenStyle.alertTint),
+            stopIntent: AlarmStopIntent(osID: id.uuidString, specID: ""),
+            secondaryIntent: AlarmSnoozeIntent(osID: id.uuidString, specID: "", label: title, minutes: 1),
+            sound: .named("zen-chime.wav"))
+        _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
+        return id
+    }
+
+    /// A one-off alarm at a specific moment (smart wake). Returns its OS ID.
+    func scheduleOneOff(at date: Date, label: String) async throws -> UUID {
+        let id = UUID()
+        let presentation = AlarmPresentation(
+            alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: label),
+                                           secondaryButton: ZenStyle.snoozeButton,
+                                           secondaryButtonBehavior: .countdown),
+            countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: "Snoozed · \(label)"),
+                                                   pauseButton: ZenStyle.pauseButton),
+            paused: AlarmPresentation.Paused(title: LocalizedStringResource(stringLiteral: "Paused · \(label)"),
+                                             resumeButton: ZenStyle.resumeButton))
+        let config = ZenConfiguration(
+            countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: 9 * 60),
+            schedule: .fixed(date),
+            attributes: AlarmAttributes(presentation: presentation,
+                                        metadata: ZenMetadata(kind: .zen, label: label, wakeSetID: nil),
+                                        tintColor: ZenStyle.alertTint),
+            stopIntent: AlarmStopIntent(osID: id.uuidString, specID: ""),
+            secondaryIntent: AlarmSnoozeIntent(osID: id.uuidString, specID: "", label: label, minutes: 9),
+            sound: .named("zen-chime.wav"))
+        _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
+        return id
+    }
+
+    // MARK: Helpers
+
+    static func weekday(_ n: Int) -> Locale.Weekday {
+        switch n {
+        case 1: return .sunday
+        case 2: return .monday
+        case 3: return .tuesday
+        case 4: return .wednesday
+        case 5: return .thursday
+        case 6: return .friday
+        default: return .saturday
+        }
+    }
+
+    /// UUID derived from a string (SHA-256, version/variant bits set like UUIDv5).
+    static func stableID(_ key: String) -> UUID {
+        var bytes = Array(SHA256.hash(data: Data(key.utf8)).prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x50
+        bytes[8] = (bytes[8] & 0x3F) | 0x80
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
+}

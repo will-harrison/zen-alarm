@@ -1,0 +1,157 @@
+# ZenAlarm — spec
+
+A replacement for Apple's Clock app (alarms, timers, world clock), plus a
+Zen-style progressive alarm and overnight sleep tracking. Two native apps:
+iOS (Swift, AlarmKit, iOS 26+) is the priority; Android (Kotlin) follows the
+same rules.
+
+Every rule below comes from a specific complaint about Apple's Clock app.
+
+## 1. Navigation
+
+- The app opens on **Alarms**. Tab order: Alarms, Timers, Zen, Sleep, World.
+- The world clock is a working feature, but it is never the screen you land on.
+
+## 2. Setting a time: the app never guesses AM/PM
+
+- The 12-hour picker has an AM/PM control that starts **empty**. You can't save
+  until you tap AM or PM. Scrolling the hour never changes AM/PM.
+- Under the picker, a plain-language line confirms the result:
+  `Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m`.
+- A one-time alarm can be set for any date, not just the next 24 hours.
+
+## 3. Repeat
+
+- One-tap presets: **Once, Weekdays, Weekends, Every day**, plus Custom
+  (individual day toggles).
+- The summary uses the preset's name. You never tap five days to get "Weekdays".
+
+## 4. Skipping days (holidays, days off)
+
+- "Skip next" or "Skip dates…" on any repeating alarm.
+- The alarm row always says when it comes back: `Skipping Thu Dec 24 · resumes Mon Dec 28`.
+- The alarm itself stays on. Only those dates are skipped, and past skip dates
+  are deleted automatically.
+
+## 5. Alarm list
+
+- **Active**: enabled alarms, sorted by next ring time.
+- **Recent**: disabled alarms used in the last 30 days.
+- Disabled alarms unused for 30+ days are deleted automatically unless pinned
+  (star). Setting a new alarm is as fast as finding an old one.
+
+## 6. Snooze
+
+- Snooze length is set per alarm (0 turns snooze off).
+- A snoozed alarm is always visible: in-app banner `Snoozed · rings 7:19 AM
+  [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
+  same button. Snoozing by accident is undoable.
+
+## 7. Stop and Snooze look the same everywhere
+
+- Alarms and timers present identical alert buttons: same position, color,
+  icon and label. Snooze: orange, `zzz` icon, "Snooze".
+- Stop and Snooze are the same kind of control: two equal-size buttons, never a
+  slider next to a button.
+- Android: the app draws the whole ringing screen, so this holds fully. Snooze is
+  always the orange button on the left and Stop the red button on the right.
+- iOS limit: since iOS 26.1 the system draws the Stop control itself (a slider on
+  the Lock Screen) and apps can only style the second button. ZenAlarm can't make
+  Stop a button on iOS; it keeps Snooze identical for alarms and timers.
+
+## 8. Wake-up sets ("I'm awake")
+
+- Alarms can be grouped into a wake-up set (e.g. 6:30, 6:40, 6:50).
+- **Stop** on any alarm in a set silences the rest of that set for the next
+  4 hours. Snooze doesn't. An "I'm up" button in the app and in the Live
+  Activity does the same thing before the first alarm rings.
+
+## 9. Timers
+
+- Set a timer by **length** or by **end time** ("ends at 10:00 AM"; AM/PM must be
+  chosen, same as alarms). An end time that already passed today means tomorrow.
+- While setting a timer, the end time shows live under the picker:
+  `Ends at 10:42 AM · 35 min`. Running timers show their end time in the list.
+- End-time timers aren't added to Recent (their lengths are one-offs).
+
+- Recent timers are deduplicated by duration + label: one row per distinct
+  timer, most recently used first, at most 6 shown.
+- Recents unused for 14 days drop off unless pinned.
+- Timers use the same alert buttons as alarms (section 7). Timer snooze is 1 min.
+
+## 10. Zen progressive alarm (any time scale)
+
+Based on the Now & Zen Zen Alarm Clock: instead of one loud alarm, a chime
+strikes once, then again at shorter and shorter intervals (golden-ratio
+spacing) until it rings continuously at the end time.
+
+- **Build-up on a regular alarm**: e.g. ring at 7:00 with a 10-minute build-up.
+- **Zen countdown** to any deadline, at any time scale: 10 minutes, an hour
+  ("leave at 5:00"), a day or a week ("flight Friday 6 AM"). Settings: end
+  time, start of build-up, steepness (default 1/φ ≈ 0.618).
+- Chime k rings at `end − D·rᵏ` (D = build-up length, r = steepness).
+  It stops adding chimes once the gap gets shorter than max(2 s, 0.3% of D),
+  then the real alarm rings at the end. This gives about 11 chimes at any scale.
+- Delivery: while the app is running (e.g. overnight sleep tracking) it plays
+  the chimes itself, through silent mode. Otherwise the chimes are
+  notifications, which are silent if the phone is muted. The end of the build-up is always a real
+  AlarmKit / Android alarm-clock alarm, so the deadline can't be missed.
+
+## 11. Sleep tracking + smart wake
+
+- Start tracking at bedtime, phone plugged in, app left running.
+- iOS: microphone + Apple's built-in sound classifier (snoring, breathing,
+  coughing) plus loudness-based activity. Android: loudness and snoring
+  heuristics (less accurate, no built-in classifier).
+- Smart wake: pick a target time and a window (e.g. 30 min). During the window,
+  rising activity (a proxy for light sleep) starts a 3-minute Zen build-up.
+  A real alarm at the target time is always scheduled as a backstop.
+- Morning summary: time in bed, snoring episodes, activity graph.
+
+## 12. World clock
+
+- Add any place by name ("Sandpoint, ID"), not just a fixed city list.
+- iOS resolves the place's time zone by geocoding. Android: name the place and
+  pick its time zone from a searchable list.
+
+## 13. Look
+
+Carried over from the original Expo version of this repo.
+
+- **Fonts:** Montserrat for screen titles and section headers (section headers
+  uppercase at 50% opacity, like the old `Title` component); Gabarito for
+  everything else. **Inconsolata** (monospace) for numbers: times, durations,
+  countdowns and picker digits on their own, and numbers inside sentences too
+  ("Rings again at **7:19 AM**", "Ends at **10:42 AM** · **35** min"), where the
+  words stay in Gabarito. All three are SIL Open Font License; see `fonts/`.
+- **Colors:** light mode uses the Tally palette (`will-harrison/tally`,
+  `index.html`); dark mode keeps the original Expo theme (`app/constants/theme.ts`).
+
+| Role | Light (Tally) | Dark (Expo) |
+|---|---|---|
+| Buttons, selected controls | `#1d3a5a` navy | `#0a7ea4` |
+| Tint (links, icons, highlights) | `#2a6fb0` | `#ffffff` |
+| Text | `#1f2a37` | `#ECEDEE` |
+| Page background | `#f7f8fa` | `#151718` |
+| Cards and rows | `#ffffff` | system dark row |
+| Secondary text, icons | `#6b7583` | `#9BA1A6` |
+| Dividers | `#e2e5ea` | system |
+| Snooze banner | `#cdd5ea` | `#1f2a37` |
+| "I'm up" (success) | `#4c8a1a` | `#6fb43a` |
+| Stop | `#b4462f` | `#DC2626` |
+| Snooze | `#F59E0B` | `#F59E0B` |
+
+- System alerts and the Live Activity use `#2a6fb0`, which reads on the light
+  and dark Lock Screen.
+
+## Platform limits (cannot be fixed by an app)
+
+- "Hey Siri, set an alarm" and the Health app's sleep schedule still use Apple's
+  Clock.
+- Only real alarms (AlarmKit / Android alarm clock) break through silent mode
+  when the app isn't running; that's why Zen build-up chimes are notifications.
+- Alarms with skip dates or in a wake-up set are scheduled as individual dates,
+  21 days ahead. The schedule refreshes every time the app opens, every time
+  an alarm rings, and in background refresh. If you never open the app and no
+  alarm rings for 3 weeks, those alarms run out. Plain repeating alarms use the
+  system's weekly repeat and never run out.

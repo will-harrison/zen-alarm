@@ -1,0 +1,325 @@
+import AlarmKit
+import Foundation
+import Observation
+import SwiftUI
+import ZenCore
+
+struct ActiveTimer: Codable, Hashable, Identifiable {
+    var id: UUID            // the AlarmKit alarm ID
+    var duration: TimeInterval
+    var label: String
+    var startedAt: Date
+    var pausedAt: Date? = nil
+    var pausedTotal: TimeInterval = 0
+    var endDate: Date { startedAt.addingTimeInterval(duration + pausedTotal) }
+    func remaining(at now: Date) -> TimeInterval { endDate.timeIntervalSince(pausedAt ?? now) }
+}
+
+struct SnoozeInfo: Codable, Hashable {
+    var osID: UUID
+    var specID: UUID?
+    var label: String
+    var until: Date?
+}
+
+struct WorldPlace: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var name: String
+    var timeZoneID: String
+    var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .current }
+}
+
+/// Everything the app persists. One JSON file in Application Support.
+struct PersistedState: Codable {
+    var alarms: [AlarmSpec] = []
+    var timerRecents: [TimerRecent] = []
+    var activeTimers: [ActiveTimer] = []
+    var countdowns: [ZenCountdown] = []
+    var places: [WorldPlace] = []
+    var sleepSessions: [SleepSession] = []
+    var snoozes: [SnoozeInfo] = []
+    /// OS alarm IDs this app created for alarms and Zen countdowns (not timers).
+    var managedIDs: Set<UUID> = []
+}
+
+@MainActor
+@Observable
+final class AppModel {
+    static let shared = AppModel()
+
+    var state: PersistedState
+    var authorized = AlarmManager.shared.authorizationState == .authorized
+    var lastError: String?
+    /// Live AlarmKit states, refreshed from `alarmUpdates`.
+    var osStates: [UUID: Alarm.State] = [:]
+
+    let calendarProvider: () -> Calendar = { Calendar.autoupdatingCurrent }
+    var calendar: Calendar { calendarProvider() }
+
+    private let fileURL: URL = {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("zenalarm-state.json")
+    }()
+
+    private init() {
+        if let data = try? Data(contentsOf: fileURL),
+           let decoded = try? JSONDecoder().decode(PersistedState.self, from: data) {
+            state = decoded
+        } else {
+            state = PersistedState()
+        }
+        ZenActionRouter.shared.handler = { [weak self] action in await self?.apply(action) }
+        observeAlarmKit()
+        NotificationCenter.default.addObserver(forName: .NSSystemTimeZoneDidChange, object: nil, queue: .main) { _ in
+            Task { @MainActor in await AppModel.shared.sync() }
+        }
+    }
+
+    // MARK: Persistence
+
+    func save() {
+        do {
+            let data = try JSONEncoder().encode(state)
+            try data.write(to: fileURL, options: .atomic)
+        } catch {
+            lastError = "Couldn't save: \(error.localizedDescription)"
+        }
+    }
+
+    /// Applies list housekeeping, persists, and brings the OS schedule in line.
+    func sync() async {
+        let now = Date()
+        for action in ZenActionRouter.shared.takePending() { await apply(action, syncAfter: false) }
+        state.alarms = AlarmList.ageOut(state.alarms, now: now, calendar: calendar)
+        state.timerRecents = TimerRecents.prune(state.timerRecents, now: now)
+        state.countdowns.removeAll { $0.end < now.addingTimeInterval(-3600) }
+        state.activeTimers.removeAll { $0.endDate < now.addingTimeInterval(-3600) && osStates[$0.id] == nil }
+        state.snoozes.removeAll { s in
+            if let until = s.until, until < now { return true }
+            return osStates[s.osID] != nil && osStates[s.osID] != .countdown
+        }
+        save()
+        await AlarmScheduler.shared.sync(model: self, now: now)
+        ChimeNotifications.sync(model: self, now: now)
+        BackgroundRefresh.schedule()
+    }
+
+    // MARK: AlarmKit observation
+
+    private func observeAlarmKit() {
+        Task { @MainActor in
+            for await alarms in AlarmManager.shared.alarmUpdates {
+                self.osStates = Dictionary(alarms.map { ($0.id, $0.state) }, uniquingKeysWith: { a, _ in a })
+                // Snoozed alarms show as countdowns; make sure each one has a banner.
+                for alarm in alarms where alarm.state == .countdown && self.state.managedIDs.contains(alarm.id) {
+                    if !self.state.snoozes.contains(where: { $0.osID == alarm.id }) {
+                        self.state.snoozes.append(SnoozeInfo(osID: alarm.id, specID: nil, label: "Alarm", until: nil))
+                    }
+                }
+                self.state.snoozes.removeAll { self.osStates[$0.osID] != .countdown && ($0.until ?? .distantFuture) < Date() }
+                self.state.activeTimers.removeAll { self.osStates[$0.id] == nil && $0.pausedAt == nil && $0.endDate < Date() }
+                self.save()
+            }
+        }
+        Task { @MainActor in
+            for await auth in AlarmManager.shared.authorizationUpdates {
+                self.authorized = auth == .authorized
+            }
+        }
+    }
+
+    func requestAuthorization() async {
+        do {
+            authorized = try await AlarmManager.shared.requestAuthorization() == .authorized
+        } catch {
+            lastError = "Alarm permission request failed: \(error.localizedDescription)"
+        }
+    }
+
+    // MARK: Alarms
+
+    func upsert(_ alarm: AlarmSpec) async {
+        var a = alarm
+        a.lastUsed = Date()
+        if let i = state.alarms.firstIndex(where: { $0.id == a.id }) {
+            state.alarms[i] = a
+        } else {
+            state.alarms.append(a)
+        }
+        if !authorized { await requestAuthorization() }
+        await sync()
+    }
+
+    func setEnabled(_ id: UUID, _ enabled: Bool) async {
+        guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
+        state.alarms[i].enabled = enabled
+        state.alarms[i].lastUsed = Date()
+        if enabled { state.alarms[i].silencedThrough = nil }
+        // Re-enabling a one-time alarm whose date passed moves it to the next occurrence of that time.
+        if enabled, case .once = state.alarms[i].rule,
+           Planner.nextRing(of: state.alarms[i], after: Date(), calendar: calendar) == nil {
+            state.alarms[i].rule = .once(nextDay(for: state.alarms[i].time))
+        }
+        await sync()
+    }
+
+    func delete(_ id: UUID) async {
+        state.alarms.removeAll { $0.id == id }
+        await sync()
+    }
+
+    func togglePin(_ id: UUID) {
+        guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
+        state.alarms[i].pinned.toggle()
+        save()
+    }
+
+    func skipNext(_ id: UUID) async {
+        guard let i = state.alarms.firstIndex(where: { $0.id == id }),
+              let day = Planner.nextRingDay(of: state.alarms[i], now: Date(), calendar: calendar) else { return }
+        state.alarms[i].skipDays.insert(day)
+        await sync()
+    }
+
+    func setSkips(_ id: UUID, _ days: Set<DayKey>) async {
+        guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
+        state.alarms[i].skipDays = days
+        await sync()
+    }
+
+    func imUp(wakeSetID: UUID) async {
+        WakeSet.imUp(setID: wakeSetID, alarms: &state.alarms, now: Date())
+        await sync()
+    }
+
+    /// Today if the time is still ahead, otherwise tomorrow.
+    func nextDay(for time: ClockTime, now: Date = Date()) -> DayKey {
+        let today = DayKey(now, calendar: calendar)
+        if let d = today.date(at: time, calendar: calendar), d > now { return today }
+        return today.adding(days: 1, calendar: calendar)
+    }
+
+    var wakeSets: [UUID] {
+        Array(Set(state.alarms.compactMap(\.wakeSetID))).sorted { $0.uuidString < $1.uuidString }
+    }
+
+    func wakeSetName(_ id: UUID) -> String {
+        let members = state.alarms.filter { $0.wakeSetID == id }.sorted { $0.time.hour24 * 60 + $0.time.minute < $1.time.hour24 * 60 + $1.time.minute }
+        guard let first = members.first else { return "Wake-up set" }
+        return "Set from \(first.time.display) (\(members.count))"
+    }
+
+    // MARK: Snooze
+
+    func cancelSnooze(osID: UUID) async {
+        try? AlarmManager.shared.stop(id: osID)
+        state.snoozes.removeAll { $0.osID == osID }
+        await sync()
+    }
+
+    // MARK: Actions from intents
+
+    func apply(_ action: ZenAction, syncAfter: Bool = true) async {
+        switch action {
+        case .cancelSnooze(let id):
+            if let uuid = UUID(uuidString: id) { state.snoozes.removeAll { $0.osID == uuid } }
+        case .imUp(let id):
+            if let uuid = UUID(uuidString: id) { WakeSet.imUp(setID: uuid, alarms: &state.alarms, now: Date()) }
+        }
+        if syncAfter { await sync() }
+    }
+
+    /// Called by the stop intent when an alarm's Stop is used.
+    func alarmStopped(osID: UUID, specID: UUID?) async {
+        let now = Date()
+        state.snoozes.removeAll { $0.osID == osID }
+        if let specID, let i = state.alarms.firstIndex(where: { $0.id == specID }) {
+            state.alarms[i].lastUsed = now
+            let stopped = state.alarms[i]
+            if let set = stopped.wakeSetID {
+                let silenceUntil = now.addingTimeInterval(WakeSet.silenceWindow)
+                for j in state.alarms.indices where state.alarms[j].wakeSetID == set && j != i {
+                    state.alarms[j].silencedThrough = silenceUntil
+                }
+            }
+        }
+        state.activeTimers.removeAll { $0.id == osID }
+        await sync()
+    }
+
+    func alarmSnoozed(osID: UUID, specID: UUID?, label: String, minutes: Int) async {
+        state.snoozes.removeAll { $0.osID == osID }
+        state.snoozes.append(SnoozeInfo(osID: osID, specID: specID, label: label,
+                                        until: Date().addingTimeInterval(Double(minutes) * 60)))
+        save()
+    }
+
+    // MARK: Timers
+
+    func startTimer(duration: TimeInterval, label: String, recordRecent: Bool = true) async {
+        if !authorized { await requestAuthorization() }
+        do {
+            let id = try await AlarmScheduler.shared.startTimer(duration: duration, label: label)
+            state.activeTimers.append(ActiveTimer(id: id, duration: duration, label: label, startedAt: Date()))
+            if recordRecent {
+                state.timerRecents = TimerRecents.record(state.timerRecents, duration: duration, label: label, now: Date())
+            }
+            save()
+        } catch {
+            lastError = "Couldn't start timer: \(error.localizedDescription)"
+        }
+    }
+
+    func cancelTimer(_ id: UUID) {
+        try? AlarmManager.shared.cancel(id: id)
+        state.activeTimers.removeAll { $0.id == id }
+        save()
+    }
+
+    func pauseTimer(_ id: UUID) {
+        try? AlarmManager.shared.pause(id: id)
+        if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].pausedAt = Date() }
+        save()
+    }
+
+    func resumeTimer(_ id: UUID) {
+        try? AlarmManager.shared.resume(id: id)
+        if let i = state.activeTimers.firstIndex(where: { $0.id == id }), let p = state.activeTimers[i].pausedAt {
+            state.activeTimers[i].pausedTotal += Date().timeIntervalSince(p)
+            state.activeTimers[i].pausedAt = nil
+        }
+        save()
+    }
+
+    func togglePin(recent key: String) {
+        guard let i = state.timerRecents.firstIndex(where: { $0.key == key }) else { return }
+        state.timerRecents[i].pinned.toggle()
+        save()
+    }
+
+    // MARK: Zen countdowns
+
+    func addCountdown(_ c: ZenCountdown) async {
+        state.countdowns.append(c)
+        if !authorized { await requestAuthorization() }
+        await sync()
+    }
+
+    func deleteCountdown(_ id: UUID) async {
+        state.countdowns.removeAll { $0.id == id }
+        await sync()
+    }
+
+    // MARK: World clock
+
+    func addPlace(_ p: WorldPlace) {
+        state.places.append(p)
+        save()
+    }
+
+    func deletePlaces(at offsets: IndexSet) {
+        state.places.remove(atOffsets: offsets)
+        save()
+    }
+}

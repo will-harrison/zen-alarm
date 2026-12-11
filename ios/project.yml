@@ -1,0 +1,81 @@
+# XcodeGen spec. CI runs `xcodegen generate` to produce ZenAlarm.xcodeproj,
+# so no hand-edited Xcode project lives in the repo.
+name: ZenAlarm
+options:
+  bundleIdPrefix: com.willharrison
+  deploymentTarget:
+    iOS: "26.1"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+    CODE_SIGN_STYLE: Automatic
+packages:
+  ZenCore:
+    path: Packages/ZenCore
+targets:
+  ZenAlarm:
+    type: application
+    platform: iOS
+    sources:
+      - path: ZenAlarm
+      - path: Shared
+    dependencies:
+      - package: ZenCore
+      - target: ZenAlarmLiveActivity
+        embed: true
+    info:
+      path: ZenAlarm/Info.plist
+      properties:
+        CFBundleDisplayName: ZenAlarm
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
+           UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSAlarmKitUsageDescription: "ZenAlarm schedules the alarms and timers you create so they ring even in silent mode and Focus."
+        NSMicrophoneUsageDescription: "Sleep tracking listens overnight for snoring, breathing and movement. Audio is analyzed on your phone and never recorded or uploaded."
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [audio, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.willharrison.zenalarm.refresh]
+        ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: [Gabarito_400Regular.ttf, Gabarito_600SemiBold.ttf, Montserrat_400Regular.ttf, Inconsolata_400Regular.ttf, Inconsolata_600SemiBold.ttf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.willharrison.zenalarm
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  ZenAlarmLiveActivity:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ZenAlarmLiveActivity
+      - path: Shared
+    info:
+      path: ZenAlarmLiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: ZenAlarm
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.willharrison.zenalarm.LiveActivity
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+  ZenAlarmTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ZenAlarmTests]
+    dependencies:
+      - target: ZenAlarm
+      - package: ZenCore
+schemes:
+  ZenAlarm:
+    build:
+      targets:
+        ZenAlarm: all
+    test:
+      targets: [ZenAlarmTests]
