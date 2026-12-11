@@ -1,0 +1,125 @@
+package com.willharrison.zenalarm.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.util.UUID
+
+class CoreTest {
+    private val zone = ZoneId.of("America/Chicago")
+    private fun at(y: Int, mo: Int, d: Int, h: Int = 0, mi: Int = 0): Instant =
+        ZonedDateTime.of(y, mo, d, h, mi, 0, 0, zone).toInstant()
+
+    @Test fun meridiem() {
+        assertEquals(0, ClockTime(12, 0, Meridiem.AM).hour24)
+        assertEquals(12, ClockTime(12, 30, Meridiem.PM).hour24)
+        assertEquals(15, ClockTime(3, 0, Meridiem.PM).hour24)
+        assertEquals("12:05 AM", ClockTime.of24(0, 5).display)
+    }
+
+    @Test fun draftRequiresMeridiemAndHourNeverFlipsIt() {
+        var d = ClockTimeDraft(11, 0)
+        assertNull(d.resolved)
+        d = d.copy(meridiem = Meridiem.AM).withHour(3)
+        assertEquals(3, d.resolved!!.hour24)
+    }
+
+    @Test fun confirmation() {
+        val now = at(2026, 12, 14, 20, 48)
+        val t = ClockTime(3, 0, Meridiem.AM)
+        val a = AlarmSpec(time = t, rule = RepeatRule.Once(LocalDate.of(2026, 12, 15)))
+        val fire = Planner.nextRing(a, now, zone)!!
+        assertEquals("Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m", Format.confirmation(fire, t, now))
+    }
+
+    @Test fun presets() {
+        assertEquals("Weekdays", RepeatRule.Weekly(RepeatRule.WEEKDAYS).summary())
+        assertEquals("Weekends", RepeatRule.Weekly(RepeatRule.WEEKENDS).summary())
+        assertEquals("Every day", RepeatRule.Weekly(RepeatRule.EVERY_DAY).summary())
+        assertEquals("Mon, Wed, Fri", RepeatRule.Weekly(setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)).summary())
+    }
+
+    @Test fun skipsAndResume() {
+        val a = AlarmSpec(
+            time = ClockTime(6, 30, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS),
+            skipDays = setOf(LocalDate.of(2026, 12, 24), LocalDate.of(2026, 12, 25)),
+        )
+        val now = at(2026, 12, 23, 22)
+        assertEquals(at(2026, 12, 28, 6, 30), Planner.nextRing(a, now, zone)!!.toInstant())
+        assertEquals("Skipping Thu, Dec 24 +1 more · resumes Mon, Dec 28", Planner.skipStatus(a, now, zone))
+        assertTrue(Planner.pruneSkips(a, at(2026, 12, 26), zone).skipDays.isEmpty())
+    }
+
+    @Test fun wakeSet() {
+        val set = UUID.randomUUID()
+        val a1 = AlarmSpec(time = ClockTime(6, 30, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY), wakeSetId = set)
+        val a2 = a1.copy(id = UUID.randomUUID(), time = ClockTime(6, 40, Meridiem.AM))
+        val other = AlarmSpec(time = ClockTime(6, 45, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY))
+        val stoppedAt = at(2026, 12, 11, 6, 31)
+        val after = WakeSet.afterStop(a1, listOf(a1, a2, other), stoppedAt)
+        assertEquals(at(2026, 12, 12, 6, 40), Planner.nextRing(after[1], stoppedAt, zone)!!.toInstant())
+        assertEquals(at(2026, 12, 11, 6, 45), Planner.nextRing(after[2], stoppedAt, zone)!!.toInstant())
+    }
+
+    @Test fun listsAgeOut() {
+        val now = at(2026, 12, 10, 12)
+        val old = AlarmSpec(time = ClockTime(4, 0, Meridiem.AM), rule = RepeatRule.Weekly(setOf(DayOfWeek.MONDAY)),
+            enabled = false, lastUsed = at(2026, 10, 1))
+        val pinned = old.copy(id = UUID.randomUUID(), pinned = true)
+        val recent = old.copy(id = UUID.randomUUID(), lastUsed = at(2026, 12, 1))
+        val active = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY))
+        val aged = AlarmList.ageOut(listOf(old, pinned, recent, active), now, zone)
+        assertEquals(setOf(pinned.id, recent.id, active.id), aged.map { it.id }.toSet())
+        val g = AlarmList.groups(aged, now, zone)
+        assertEquals(listOf(active.id), g.active.map { it.id })
+        assertEquals(listOf(pinned.id, recent.id), g.recent.map { it.id })
+    }
+
+    @Test fun timerDedupe() {
+        val now = at(2026, 12, 10, 12)
+        var r = TimerRecents.record(emptyList(), 300, "Tea", now.minusSeconds(100))
+        r = TimerRecents.record(r, 300, "tea ", now)
+        r = TimerRecents.record(r, 600, "", now.minusSeconds(50))
+        assertEquals(2, r.size)
+        assertEquals(listOf(300L, 600L), TimerRecents.visible(r, now).map { it.durationSec })
+    }
+
+    @Test fun zenCurve() {
+        val end = at(2026, 12, 11, 7)
+        val ten = ZenCurve.chimeTimes(end.minusSeconds(600), end)
+        val week = ZenCurve.chimeTimes(end.minusSeconds(7 * 86400), end)
+        assertEquals(end.minusSeconds(600), ten.first())
+        assertTrue(ten.size in 9..13)
+        assertTrue(kotlin.math.abs(ten.size - week.size) <= 1)
+        val gaps = ten.zipWithNext { a, b -> Duration.between(a, b).toMillis() }
+        assertEquals(gaps.sortedDescending(), gaps)
+    }
+
+    @Test fun smartWake() {
+        val target = at(2026, 12, 11, 7)
+        val now = at(2026, 12, 11, 6, 45)
+        val mins = (0 until 70).map { SleepMinute(now.minusSeconds((70L - it) * 60), 0.05, false) }.toMutableList()
+        assertFalse(SmartWake.shouldWake(mins, now, target, Duration.ofMinutes(30)))
+        for (i in 67 until 70) mins[i] = mins[i].copy(activity = 0.5)
+        assertTrue(SmartWake.shouldWake(mins, now, target, Duration.ofMinutes(30)))
+        assertFalse(SmartWake.shouldWake(mins, now, target, Duration.ofMinutes(10)))
+        val snores = listOf(0, 1, 2, 10).map { SleepMinute(now.plusSeconds(it * 60L), 0.0, true) }
+        assertEquals(2, SmartWake.snoreEpisodes(snores))
+    }
+
+    @Test fun timerEndTime() {
+        val now = at(2026, 12, 11, 9, 7)
+        assertEquals(at(2026, 12, 11, 10, 0), TimerEnd.endDate(ClockTime(10, 0, Meridiem.AM), now, zone))
+        assertEquals(at(2026, 12, 12, 8, 0), TimerEnd.endDate(ClockTime(8, 0, Meridiem.AM), now, zone))
+        assertEquals("Ends at 9:42 AM", TimerEnd.endsText(now.plusSeconds(35 * 60), now, zone))
+        assertEquals("Ends at 1:15 AM tomorrow", TimerEnd.endsText(at(2026, 12, 12, 1, 15), now, zone))
+    }
+}

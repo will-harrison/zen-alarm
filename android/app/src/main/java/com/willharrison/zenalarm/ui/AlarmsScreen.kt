@@ -1,0 +1,362 @@
+package com.willharrison.zenalarm.ui
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.willharrison.zenalarm.core.AlarmList
+import com.willharrison.zenalarm.core.AlarmSpec
+import com.willharrison.zenalarm.core.ClockTimeDraft
+import com.willharrison.zenalarm.core.Format
+import com.willharrison.zenalarm.core.Planner
+import com.willharrison.zenalarm.core.RepeatRule
+import com.willharrison.zenalarm.core.WakeSet
+import com.willharrison.zenalarm.core.ZenBuildUp
+import com.willharrison.zenalarm.data.Repository
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.util.UUID
+
+@Composable
+fun AlarmsScreen() {
+    val state by Repository.state.collectAsState()
+    var editing by remember { mutableStateOf<Pair<AlarmSpec, Boolean>?>(null) }
+    var skipping by remember { mutableStateOf<AlarmSpec?>(null) }
+    val now = Instant.now()
+    val groups = AlarmList.groups(state.alarms, now, Repository.zone)
+    val sets = state.alarms.mapNotNull { it.wakeSetId }.distinct()
+
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            item { Text("Alarms", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 12.dp)) }
+            items(state.snoozes, key = { "s" + it.key }) { sn ->
+                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Snoozed · ${sn.label}", fontWeight = FontWeight.SemiBold)
+                            Text("Rings again at " + timeText(sn.until), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Button(
+                            onClick = { Repository.update { s -> s.copy(snoozes = s.snoozes.filter { it.key != sn.key }) } },
+                            colors = ButtonDefaults.buttonColors(containerColor = ZenColors.stop),
+                        ) { Text("Cancel snooze") }
+                    }
+                }
+            }
+            items(sets, key = { "w$it" }) { set ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val first = state.alarms.filter { it.wakeSetId == set }.minByOrNull { it.time.hour24 * 60 + it.time.minute }
+                    Text("Wake-up set from ${first?.time?.display ?: ""}", Modifier.weight(1f))
+                    Button(onClick = { Repository.update { s -> s.copy(alarms = WakeSet.imUp(set, s.alarms, Instant.now())) } }) {
+                        Text("I'm up")
+                    }
+                }
+            }
+            item { SectionTitle("Active") }
+            if (groups.active.isEmpty()) item { Text("No active alarms", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            items(groups.active, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+            if (groups.recent.isNotEmpty()) {
+                item { SectionTitle("Recent") }
+                items(groups.recent, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+                item {
+                    Text(
+                        "Turned-off alarms unused for 30 days are removed automatically. Pin one to keep it.",
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+            }
+            item { Box(Modifier.padding(48.dp)) }
+        }
+        FloatingActionButton(
+            onClick = { editing = Repository.newAlarmTemplate() to true },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            containerColor = ZenColors.tint,
+        ) { Icon(Icons.Default.Add, contentDescription = "New alarm") }
+    }
+
+    editing?.let { (alarm, isNew) ->
+        AlarmEditor(alarm, isNew, onDismiss = { editing = null }) { saved ->
+            Repository.update { s ->
+                val withUse = saved.copy(lastUsed = Instant.now())
+                s.copy(alarms = if (s.alarms.any { it.id == saved.id }) s.alarms.map { if (it.id == saved.id) withUse else it } else s.alarms + withUse)
+            }
+            editing = null
+        }
+    }
+    skipping?.let { a -> SkipDateDialog(a) { skipping = null } }
+}
+
+fun timeText(i: Instant): String =
+    i.atZone(Repository.zone).toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    val zone = Repository.zone
+    Box {
+        Row(
+            Modifier.fillMaxWidth().combinedClickable(onClick = onEdit, onLongClick = { menu = true }).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text("${a.time.hour12}:%02d".format(a.time.minute), fontSize = 40.sp, fontWeight = FontWeight.Light, fontFamily = Gabarito)
+                    Text(" " + a.time.meridiem.label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
+                    if (a.pinned) Icon(Icons.Default.Star, contentDescription = "Pinned", tint = ZenColors.snooze)
+                }
+                Text(
+                    listOfNotNull(a.label.ifBlank { null }, a.rule.summary(), a.zen?.let { "Zen ${it.minutes} min" },
+                        a.wakeSetId?.let { "Wake-up set" }).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val skip = Planner.skipStatus(a, now, zone)
+                val silenced = a.silencedThrough?.takeIf { it.isAfter(now) }
+                when {
+                    skip != null -> Text(skip, color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
+                    silenced != null -> Text("Silenced until ${timeText(silenced)}", style = MaterialTheme.typography.bodySmall)
+                    a.enabled -> Planner.nextRing(a, now, zone)?.let {
+                        Text("Rings " + Format.relative(now, it.toInstant()), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            Switch(checked = a.enabled, onCheckedChange = { on ->
+                Repository.update { s ->
+                    s.copy(alarms = s.alarms.map {
+                        if (it.id != a.id) it else {
+                            var x = it.copy(enabled = on, lastUsed = Instant.now(), silencedThrough = if (on) null else it.silencedThrough)
+                            // Re-enabling a past one-time alarm moves it to the next time that time comes round.
+                            if (on && x.rule is RepeatRule.Once && Planner.nextRing(x, Instant.now(), zone) == null) {
+                                x = x.copy(rule = RepeatRule.Once(nextDay(x.time.localTime)))
+                            }
+                            x
+                        }
+                    })
+                }
+            })
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text("Edit") }, onClick = { menu = false; onEdit() })
+            if (a.rule.isRepeating && a.enabled) {
+                DropdownMenuItem(text = { Text("Skip next") }, onClick = {
+                    menu = false
+                    Planner.nextRing(a, Instant.now(), zone)?.let { ring ->
+                        Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(skipDays = it.skipDays + ring.toLocalDate()) else it }) }
+                    }
+                })
+                DropdownMenuItem(text = { Text("Skip a date…") }, onClick = { menu = false; onSkipDates() })
+            }
+            if (a.skipDays.isNotEmpty()) {
+                DropdownMenuItem(text = { Text("Clear skips") }, onClick = {
+                    menu = false
+                    Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(skipDays = emptySet()) else it }) }
+                })
+            }
+            DropdownMenuItem(text = { Text(if (a.pinned) "Unpin" else "Pin") }, onClick = {
+                menu = false
+                Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(pinned = !it.pinned) else it }) }
+            })
+            DropdownMenuItem(text = { Text("Delete") }, onClick = {
+                menu = false
+                Repository.update { s -> s.copy(alarms = s.alarms.filter { it.id != a.id }) }
+            })
+        }
+    }
+}
+
+fun nextDay(t: java.time.LocalTime): LocalDate {
+    val now = ZonedDateTime.now(Repository.zone)
+    return if (now.toLocalTime().isBefore(t)) now.toLocalDate() else now.toLocalDate().plusDays(1)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SkipDateDialog(a: AlarmSpec, onDone: () -> Unit) {
+    val picker = rememberDatePickerState()
+    DatePickerDialog(
+        onDismissRequest = onDone,
+        confirmButton = {
+            TextButton(onClick = {
+                picker.selectedDateMillis?.let { ms ->
+                    val day = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
+                    Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(skipDays = it.skipDays + day) else it }) }
+                }
+                onDone()
+            }) { Text("Skip this day") }
+        },
+        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
+    ) { DatePicker(picker) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSave: (AlarmSpec) -> Unit) {
+    var draft by remember {
+        mutableStateOf(
+            if (isNew) ClockTimeDraft(original.time.hour12, original.time.minute, null)
+            else ClockTimeDraft(original.time.hour12, original.time.minute, original.time.meridiem),
+        )
+    }
+    var preset by remember { mutableStateOf(original.rule.preset) }
+    var custom by remember { mutableStateOf((original.rule as? RepeatRule.Weekly)?.days ?: emptySet()) }
+    var onceDate by remember { mutableStateOf((original.rule as? RepeatRule.Once)?.date) }
+    var label by remember { mutableStateOf(original.label) }
+    var snooze by remember { mutableStateOf(original.snoozeMinutes) }
+    var zenOn by remember { mutableStateOf(original.zen != null) }
+    var zenMinutes by remember { mutableStateOf(original.zen?.minutes ?: 10) }
+    var setId by remember { mutableStateOf(original.wakeSetId) }
+    var pinned by remember { mutableStateOf(original.pinned) }
+    var pickingDate by remember { mutableStateOf(false) }
+    val existingSets = Repository.state.value.alarms.mapNotNull { it.wakeSetId }.distinct()
+    val newSet = remember { UUID.randomUUID() }
+
+    val time = draft.resolved
+    val rule: RepeatRule? = when (preset) {
+        RepeatRule.Preset.ONCE -> time?.let { RepeatRule.Once(onceDate?.takeIf { d -> ZonedDateTime.of(d, it.localTime, Repository.zone).toInstant().isAfter(Instant.now()) } ?: nextDay(it.localTime)) }
+        RepeatRule.Preset.WEEKDAYS -> RepeatRule.Weekly(RepeatRule.WEEKDAYS)
+        RepeatRule.Preset.WEEKENDS -> RepeatRule.Weekly(RepeatRule.WEEKENDS)
+        RepeatRule.Preset.EVERY_DAY -> RepeatRule.Weekly(RepeatRule.EVERY_DAY)
+        RepeatRule.Preset.CUSTOM -> custom.takeIf { it.isNotEmpty() }?.let { RepeatRule.Weekly(it) }
+    }
+    val result = if (time != null && rule != null) original.copy(
+        time = time, rule = rule, label = label, snoozeMinutes = snooze,
+        zen = if (zenOn) ZenBuildUp(zenMinutes) else null, wakeSetId = setId, pinned = pinned,
+        enabled = true, silencedThrough = null,
+    ) else null
+
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Card(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = onDismiss) { Text("Cancel") }
+                    Text(if (isNew) "New Alarm" else "Edit Alarm", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    TextButton(onClick = { result?.let(onSave) }, enabled = result != null) { Text("Save") }
+                }
+                ExplicitTimePicker(draft) { draft = it }
+                if (result != null) {
+                    Planner.nextRing(result, Instant.now(), Repository.zone)?.let {
+                        Text(
+                            Format.confirmation(it, result.time, Instant.now()), color = ZenColors.tint,
+                            fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp),
+                        )
+                    }
+                }
+
+                SectionTitle("Repeat")
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    RepeatRule.Preset.values().forEach { p ->
+                        FilterChip(selected = preset == p, onClick = { preset = p }, label = { Text(p.label, fontSize = 12.sp) })
+                    }
+                }
+                if (preset == RepeatRule.Preset.CUSTOM) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        DayOfWeek.values().forEach { d ->
+                            FilterChip(selected = d in custom, onClick = { custom = if (d in custom) custom - d else custom + d },
+                                label = { Text(d.name.take(2).lowercase().replaceFirstChar { it.uppercase() }) })
+                        }
+                    }
+                }
+                if (preset == RepeatRule.Preset.ONCE) {
+                    TextButton(onClick = { pickingDate = true }) {
+                        Text("Date: " + ((rule as? RepeatRule.Once)?.date?.let(Format::dayLabel) ?: "next time it comes round"))
+                    }
+                }
+
+                SectionTitle("Label")
+                OutlinedTextField(label, { label = it }, placeholder = { Text("Alarm") }, modifier = Modifier.fillMaxWidth())
+
+                SectionTitle("Snooze")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (snooze == 0) "Snooze off" else "Snooze $snooze min", Modifier.weight(1f))
+                    TextButton(onClick = { snooze = (snooze - 1).coerceAtLeast(0) }) { Text("−") }
+                    TextButton(onClick = { snooze = (snooze + 1).coerceAtMost(60) }) { Text("+") }
+                }
+
+                SectionTitle("Zen build-up")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (zenOn) "Chimes start $zenMinutes min before" else "Off", Modifier.weight(1f))
+                    if (zenOn) {
+                        TextButton(onClick = { zenMinutes = (zenMinutes - 1).coerceAtLeast(2) }) { Text("−") }
+                        TextButton(onClick = { zenMinutes = (zenMinutes + 1).coerceAtMost(60) }) { Text("+") }
+                    }
+                    Switch(checked = zenOn, onCheckedChange = { zenOn = it })
+                }
+
+                SectionTitle("Wake-up set")
+                Text("Stopping any alarm in a set silences the rest for 4 hours. Snooze doesn't.", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = setId == null, onClick = { setId = null }, label = { Text("None") })
+                    existingSets.forEachIndexed { i, s ->
+                        FilterChip(selected = setId == s, onClick = { setId = s }, label = { Text("Set ${i + 1}") })
+                    }
+                    FilterChip(selected = setId == newSet, onClick = { setId = newSet }, label = { Text("New set") })
+                }
+
+                SectionTitle("Keep")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Pin (never auto-remove)", Modifier.weight(1f))
+                    Switch(checked = pinned, onCheckedChange = { pinned = it })
+                }
+            }
+        }
+    }
+
+    if (pickingDate) {
+        val state = rememberDatePickerState()
+        DatePickerDialog(
+            onDismissRequest = { pickingDate = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { onceDate = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate() }
+                    pickingDate = false
+                }) { Text("OK") }
+            },
+        ) { DatePicker(state) }
+    }
+}

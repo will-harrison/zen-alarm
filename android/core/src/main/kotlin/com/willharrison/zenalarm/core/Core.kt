@@ -1,0 +1,327 @@
+package com.willharrison.zenalarm.core
+
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import java.util.UUID
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
+
+// Same rules as ios/Packages/ZenCore. See SPEC.md.
+
+enum class Meridiem(val label: String) { AM("AM"), PM("PM") }
+
+/** A wall-clock time. AM/PM is always explicit. */
+data class ClockTime(val hour12: Int, val minute: Int, val meridiem: Meridiem) {
+    init {
+        require(hour12 in 1..12 && minute in 0..59)
+    }
+
+    val hour24: Int
+        get() = when {
+            meridiem == Meridiem.AM && hour12 == 12 -> 0
+            meridiem == Meridiem.AM -> hour12
+            hour12 == 12 -> 12
+            else -> hour12 + 12
+        }
+
+    val localTime: LocalTime get() = LocalTime.of(hour24, minute)
+    val display: String get() = "%d:%02d %s".format(hour12, minute, meridiem.label)
+
+    companion object {
+        fun of24(hour: Int, minute: Int) = ClockTime(
+            if (hour % 12 == 0) 12 else hour % 12, minute, if (hour < 12) Meridiem.AM else Meridiem.PM
+        )
+    }
+}
+
+/** Picker state. meridiem starts null; nothing but an explicit tap sets it. */
+data class ClockTimeDraft(val hour12: Int = 7, val minute: Int = 0, val meridiem: Meridiem? = null) {
+    fun withHour(h: Int) = copy(hour12 = h.coerceIn(1, 12))   // never touches AM/PM
+    val resolved: ClockTime? get() = meridiem?.let { ClockTime(hour12, minute, it) }
+}
+
+sealed class RepeatRule {
+    data class Once(val date: LocalDate) : RepeatRule()
+    data class Weekly(val days: Set<DayOfWeek>) : RepeatRule()
+
+    enum class Preset(val label: String) { ONCE("Once"), WEEKDAYS("Weekdays"), WEEKENDS("Weekends"), EVERY_DAY("Every day"), CUSTOM("Custom") }
+
+    val preset: Preset
+        get() = when (this) {
+            is Once -> Preset.ONCE
+            is Weekly -> when (days) {
+                WEEKDAYS -> Preset.WEEKDAYS
+                WEEKENDS -> Preset.WEEKENDS
+                EVERY_DAY -> Preset.EVERY_DAY
+                else -> Preset.CUSTOM
+            }
+        }
+
+    val isRepeating: Boolean get() = this is Weekly
+
+    fun summary(): String = when (this) {
+        is Once -> Format.dayLabel(date)
+        is Weekly -> when (preset) {
+            Preset.WEEKDAYS, Preset.WEEKENDS, Preset.EVERY_DAY -> preset.label
+            else -> DayOfWeek.values().filter { it in days }   // Monday first
+                .joinToString(", ") { it.name.take(1) + it.name.substring(1, 3).lowercase() }
+        }
+    }
+
+    companion object {
+        val WEEKDAYS = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
+        val WEEKENDS = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
+        val EVERY_DAY = DayOfWeek.values().toSet()
+    }
+}
+
+data class ZenBuildUp(val minutes: Int = 10, val steepness: Double = ZenCurve.GOLDEN)
+
+data class AlarmSpec(
+    val id: UUID = UUID.randomUUID(),
+    val label: String = "",
+    val time: ClockTime,
+    val rule: RepeatRule,
+    val enabled: Boolean = true,
+    val snoozeMinutes: Int = 10,          // 0 = no snooze
+    val skipDays: Set<LocalDate> = emptySet(),
+    val wakeSetId: UUID? = null,
+    val zen: ZenBuildUp? = null,
+    val pinned: Boolean = false,
+    val lastUsed: Instant = Instant.now(),
+    val silencedThrough: Instant? = null,  // "I'm up" in a wake-up set
+) {
+    val displayLabel: String get() = label.ifBlank { "Alarm" }
+}
+
+object Format {
+    private val dayFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
+
+    fun dayLabel(date: LocalDate): String = date.format(dayFmt)
+
+    fun relative(from: Instant, to: Instant): String {
+        val secs = max(0L, Duration.between(from, to).seconds)
+        val total = ((secs + 59) / 60).toInt()
+        val d = total / 1440
+        val h = (total % 1440) / 60
+        val m = total % 60
+        return when {
+            d > 0 -> if (h > 0) "in $d d $h h" else "in $d d"
+            h > 0 -> "in $h h $m m"
+            else -> "in $m m"
+        }
+    }
+
+    /** "Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m" */
+    fun confirmation(fire: ZonedDateTime, time: ClockTime, now: Instant): String =
+        "Rings ${dayLabel(fire.toLocalDate())} at ${time.display} · ${relative(now, fire.toInstant())}"
+}
+
+object Planner {
+    /** Ring times after [now] within [horizonDays], skips and silenced rings removed. */
+    fun occurrences(
+        alarm: AlarmSpec, now: Instant, zone: ZoneId, horizonDays: Int = 21, includeSkipped: Boolean = false,
+    ): List<ZonedDateTime> {
+        val cutoff = if (includeSkipped) now else maxOf(now, alarm.silencedThrough ?: now)
+        val today = now.atZone(zone).toLocalDate()
+        return when (val r = alarm.rule) {
+            is RepeatRule.Once -> {
+                val d = ZonedDateTime.of(r.date, alarm.time.localTime, zone)
+                if (d.toInstant().isAfter(cutoff)) listOf(d) else emptyList()
+            }
+            is RepeatRule.Weekly -> (0..horizonDays).mapNotNull { offset ->
+                val day = today.plusDays(offset.toLong())
+                if (day.dayOfWeek !in r.days) return@mapNotNull null
+                if (!includeSkipped && day in alarm.skipDays) return@mapNotNull null
+                val d = ZonedDateTime.of(day, alarm.time.localTime, zone)
+                if (d.toInstant().isAfter(cutoff)) d else null
+            }
+        }
+    }
+
+    fun nextRing(alarm: AlarmSpec, now: Instant, zone: ZoneId): ZonedDateTime? {
+        if (!alarm.enabled) return null
+        return occurrences(alarm, now, zone, horizonDays = 400).firstOrNull()
+    }
+
+    fun skipStatus(alarm: AlarmSpec, now: Instant, zone: ZoneId): String? {
+        if (!alarm.enabled || !alarm.rule.isRepeating) return null
+        val all = occurrences(alarm, now, zone, horizonDays = 400, includeSkipped = true)
+        val first = all.firstOrNull() ?: return null
+        if (first.toLocalDate() !in alarm.skipDays) return null
+        val skipped = all.takeWhile { it.toLocalDate() in alarm.skipDays }
+        var text = "Skipping " + Format.dayLabel(first.toLocalDate())
+        if (skipped.size > 1) text += " +${skipped.size - 1} more"
+        all.drop(skipped.size).firstOrNull()?.let { text += " · resumes " + Format.dayLabel(it.toLocalDate()) }
+        return text
+    }
+
+    fun pruneSkips(alarm: AlarmSpec, now: Instant, zone: ZoneId): AlarmSpec {
+        val today = now.atZone(zone).toLocalDate()
+        return alarm.copy(skipDays = alarm.skipDays.filter { !it.isBefore(today) }.toSet())
+    }
+}
+
+object WakeSet {
+    val SILENCE: Duration = Duration.ofHours(4)
+
+    /** Stopping one alarm in a set silences the others for 4 hours. */
+    fun afterStop(stopped: AlarmSpec, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> {
+        val set = stopped.wakeSetId ?: return all
+        return all.map { if (it.wakeSetId == set && it.id != stopped.id) it.copy(silencedThrough = now + SILENCE) else it }
+    }
+
+    fun imUp(setId: UUID, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> =
+        all.map { if (it.wakeSetId == setId) it.copy(silencedThrough = now + SILENCE) else it }
+}
+
+object AlarmList {
+    const val RECENT_DAYS = 30L
+
+    data class Groups(val active: List<AlarmSpec>, val recent: List<AlarmSpec>)
+
+    fun groups(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): Groups {
+        val active = alarms.filter { it.enabled }
+            .sortedBy { Planner.nextRing(it, now, zone)?.toInstant() ?: Instant.MAX }
+        val cutoff = now - Duration.ofDays(RECENT_DAYS)
+        val recent = alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }
+            .sortedWith(compareByDescending<AlarmSpec> { it.pinned }.thenByDescending { it.lastUsed })
+        return Groups(active, recent)
+    }
+
+    fun ageOut(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<AlarmSpec> {
+        val cutoff = now - Duration.ofDays(RECENT_DAYS)
+        return alarms.mapNotNull { a0 ->
+            var a = Planner.pruneSkips(a0, now, zone)
+            if (a.enabled && a.rule is RepeatRule.Once && Planner.nextRing(a, now, zone) == null) a = a.copy(enabled = false)
+            if (!a.enabled && !a.pinned && a.lastUsed.isBefore(cutoff)) null else a
+        }
+    }
+}
+
+data class TimerRecent(val durationSec: Long, val label: String, val lastUsed: Instant, val pinned: Boolean = false) {
+    val key: String get() = "$durationSec|${label.trim().lowercase()}"
+}
+
+object TimerRecents {
+    const val MAX_SHOWN = 6
+    const val AGE_OUT_DAYS = 14L
+
+    fun record(list: List<TimerRecent>, durationSec: Long, label: String, now: Instant): List<TimerRecent> {
+        val new = TimerRecent(durationSec, label, now)
+        return if (list.any { it.key == new.key }) list.map { if (it.key == new.key) it.copy(lastUsed = now) else it }
+        else list + new
+    }
+
+    fun visible(list: List<TimerRecent>, now: Instant): List<TimerRecent> {
+        val kept = prune(list, now)
+        val pinned = kept.filter { it.pinned }.sortedBy { it.durationSec }
+        val rest = kept.filter { !it.pinned }.sortedByDescending { it.lastUsed }
+        return (pinned + rest).take(max(MAX_SHOWN, pinned.size))
+    }
+
+    fun prune(list: List<TimerRecent>, now: Instant): List<TimerRecent> {
+        val cutoff = now - Duration.ofDays(AGE_OUT_DAYS)
+        return list.filter { it.pinned || !it.lastUsed.isBefore(cutoff) }
+    }
+
+    fun format(sec: Long): String {
+        val h = sec / 3600
+        val m = (sec % 3600) / 60
+        val s = sec % 60
+        return when {
+            h > 0 -> if (s > 0) "%d:%02d:%02d".format(h, m, s) else if (m > 0) "$h h $m m" else "$h h"
+            m > 0 -> if (s > 0) "%d:%02d".format(m, s) else "$m min"
+            else -> "$s s"
+        }
+    }
+}
+
+/** Progressive chimes: chime k at end - D * r^k until gaps drop below max(2 s, 0.3% of D). */
+object ZenCurve {
+    val GOLDEN = (sqrt(5.0) - 1) / 2
+    val STEEPNESS_RANGE = 0.40..0.85
+
+    fun chimeTimes(start: Instant, end: Instant, steepness: Double = GOLDEN): List<Instant> {
+        val d = Duration.between(start, end).toMillis() / 1000.0
+        if (d <= 0) return emptyList()
+        val r = min(max(steepness, STEEPNESS_RANGE.start), STEEPNESS_RANGE.endInclusive)
+        val gapFloor = max(2.0, d * 0.003)
+        val out = mutableListOf<Instant>()
+        var remaining = d
+        while (remaining > 0) {
+            out += end.minusMillis((remaining * 1000).toLong())
+            val next = remaining * r
+            if (remaining - next < gapFloor) break
+            remaining = next
+        }
+        return out
+    }
+}
+
+data class ZenCountdown(
+    val id: UUID = UUID.randomUUID(),
+    val label: String,
+    val start: Instant,
+    val end: Instant,
+    val steepness: Double = ZenCurve.GOLDEN,
+) {
+    val chimes: List<Instant> get() = ZenCurve.chimeTimes(start, end, steepness)
+}
+
+data class SleepMinute(val start: Instant, val activity: Double, val snoring: Boolean)
+
+object SmartWake {
+    fun shouldWake(minutes: List<SleepMinute>, now: Instant, target: Instant, window: Duration): Boolean {
+        if (now.isBefore(target - window) || !now.isBefore(target)) return false
+        val recent = minutes.filter { it.start.isAfter(now.minusSeconds(180)) && !it.start.isAfter(now) }
+        val earlier = minutes.filter { !it.start.isAfter(now.minusSeconds(180)) && it.start.isAfter(now.minusSeconds(3780)) }
+        if (recent.size < 2 || earlier.size < 10) return false
+        val recentMean = recent.map { it.activity }.average()
+        val sorted = earlier.map { it.activity }.sorted()
+        val baseline = sorted[sorted.size / 2]
+        return recentMean > max(baseline * 2, 0.15)
+    }
+
+    /** Snoring minutes within 2 minutes of each other count as one episode. */
+    fun snoreEpisodes(minutes: List<SleepMinute>): Int {
+        var count = 0
+        var lastEnd: Instant? = null
+        for (m in minutes.filter { it.snoring }.sortedBy { it.start }) {
+            if (lastEnd == null || Duration.between(lastEnd, m.start).seconds > 120) count++
+            lastEnd = m.start.plusSeconds(60)
+        }
+        return count
+    }
+}
+
+/** Timers can be set by length or by the clock time they should end. */
+object TimerEnd {
+    private val fmt = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+
+    /** The next time the clock shows [time]: today if still ahead, otherwise tomorrow. */
+    fun endDate(time: ClockTime, now: Instant, zone: ZoneId): Instant {
+        val today = ZonedDateTime.of(now.atZone(zone).toLocalDate(), time.localTime, zone)
+        return if (today.toInstant().isAfter(now)) today.toInstant() else today.plusDays(1).toInstant()
+    }
+
+    /** "Ends at 10:42 AM", or "Ends at 1:15 AM tomorrow" when it crosses midnight. */
+    fun endsText(end: Instant, now: Instant, zone: ZoneId): String {
+        val e = end.atZone(zone)
+        val days = java.time.temporal.ChronoUnit.DAYS.between(now.atZone(zone).toLocalDate(), e.toLocalDate())
+        val suffix = when {
+            days == 1L -> " tomorrow"
+            days > 1L -> " " + Format.dayLabel(e.toLocalDate())
+            else -> ""
+        }
+        return "Ends at " + e.format(fmt) + suffix
+    }
+}
