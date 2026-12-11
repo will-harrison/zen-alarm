@@ -70,7 +70,7 @@ final class ZenPlayer {
     private var tasks: [Task<Void, Never>] = []
 
     func strike() {
-        guard let url = Bundle.module.url(forResource: "zen-strike", withExtension: "wav") else { return }
+        guard let url = Bundle.main.url(forResource: "zen-strike", withExtension: "wav") else { return }
         if player == nil { player = try? AVAudioPlayer(contentsOf: url) }
         player?.currentTime = 0
         player?.play()

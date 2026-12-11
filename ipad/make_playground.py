@@ -70,7 +70,6 @@ DROP_IMPORTS = re.compile(r"^import (AlarmKit|ZenCore|AppIntents|BackgroundTasks
 
 def transform(text: str, name: str) -> str:
     text = DROP_IMPORTS.sub("", text)
-    text = text.replace("Bundle.main", "Bundle.module")
     if name == "SharedIntents.swift":
         # Keep the action router; the App Intents need the real app.
         text = text[: text.index("struct CancelSnoozeIntent")]

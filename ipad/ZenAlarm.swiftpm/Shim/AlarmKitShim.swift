@@ -271,7 +271,7 @@ final class ShimRinger {
 
     func ring(_ r: Ring) {
         current = r
-        if player == nil, let url = Bundle.module.url(forResource: "zen-chime", withExtension: "wav") {
+        if player == nil, let url = Bundle.main.url(forResource: "zen-chime", withExtension: "wav") {
             try? AVAudioSession.sharedInstance().setCategory(.playback)
             try? AVAudioSession.sharedInstance().setActive(true)
             player = try? AVAudioPlayer(contentsOf: url)
@@ -342,7 +342,7 @@ struct ShimRingOverlay: View {
 /// Playgrounds has no UIAppFonts: register the bundled fonts at launch.
 enum ShimFonts {
     static func register() {
-        let urls = Bundle.module.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
+        let urls = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
         for url in urls { CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil) }
     }
 }
