@@ -22,7 +22,7 @@ struct SleepView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(monoNumbers: "Since \(s.start.formatted(date: .omitted, time: .shortened))", style: .headline, semibold: true).font(.zen(.headline, semibold: true))
                                 if let t = s.smartWakeTarget {
-                                    Text("Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))")
+                                    Text(monoNumbers: "Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))", style: .subheadline)
                                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
                                 }
                                 ActivityGraph(minutes: s.minutes).frame(height: 80)
@@ -40,9 +40,11 @@ struct SleepView: View {
                         Toggle("Smart wake", isOn: $useSmartWake)
                         if useSmartWake {
                             ExplicitTimePicker(draft: $draft)
-                            Stepper("Window: \(windowMinutes) min", value: $windowMinutes, in: 10...60, step: 5)
+                            Stepper(value: $windowMinutes, in: 10...60, step: 5) {
+                                Text(monoNumbers: "Window: \(windowMinutes) min")
+                            }
                             if let t = target {
-                                Text("Wakes you in light sleep between \(t.addingTimeInterval(-Double(windowMinutes) * 60).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened)). A real alarm at \(t.formatted(date: .omitted, time: .shortened)) is the backstop.")
+                                Text(monoNumbers: "Wakes you in light sleep between \(t.addingTimeInterval(-Double(windowMinutes) * 60).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened)). A real alarm at \(t.formatted(date: .omitted, time: .shortened)) is the backstop.", style: .footnote)
                                     .font(.zen(.footnote)).foregroundStyle(.secondary)
                             }
                         }
@@ -65,13 +67,14 @@ struct SleepView: View {
                         ForEach(model.state.sleepSessions) { s in
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
-                                    Text(s.start.formatted(date: .abbreviated, time: .shortened)).font(.zen(.headline, semibold: true))
+                                    Text(monoNumbers: s.start.formatted(date: .abbreviated, time: .shortened), style: .headline, semibold: true).font(.zen(.headline, semibold: true))
                                     Spacer()
                                     Text(TimerRecents.format(s.duration)).font(.zenMono(.body)).foregroundStyle(.secondary)
                                 }
                                 ActivityGraph(minutes: s.minutes).frame(height: 50)
-                                Text("\(s.snoreEpisodes.count) snoring episodes"
-                                     + (s.wokeAt.map { " · smart wake at \($0.formatted(date: .omitted, time: .shortened))" } ?? ""))
+                                Text(monoNumbers: "\(s.snoreEpisodes.count) snoring episodes"
+                                     + (s.wokeAt.map { " · smart wake at \($0.formatted(date: .omitted, time: .shortened))" } ?? ""),
+                                     style: .footnote)
                                     .font(.zen(.footnote)).foregroundStyle(.secondary)
                             }
                         }
