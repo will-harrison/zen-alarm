@@ -135,7 +135,9 @@ struct CountdownEditor: View {
                     ExplicitTimePicker(draft: $draft)
                 }
                 Section(header: ZenHeader("Build-up starts")) {
-                    Stepper("\(amount) \(unit.rawValue) before", value: $amount, in: 1...120)
+                    Stepper(value: $amount, in: 1...120) {
+                        Text(monoNumbers: "\(amount) \(unit.rawValue) before")
+                    }
                     Picker("Unit", selection: $unit) {
                         ForEach(Unit.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
                     }
@@ -153,7 +155,7 @@ struct CountdownEditor: View {
                 if let c = countdown {
                     Section(header: ZenHeader("Preview")) {
                         ChimeStrip(chimes: c.chimes, start: c.start, end: c.end, now: Date()).frame(height: 18)
-                        Text("\(c.chimes.count) chimes, first at \(c.start.formatted(date: .abbreviated, time: .shortened)), then the alarm at \(c.end.formatted(date: .abbreviated, time: .shortened)).")
+                        Text(monoNumbers: "\(c.chimes.count) chimes, first at \(c.start.formatted(date: .abbreviated, time: .shortened)), then the alarm at \(c.end.formatted(date: .abbreviated, time: .shortened)).", style: .footnote)
                             .font(.zen(.footnote))
                         if c.end.timeIntervalSince(c.start) < Double(amount) * unit.seconds - 1 {
                             Text("Build-up shortened to start now.").font(.zen(.footnote)).foregroundStyle(.orange)

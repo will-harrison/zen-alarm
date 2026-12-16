@@ -25,7 +25,7 @@ struct AlarmsView: View {
                     Section(header: ZenHeader("Wake-up sets")) {
                         ForEach(model.wakeSets, id: \.self) { set in
                             HStack {
-                                Text(model.wakeSetName(set))
+                                Text(monoNumbers: model.wakeSetName(set))
                                 Spacer()
                                 Button("I'm up") { Task { await model.imUp(wakeSetID: set) } }
                                     .buttonStyle(.borderedProminent)

@@ -161,7 +161,7 @@ struct AlarmEditor: View {
 
                 Section {
                     Stepper(value: $snoozeMinutes, in: 0...60) {
-                        Text(snoozeMinutes == 0 ? "Snooze off" : "Snooze \(snoozeMinutes) min")
+                        Text(monoNumbers: snoozeMinutes == 0 ? "Snooze off" : "Snooze \(snoozeMinutes) min")
                     }
                 } header: {
                     ZenHeader("Snooze")
@@ -172,7 +172,7 @@ struct AlarmEditor: View {
                 Section {
                     Toggle("Zen build-up", isOn: $zenOn)
                     if zenOn {
-                        Stepper(value: $zenMinutes, in: 2...60) { Text("Chimes start \(zenMinutes) min before") }
+                        Stepper(value: $zenMinutes, in: 2...60) { Text(monoNumbers: "Chimes start \(zenMinutes) min before") }
                     }
                 } footer: {
                     Text("Chimes get closer together until the alarm rings. Build-up chimes follow the silent switch unless sleep tracking is running.")
@@ -182,7 +182,7 @@ struct AlarmEditor: View {
                     Picker("Wake-up set", selection: $wakeSetID) {
                         Text("None").tag(UUID?.none)
                         ForEach(model.wakeSets, id: \.self) { id in
-                            Text(model.wakeSetName(id)).tag(UUID?.some(id))
+                            Text(monoNumbers: model.wakeSetName(id)).tag(UUID?.some(id))
                         }
                         Text("New set").tag(UUID?.some(newSetID))
                     }
