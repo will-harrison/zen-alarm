@@ -73,7 +73,7 @@ struct ZenStartTests {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     @Test func startsRightAwayAtAnyScale() {
-        for length in [60.0, 3600, 7 * 86400] {
+        for length: TimeInterval in [60, 3600, 7 * 86400] {
             let end = now + length
             let start = ZenCountdown.buildUpStart(lead: nil, end: end, now: now)
             #expect(start == now)
