@@ -27,18 +27,18 @@ struct ZenAlarmLiveActivity: Widget {
                         .foregroundStyle(context.attributes.tintColor)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    CountdownText(state: context.state).font(.title2.monospacedDigit())
+                    CountdownText(state: context.state).font(LiveFont.numbers(22, relativeTo: .title2))
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(title(context.attributes, context.state)).font(.headline)
+                        Text(title(context.attributes, context.state)).font(LiveFont.words(17, semibold: true, relativeTo: .headline))
                         ActionButtons(attributes: context.attributes, state: context.state)
                     }
                 }
             } compactLeading: {
                 Image(systemName: icon(context.attributes)).foregroundStyle(context.attributes.tintColor)
             } compactTrailing: {
-                CountdownText(state: context.state).monospacedDigit().frame(maxWidth: 56)
+                CountdownText(state: context.state).font(LiveFont.numbers(15, relativeTo: .subheadline)).frame(maxWidth: 56)
             } minimal: {
                 Image(systemName: icon(context.attributes)).foregroundStyle(context.attributes.tintColor)
             }
@@ -90,10 +90,10 @@ struct LockScreenView: View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 4) {
                 Label(title(attributes, state), systemImage: icon(attributes))
-                    .font(.headline)
+                    .font(LiveFont.words(17, semibold: true, relativeTo: .headline))
                     .foregroundStyle(.white)
                 CountdownText(state: state)
-                    .font(.system(size: 40, weight: .light, design: .rounded).monospacedDigit())
+                    .font(LiveFont.numbers(40, relativeTo: .largeTitle))
                     .foregroundStyle(.white)
             }
             Spacer()
@@ -124,6 +124,18 @@ struct ActionButtons: View {
             }
         }
         .buttonStyle(.borderedProminent)
-        .font(.subheadline.weight(.semibold))
+        .font(LiveFont.words(15, semibold: true, relativeTo: .subheadline))
+    }
+}
+
+/// Same fonts as the app: Gabarito for words, Inconsolata for numbers.
+/// The font files are bundled into this extension (see project.yml).
+enum LiveFont {
+    static func words(_ size: CGFloat, semibold: Bool = false, relativeTo style: Font.TextStyle) -> Font {
+        .custom(semibold ? "Gabarito-SemiBold" : "Gabarito-Regular", size: size, relativeTo: style)
+    }
+
+    static func numbers(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        .custom("Inconsolata-Regular", size: size, relativeTo: style)
     }
 }
