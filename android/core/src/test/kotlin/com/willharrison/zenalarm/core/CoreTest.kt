@@ -37,7 +37,7 @@ class CoreTest {
         val t = ClockTime(3, 0, Meridiem.AM)
         val a = AlarmSpec(time = t, rule = RepeatRule.Once(LocalDate.of(2026, 12, 15)))
         val fire = Planner.nextRing(a, now, zone)!!
-        assertEquals("Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m", Format.confirmation(fire, t, now))
+        assertEquals("Rings Tue, Dec 15 at 3:00 AM\nin 6 h 12 m", Format.confirmation(fire, t, now))
     }
 
     @Test fun presets() {
@@ -121,5 +121,45 @@ class CoreTest {
         assertEquals(at(2026, 12, 12, 8, 0), TimerEnd.endDate(ClockTime(8, 0, Meridiem.AM), now, zone))
         assertEquals("Ends at 9:42 AM", TimerEnd.endsText(now.plusSeconds(35 * 60), now, zone))
         assertEquals("Ends at 1:15 AM tomorrow", TimerEnd.endsText(at(2026, 12, 12, 1, 15), now, zone))
+    }
+
+    // ---- Fixes from the first device test. Same cases as ios FirstTestFixesTests. ----
+
+    private val start = at(2026, 12, 23, 9)
+    private fun timer(sec: Long = 600) = ActiveTimer(UUID.randomUUID(), sec, "Tea", start.plusSeconds(sec))
+
+    @Test fun endMovesWhilePausedAndTimeLeftDoesNot() {
+        val t = timer().paused(start.plusSeconds(60))
+        assertEquals(start.plusSeconds(600), t.endsAt(start.plusSeconds(60)))
+        assertEquals(start.plusSeconds(900), t.endsAt(start.plusSeconds(360)))
+        assertEquals(540, t.remainingSec(start.plusSeconds(360)))
+    }
+
+    @Test fun endStaysPutAfterResumeAndPausesAddUp() {
+        var t = timer().paused(start.plusSeconds(60)).paused(start.plusSeconds(100)).resumed(start.plusSeconds(360))
+        assertNull(t.pausedRemainingSec)
+        assertEquals(start.plusSeconds(900), t.endsAt(start.plusSeconds(700)))
+        t = t.resumed(start.plusSeconds(710)).paused(start.plusSeconds(720)).resumed(start.plusSeconds(730))
+        assertEquals(start.plusSeconds(910), t.endsAt(start.plusSeconds(730)))
+    }
+
+    @Test fun timerIsNewForItsFirstMinuteOfRunning() {
+        assertTrue(timer().isNew(start))
+        assertTrue(timer().isNew(start.plusSeconds(59)))
+        assertFalse(timer().isNew(start.plusSeconds(60)))
+        assertFalse(timer(30).isNew(start.plusSeconds(30)))
+        assertFalse(timer().paused(start.plusSeconds(10)).isNew(start.plusSeconds(11)))
+    }
+
+    @Test fun zenBuildUpStart() {
+        val end = start.plusSeconds(7200)
+        assertEquals(start, ZenCountdown.buildUpStart(null, end, start))
+        assertEquals(start.plusSeconds(3600), ZenCountdown.buildUpStart(Duration.ofHours(1), end, start))
+        assertEquals(start, ZenCountdown.buildUpStart(Duration.ofDays(1), end, start))
+        assertEquals(start, ZenCurve.chimeTimes(start, end).first())
+    }
+
+    @Test fun newAlarmsHaveSnoozeOff() {
+        assertEquals(0, AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS)).snoozeMinutes)
     }
 }

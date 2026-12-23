@@ -37,7 +37,7 @@ final class ZenCoreTests: XCTestCase {
         let a = AlarmSpec(time: t, rule: .once(DayKey(year: 2026, month: 12, day: 15)))
         let fire = Planner.nextRing(of: a, after: now, calendar: cal)!
         XCTAssertEqual(Format.confirmation(fire: fire, time: t, now: now, calendar: cal),
-                       "Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m")
+                       "Rings Tue, Dec 15 at 3:00 AM\nin 6 h 12 m")
     }
 
     // MARK: Repeat presets
