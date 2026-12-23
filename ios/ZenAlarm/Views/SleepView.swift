@@ -83,7 +83,7 @@ struct SleepView: View {
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
-            .navigationTitle("Sleep")
+            .zenScreenTitle("Sleep")
         }
     }
 }

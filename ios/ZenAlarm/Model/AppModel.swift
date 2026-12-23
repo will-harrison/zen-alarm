@@ -4,17 +4,6 @@ import Observation
 import SwiftUI
 import ZenCore
 
-struct ActiveTimer: Codable, Hashable, Identifiable {
-    var id: UUID            // the AlarmKit alarm ID
-    var duration: TimeInterval
-    var label: String
-    var startedAt: Date
-    var pausedAt: Date? = nil
-    var pausedTotal: TimeInterval = 0
-    var endDate: Date { startedAt.addingTimeInterval(duration + pausedTotal) }
-    func remaining(at now: Date) -> TimeInterval { endDate.timeIntervalSince(pausedAt ?? now) }
-}
-
 struct SnoozeInfo: Codable, Hashable {
     var osID: UUID
     var specID: UUID?
@@ -94,7 +83,7 @@ final class AppModel {
         state.alarms = AlarmList.ageOut(state.alarms, now: now, calendar: calendar)
         state.timerRecents = TimerRecents.prune(state.timerRecents, now: now)
         state.countdowns.removeAll { $0.end < now.addingTimeInterval(-3600) }
-        state.activeTimers.removeAll { $0.endDate < now.addingTimeInterval(-3600) && osStates[$0.id] == nil }
+        state.activeTimers.removeAll { $0.endDate(at: now) < now.addingTimeInterval(-3600) && osStates[$0.id] == nil }
         state.snoozes.removeAll { s in
             if let until = s.until, until < now { return true }
             return osStates[s.osID] != nil && osStates[s.osID] != .countdown
@@ -118,7 +107,7 @@ final class AppModel {
                     }
                 }
                 self.state.snoozes.removeAll { self.osStates[$0.osID] != .countdown && ($0.until ?? .distantFuture) < Date() }
-                self.state.activeTimers.removeAll { self.osStates[$0.id] == nil && $0.pausedAt == nil && $0.endDate < Date() }
+                self.state.activeTimers.removeAll { self.osStates[$0.id] == nil && $0.endDate(at: Date()) < Date() }
                 self.save()
             }
         }
@@ -279,16 +268,13 @@ final class AppModel {
 
     func pauseTimer(_ id: UUID) {
         try? AlarmManager.shared.pause(id: id)
-        if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].pausedAt = Date() }
+        if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].pause(at: Date()) }
         save()
     }
 
     func resumeTimer(_ id: UUID) {
         try? AlarmManager.shared.resume(id: id)
-        if let i = state.activeTimers.firstIndex(where: { $0.id == id }), let p = state.activeTimers[i].pausedAt {
-            state.activeTimers[i].pausedTotal += Date().timeIntervalSince(p)
-            state.activeTimers[i].pausedAt = nil
-        }
+        if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].resume(at: Date()) }
         save()
     }
 
@@ -302,6 +288,8 @@ final class AppModel {
 
     func addCountdown(_ c: ZenCountdown) async {
         state.countdowns.append(c)
+        // Only later chimes are scheduled, so a build-up that starts now strikes its first one here.
+        if c.start <= Date() { ZenPlayer.shared.strike() }
         if !authorized { await requestAuthorization() }
         await sync()
     }

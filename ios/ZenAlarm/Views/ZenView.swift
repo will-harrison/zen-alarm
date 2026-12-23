@@ -15,7 +15,7 @@ struct ZenView: View {
                     }
                     let active = model.state.countdowns.filter { $0.end > context.date }.sorted { $0.end < $1.end }
                     if active.isEmpty {
-                        Text("No Zen countdowns").foregroundStyle(.secondary)
+                        EmptyStateButton(text: "No Zen countdowns. Tap to add one.") { creating = true }
                     }
                     ForEach(active) { c in
                         CountdownRow(countdown: c, now: context.date)
@@ -29,7 +29,7 @@ struct ZenView: View {
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
-            .navigationTitle("Zen")
+            .zenScreenTitle("Zen")
             .toolbar {
                 Button { creating = true } label: { Image(systemName: "plus") }
                     .accessibilityLabel("New Zen countdown")
@@ -112,6 +112,7 @@ struct CountdownEditor: View {
     @State private var label = ""
     @State private var day = Date()
     @State private var draft = ClockTimeDraft(hour12: 5, minute: 0, meridiem: nil)
+    @State private var startNow = false
     @State private var amount = 1
     @State private var unit: Unit = .hours
     @State private var steepness = ZenCurve.golden
@@ -122,8 +123,9 @@ struct CountdownEditor: View {
     }
 
     private var countdown: ZenCountdown? {
-        guard let end, end > Date() else { return nil }
-        let start = max(Date(), end.addingTimeInterval(-Double(amount) * unit.seconds))
+        let now = Date()
+        guard let end, end > now else { return nil }
+        let start = ZenCountdown.buildUpStart(lead: startNow ? nil : Double(amount) * unit.seconds, end: end, now: now)
         return ZenCountdown(label: label, start: start, end: end, steepness: steepness)
     }
 
@@ -135,13 +137,16 @@ struct CountdownEditor: View {
                     ExplicitTimePicker(draft: $draft)
                 }
                 Section(header: ZenHeader("Build-up starts")) {
-                    Stepper(value: $amount, in: 1...120) {
-                        Text(monoNumbers: "\(amount) \(unit.rawValue) before")
+                    Toggle("Right away", isOn: $startNow)
+                    if !startNow {
+                        Stepper(value: $amount, in: 1...120) {
+                            Text(monoNumbers: "\(amount) \(unit.rawValue) before")
+                        }
+                        Picker("Unit", selection: $unit) {
+                            ForEach(Unit.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
                     }
-                    Picker("Unit", selection: $unit) {
-                        ForEach(Unit.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
                 }
                 Section {
                     Slider(value: $steepness, in: ZenCurve.steepnessRange)
@@ -155,9 +160,9 @@ struct CountdownEditor: View {
                 if let c = countdown {
                     Section(header: ZenHeader("Preview")) {
                         ChimeStrip(chimes: c.chimes, start: c.start, end: c.end, now: Date()).frame(height: 18)
-                        Text(monoNumbers: "\(c.chimes.count) chimes, first at \(c.start.formatted(date: .abbreviated, time: .shortened)), then the alarm at \(c.end.formatted(date: .abbreviated, time: .shortened)).", style: .footnote)
+                        Text(monoNumbers: "\(c.chimes.count) chimes, first \(startNow ? "right away" : "at " + c.start.formatted(date: .abbreviated, time: .shortened)), then the alarm at \(c.end.formatted(date: .abbreviated, time: .shortened)).", style: .footnote)
                             .font(.zen(.footnote))
-                        if c.end.timeIntervalSince(c.start) < Double(amount) * unit.seconds - 1 {
+                        if !startNow, c.end.timeIntervalSince(c.start) < Double(amount) * unit.seconds - 1 {
                             Text("Build-up shortened to start now.").font(.zen(.footnote)).foregroundStyle(.orange)
                         }
                     }

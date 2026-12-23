@@ -71,7 +71,7 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var silencedThrough: Date?
 
     public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule,
-                enabled: Bool = true, snoozeMinutes: Int = 10, skipDays: Set<DayKey> = [],
+                enabled: Bool = true, snoozeMinutes: Int = 0, skipDays: Set<DayKey> = [],
                 wakeSetID: UUID? = nil, zen: ZenBuildUp? = nil, sound: String = "zen-chime.wav",
                 pinned: Bool = false, lastUsed: Date = Date()) {
         self.id = id; self.label = label; self.time = time; self.rule = rule

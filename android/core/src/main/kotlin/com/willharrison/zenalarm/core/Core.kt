@@ -91,7 +91,7 @@ data class AlarmSpec(
     val time: ClockTime,
     val rule: RepeatRule,
     val enabled: Boolean = true,
-    val snoozeMinutes: Int = 10,          // 0 = no snooze
+    val snoozeMinutes: Int = 0,           // 0 = no snooze
     val skipDays: Set<LocalDate> = emptySet(),
     val wakeSetId: UUID? = null,
     val zen: ZenBuildUp? = null,
@@ -120,9 +120,9 @@ object Format {
         }
     }
 
-    /** "Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m" */
+    /** "Rings Tue, Dec 15 at 3:00 AM", then "in 6 h 12 m" on its own line. */
     fun confirmation(fire: ZonedDateTime, time: ClockTime, now: Instant): String =
-        "Rings ${dayLabel(fire.toLocalDate())} at ${time.display} · ${relative(now, fire.toInstant())}"
+        "Rings ${dayLabel(fire.toLocalDate())} at ${time.display}\n${relative(now, fire.toInstant())}"
 }
 
 object Planner {
@@ -275,6 +275,12 @@ data class ZenCountdown(
     val steepness: Double = ZenCurve.GOLDEN,
 ) {
     val chimes: List<Instant> get() = ZenCurve.chimeTimes(start, end, steepness)
+
+    companion object {
+        /** When the build-up starts: [lead] before the deadline but never in the past, or right away when null. */
+        fun buildUpStart(lead: Duration?, end: Instant, now: Instant): Instant =
+            if (lead == null) now else maxOf(now, end - lead)
+    }
 }
 
 data class SleepMinute(val start: Instant, val activity: Double, val snoring: Boolean)
@@ -301,6 +307,20 @@ object SmartWake {
         }
         return count
     }
+}
+
+/** A running or paused timer. While it is paused, its end time moves with the clock. */
+data class ActiveTimer(val id: UUID, val durationSec: Long, val label: String, val endsAt: Instant, val pausedRemainingSec: Long? = null) {
+    fun remainingSec(now: Instant): Long = pausedRemainingSec ?: max(0L, Duration.between(now, endsAt).seconds)
+
+    /** When it will ring; for a paused timer, when it would ring if resumed at [now]. */
+    fun endsAt(now: Instant): Instant = pausedRemainingSec?.let { now.plusSeconds(it) } ?: endsAt
+
+    /** True for the first minute of running, so a timer just started stands out. */
+    fun isNew(now: Instant): Boolean = pausedRemainingSec == null && durationSec - remainingSec(now) < min(60L, durationSec)
+
+    fun paused(now: Instant) = copy(pausedRemainingSec = remainingSec(now))
+    fun resumed(now: Instant) = copy(endsAt = endsAt(now), pausedRemainingSec = null)
 }
 
 /** Timers can be set by length or by the clock time they should end. */

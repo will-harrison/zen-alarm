@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,23 @@ object ZenColors {
     val stop: Color @Composable get() = MaterialTheme.colorScheme.error
     val snooze = Color(0xFFF59E0B)
     val night = Color(0xFF151718)       // theme dark background
+}
+
+/** Screen title on the far left; the + that adds a new entry is on the same row, far right. */
+@Composable
+fun ScreenTitle(text: String, addLabel: String? = null, onAdd: () -> Unit = {}) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
+        if (addLabel != null) IconButton(onClick = onAdd) { Icon(Icons.Default.Add, addLabel, tint = ZenColors.tint) }
+    }
+}
+
+/** The box a list shows when it's empty. Tapping anywhere in it starts a new entry. */
+@Composable
+fun EmptyStateBox(text: String, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(text, Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 /** Up/down number control (wraps around). */

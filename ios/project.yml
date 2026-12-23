@@ -80,10 +80,19 @@ targets:
     dependencies:
       - target: ZenAlarm
       - package: ZenCore
+  ZenAlarmUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ZenAlarmUITests]
+    dependencies:
+      - target: ZenAlarm
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   ZenAlarm:
     build:
       targets:
         ZenAlarm: all
     test:
-      targets: [ZenAlarmTests]
+      targets: [ZenAlarmTests, ZenAlarmUITests]

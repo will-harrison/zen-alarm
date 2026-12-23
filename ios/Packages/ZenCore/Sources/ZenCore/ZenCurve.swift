@@ -44,6 +44,12 @@ public struct ZenCountdown: Codable, Hashable, Identifiable, Sendable {
         self.id = id; self.label = label; self.start = start; self.end = end; self.steepness = steepness
     }
 
+    /// When the build-up starts: `lead` before the deadline but never in the past, or right away when nil.
+    public static func buildUpStart(lead: TimeInterval?, end: Date, now: Date) -> Date {
+        guard let lead else { return now }
+        return max(now, end.addingTimeInterval(-lead))
+    }
+
     public var chimes: [Date] { ZenCurve.chimeTimes(start: start, end: end, steepness: steepness) }
 
     public func isFinished(now: Date) -> Bool { now >= end }

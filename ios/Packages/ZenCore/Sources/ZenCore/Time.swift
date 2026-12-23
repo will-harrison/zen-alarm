@@ -119,8 +119,8 @@ public enum Format {
         return f.string(from: date)
     }
 
-    /// "Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m"
+    /// "Rings Tue, Dec 15 at 3:00 AM", then "in 6 h 12 m" on its own line.
     public static func confirmation(fire: Date, time: ClockTime, now: Date, calendar: Calendar) -> String {
-        "Rings \(dayLabel(fire, calendar: calendar)) at \(time.display) · \(relative(from: now, to: fire))"
+        "Rings \(dayLabel(fire, calendar: calendar)) at \(time.display)\n\(relative(from: now, to: fire))"
     }
 }

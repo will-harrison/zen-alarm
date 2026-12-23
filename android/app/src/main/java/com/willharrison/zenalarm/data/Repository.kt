@@ -2,6 +2,7 @@ package com.willharrison.zenalarm.data
 
 import android.content.Context
 import com.willharrison.zenalarm.alarm.Scheduler
+import com.willharrison.zenalarm.core.ActiveTimer
 import com.willharrison.zenalarm.core.AlarmList
 import com.willharrison.zenalarm.core.AlarmSpec
 import com.willharrison.zenalarm.core.ClockTime
@@ -23,7 +24,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
-data class ActiveTimer(val id: UUID, val durationSec: Long, val label: String, val endsAt: Instant, val pausedRemainingSec: Long? = null)
 data class Snooze(val key: String, val label: String, val until: Instant)
 data class WorldPlace(val id: UUID = UUID.randomUUID(), val name: String, val zoneId: String)
 data class SleepNight(val start: Instant, val end: Instant, val minutes: List<SleepMinute>, val smartWokeAt: Instant?)

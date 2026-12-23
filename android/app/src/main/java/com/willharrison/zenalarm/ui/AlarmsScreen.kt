@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,7 +26,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -73,9 +71,11 @@ fun AlarmsScreen() {
     val groups = AlarmList.groups(state.alarms, now, Repository.zone)
     val sets = state.alarms.mapNotNull { it.wakeSetId }.distinct()
 
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            item { Text("Alarms", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 12.dp)) }
+    val newAlarm = { editing = Repository.newAlarmTemplate() to true }
+
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        ScreenTitle("Alarms", "New alarm", newAlarm)
+        LazyColumn(Modifier.fillMaxSize()) {
             items(state.snoozes, key = { "s" + it.key }) { sn ->
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -106,7 +106,7 @@ fun AlarmsScreen() {
                 }
             }
             item { SectionTitle("Active") }
-            if (groups.active.isEmpty()) item { Text("No active alarms", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (groups.active.isEmpty()) item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
             items(groups.active, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
             if (groups.recent.isNotEmpty()) {
                 item { SectionTitle("Recent") }
@@ -118,13 +118,7 @@ fun AlarmsScreen() {
                     )
                 }
             }
-            item { Box(Modifier.padding(48.dp)) }
         }
-        FloatingActionButton(
-            onClick = { editing = Repository.newAlarmTemplate() to true },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            containerColor = ZenColors.tint,
-        ) { Icon(Icons.Default.Add, contentDescription = "New alarm") }
     }
 
     editing?.let { (alarm, isNew) ->
@@ -320,9 +314,12 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
 
                 SectionTitle("Snooze")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (snooze == 0) "Snooze off" else "Snooze $snooze min", Modifier.weight(1f))
-                    TextButton(onClick = { snooze = (snooze - 1).coerceAtLeast(0) }) { Text("−") }
-                    TextButton(onClick = { snooze = (snooze + 1).coerceAtMost(60) }) { Text("+") }
+                    Text(if (snooze > 0) "Snooze $snooze min" else "Off", Modifier.weight(1f))
+                    if (snooze > 0) {
+                        TextButton(onClick = { snooze = (snooze - 1).coerceAtLeast(1) }) { Text("−") }
+                        TextButton(onClick = { snooze = (snooze + 1).coerceAtMost(60) }) { Text("+") }
+                    }
+                    Switch(checked = snooze > 0, onCheckedChange = { snooze = if (it) 10 else 0 })
                 }
 
                 SectionTitle("Zen build-up")

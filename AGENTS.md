@@ -27,7 +27,8 @@ and `SPEC.md` before changing code: `SPEC.md` holds every product rule.
 ## Commands
 
 - iOS: `swift test` in `ios/Packages/ZenCore`, then `xcodegen generate` and
-  `xcodebuild test` in `ios/` (see `ios.yml`).
+  `xcodebuild test` in `ios/` (see `ios.yml`). The UI tests' pictures are in the
+  run's `screenshots` artifact.
 - Android: `gradle :core:test :app:testDebugUnitTest :app:assembleRelease`
   in `android/`.
 

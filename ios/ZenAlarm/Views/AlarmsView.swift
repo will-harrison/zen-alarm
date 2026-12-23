@@ -37,7 +37,7 @@ struct AlarmsView: View {
 
                 Section {
                     if groups.active.isEmpty {
-                        Text("No active alarms").foregroundStyle(.secondary)
+                        EmptyStateButton(text: "No active alarms. Tap to add one.", action: newAlarm)
                     }
                     ForEach(groups.active) { alarm in
                         row(alarm, now: now)
@@ -60,16 +60,9 @@ struct AlarmsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
-            .navigationTitle("Alarms")
+            .zenScreenTitle("Alarms")
             .toolbar {
-                Button {
-                    editing = AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am),
-                                        rule: .weekly(RepeatRule.weekdays), sound: "zen-chime.wav")
-                    editing?.label = ""
-                    isNew = true
-                } label: {
-                    Image(systemName: "plus")
-                }
+                Button(action: newAlarm) { Image(systemName: "plus") }
                 .accessibilityLabel("New alarm")
             }
             .sheet(item: $editing) { alarm in
@@ -84,6 +77,11 @@ struct AlarmsView: View {
     }
 
     @State private var isNew = false
+
+    private func newAlarm() {
+        isNew = true
+        editing = AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.weekdays))
+    }
 
     @ViewBuilder
     private func row(_ alarm: AlarmSpec, now: Date) -> some View {

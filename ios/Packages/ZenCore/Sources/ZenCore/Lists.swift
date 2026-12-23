@@ -91,6 +91,46 @@ public enum TimerRecents {
     }
 }
 
+/// A running or paused timer. While it is paused, its end time moves with the clock.
+public struct ActiveTimer: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID            // the AlarmKit alarm ID
+    public var duration: TimeInterval
+    public var label: String
+    public var startedAt: Date
+    public var pausedAt: Date?
+    public var pausedTotal: TimeInterval = 0
+
+    public init(id: UUID, duration: TimeInterval, label: String, startedAt: Date) {
+        self.id = id; self.duration = duration; self.label = label; self.startedAt = startedAt
+    }
+
+    /// When it will ring; for a paused timer, when it would ring if resumed at `now`.
+    public func endDate(at now: Date) -> Date {
+        startedAt.addingTimeInterval(duration + pausedTotal + currentPause(at: now))
+    }
+
+    public func remaining(at now: Date) -> TimeInterval { endDate(at: now).timeIntervalSince(now) }
+
+    /// True for the first minute of running, so a timer just started stands out.
+    public func isNew(at now: Date) -> Bool {
+        pausedAt == nil && duration - remaining(at: now) < min(60, duration)
+    }
+
+    public mutating func pause(at now: Date) {
+        if pausedAt == nil { pausedAt = now }
+    }
+
+    public mutating func resume(at now: Date) {
+        pausedTotal += currentPause(at: now)
+        pausedAt = nil
+    }
+
+    /// Never negative, even if the clock is set back during the pause.
+    private func currentPause(at now: Date) -> TimeInterval {
+        pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0
+    }
+}
+
 /// Timers can be set by length or by the clock time they should end.
 public enum TimerEnd {
     /// The next time the clock shows `time`: today if it's still ahead, otherwise tomorrow.

@@ -137,6 +137,7 @@ struct AlarmEditor: View {
                         Text(monoNumbers: Format.confirmation(fire: next, time: a.time, now: Date(), calendar: model.calendar), style: .callout, semibold: true)
                             .font(.zen(.callout, semibold: true))
                             .foregroundStyle(ZenStyle.tint)
+                            .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, alignment: .center)
                     }
                 }
@@ -160,13 +161,14 @@ struct AlarmEditor: View {
                 }
 
                 Section {
-                    Stepper(value: $snoozeMinutes, in: 0...60) {
-                        Text(monoNumbers: snoozeMinutes == 0 ? "Snooze off" : "Snooze \(snoozeMinutes) min")
+                    Toggle("Snooze", isOn: Binding(get: { snoozeMinutes > 0 }, set: { snoozeMinutes = $0 ? 10 : 0 }))
+                    if snoozeMinutes > 0 {
+                        Stepper(value: $snoozeMinutes, in: 1...60) { Text(monoNumbers: "Snooze \(snoozeMinutes) min") }
                     }
-                } header: {
-                    ZenHeader("Snooze")
                 } footer: {
-                    Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.")
+                    if snoozeMinutes > 0 {
+                        Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.")
+                    }
                 }
 
                 Section {
