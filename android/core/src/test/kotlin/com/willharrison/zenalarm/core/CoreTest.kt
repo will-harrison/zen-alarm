@@ -162,4 +162,17 @@ class CoreTest {
     @Test fun newAlarmsHaveSnoozeOff() {
         assertEquals(0, AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS)).snoozeMinutes)
     }
+
+    @Test fun noneRingsOnceThenTurnsOffAndIsNotOnce() {
+        assertEquals(listOf(listOf("None", "Once", "Custom"), listOf("Weekdays", "Weekends", "Every day")),
+            RepeatRule.PRESET_ROWS.map { row -> row.map { it.label } })
+        val once = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Once(LocalDate.of(2026, 12, 24)))
+        val none = once.copy(ringsNextTime = true)
+        assertEquals(RepeatRule.Preset.ONCE, once.preset)
+        assertEquals("Thu, Dec 24", once.repeatSummary())
+        assertEquals(RepeatRule.Preset.NEXT, none.preset)
+        assertEquals("No repeat", none.repeatSummary())
+        assertEquals(at(2026, 12, 24, 7), Planner.nextRing(none, start, zone)!!.toInstant())
+        assertFalse(AlarmList.ageOut(listOf(none), at(2026, 12, 24, 7, 1), zone).single().enabled)
+    }
 }

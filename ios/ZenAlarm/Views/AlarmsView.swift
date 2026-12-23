@@ -129,7 +129,7 @@ struct AlarmRow: View {
                     if alarm.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                 }
                 Text([alarm.label.isEmpty ? nil : alarm.label,
-                      alarm.rule.summary(calendar: cal),
+                      alarm.repeatSummary(calendar: cal),
                       alarm.zen.map { "Zen \($0.minutes) min" },
                       alarm.wakeSetID == nil ? nil : "Wake-up set"]
                     .compactMap { $0 }.joined(separator: " · "))

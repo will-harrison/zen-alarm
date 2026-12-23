@@ -52,7 +52,10 @@ sealed class RepeatRule {
     data class Once(val date: LocalDate) : RepeatRule()
     data class Weekly(val days: Set<DayOfWeek>) : RepeatRule()
 
-    enum class Preset(val label: String) { ONCE("Once"), WEEKDAYS("Weekdays"), WEEKENDS("Weekends"), EVERY_DAY("Every day"), CUSTOM("Custom") }
+    /** NEXT rings the next time that hour comes round; ONCE on a date the user picks. */
+    enum class Preset(val label: String) {
+        NEXT("None"), ONCE("Once"), CUSTOM("Custom"), WEEKDAYS("Weekdays"), WEEKENDS("Weekends"), EVERY_DAY("Every day")
+    }
 
     val preset: Preset
         get() = when (this) {
@@ -80,6 +83,9 @@ sealed class RepeatRule {
         val WEEKDAYS = setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
         val WEEKENDS = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
         val EVERY_DAY = DayOfWeek.values().toSet()
+
+        /** How the editor lays the choices out. */
+        val PRESET_ROWS = Preset.values().toList().chunked(3)
     }
 }
 
@@ -98,7 +104,10 @@ data class AlarmSpec(
     val pinned: Boolean = false,
     val lastUsed: Instant = Instant.now(),
     val silencedThrough: Instant? = null,  // "I'm up" in a wake-up set
+    val ringsNextTime: Boolean = false,    // repeat "None": rule is a Once whose day the app chose, not the user
 ) {
+    val preset: RepeatRule.Preset get() = if (ringsNextTime) RepeatRule.Preset.NEXT else rule.preset
+    fun repeatSummary(): String = if (ringsNextTime) "No repeat" else rule.summary()
     val displayLabel: String get() = label.ifBlank { "Alarm" }
 }
 

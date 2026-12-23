@@ -26,8 +26,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 3. Repeat
 
-- One-tap presets: **Once, Weekdays, Weekends, Every day**, plus Custom
-  (individual day toggles).
+- One-tap choices in two rows: **None, Once, Custom**, then **Weekdays,
+  Weekends, Every day**.
+  - **None** rings the next time that hour comes round, then turns off.
+  - **Once** rings on a date you pick. **Custom** has a toggle for each day.
 - The summary uses the preset's name. You never tap five days to get "Weekdays".
 
 ## 4. Skipping days (holidays, days off)

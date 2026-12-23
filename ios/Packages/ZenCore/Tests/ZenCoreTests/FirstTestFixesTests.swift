@@ -101,5 +101,42 @@ struct SnoozeDefaultTests {
         let a = try JSONDecoder().decode(AlarmSpec.self, from: Data(json.utf8))
         #expect(a.snoozeMinutes == 10)
         #expect(a.rule == .weekly(RepeatRule.weekdays))
+        #expect(a.preset == .weekdays)
+    }
+}
+
+struct RepeatChoiceTests {
+    let cal = Calendar(identifier: .gregorian)
+    let time = ClockTime(hour24: 7, minute: 0)
+    let day = DayKey(year: 2026, month: 12, day: 24)
+
+    @Test func choicesAreInTheTwoRowsAsked() {
+        #expect(RepeatRule.presetRows.map { $0.map(\.rawValue) }
+            == [["None", "Once", "Custom"], ["Weekdays", "Weekends", "Every day"]])
+        #expect(Set(RepeatRule.presetRows.joined()) == Set(RepeatRule.Preset.allCases))
+    }
+
+    @Test func noneIsStillNoneAfterSavingAndLoading() throws {
+        let none = AlarmSpec(time: time, rule: .once(day), ringsNextTime: true)
+        let loaded = try JSONDecoder().decode(AlarmSpec.self, from: JSONEncoder().encode(none))
+        #expect(loaded.preset == .next)
+        #expect(loaded.repeatSummary(calendar: cal) == "No repeat")
+    }
+
+    @Test func onceKeepsItsDateAndAlarmsFromEarlierBuildsStayOnce() throws {
+        let once = AlarmSpec(time: time, rule: .once(day))
+        #expect(once.preset == .once)
+        #expect(once.repeatSummary(calendar: cal) == "Thu, Dec 24")
+        // The key is absent in files written before None existed.
+        let json = try #require(String(data: JSONEncoder().encode(once), encoding: .utf8))
+        #expect(!json.contains("ringsNextTime"))
+        #expect(try JSONDecoder().decode(AlarmSpec.self, from: Data(json.utf8)).preset == .once)
+    }
+
+    @Test func noneRingsOnceThenTurnsOff() throws {
+        let none = AlarmSpec(time: time, rule: .once(day), ringsNextTime: true)
+        let ring = try #require(day.date(at: time, calendar: cal))
+        #expect(Planner.plan(for: none, now: ring - 60, calendar: cal) == .dates([ring]))
+        #expect(AlarmList.ageOut([none], now: ring + 60, calendar: cal).first?.enabled == false)
     }
 }

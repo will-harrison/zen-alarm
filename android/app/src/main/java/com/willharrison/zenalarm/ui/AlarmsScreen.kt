@@ -153,7 +153,7 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                     if (a.pinned) Icon(Icons.Default.Star, contentDescription = "Pinned", tint = ZenColors.snooze)
                 }
                 Text(
-                    listOfNotNull(a.label.ifBlank { null }, a.rule.summary(), a.zen?.let { "Zen ${it.minutes} min" },
+                    listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" },
                         a.wakeSetId?.let { "Wake-up set" }).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -244,7 +244,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
             else ClockTimeDraft(original.time.hour12, original.time.minute, original.time.meridiem),
         )
     }
-    var preset by remember { mutableStateOf(original.rule.preset) }
+    var preset by remember { mutableStateOf(original.preset) }
     var custom by remember { mutableStateOf((original.rule as? RepeatRule.Weekly)?.days ?: emptySet()) }
     var onceDate by remember { mutableStateOf((original.rule as? RepeatRule.Once)?.date) }
     var label by remember { mutableStateOf(original.label) }
@@ -259,6 +259,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
 
     val time = draft.resolved
     val rule: RepeatRule? = when (preset) {
+        RepeatRule.Preset.NEXT -> time?.let { RepeatRule.Once(nextDay(it.localTime)) }
         RepeatRule.Preset.ONCE -> time?.let { RepeatRule.Once(onceDate?.takeIf { d -> ZonedDateTime.of(d, it.localTime, Repository.zone).toInstant().isAfter(Instant.now()) } ?: nextDay(it.localTime)) }
         RepeatRule.Preset.WEEKDAYS -> RepeatRule.Weekly(RepeatRule.WEEKDAYS)
         RepeatRule.Preset.WEEKENDS -> RepeatRule.Weekly(RepeatRule.WEEKENDS)
@@ -266,7 +267,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
         RepeatRule.Preset.CUSTOM -> custom.takeIf { it.isNotEmpty() }?.let { RepeatRule.Weekly(it) }
     }
     val result = if (time != null && rule != null) original.copy(
-        time = time, rule = rule, label = label, snoozeMinutes = snooze,
+        time = time, rule = rule, ringsNextTime = preset == RepeatRule.Preset.NEXT, label = label, snoozeMinutes = snooze,
         zen = if (zenOn) ZenBuildUp(zenMinutes) else null, wakeSetId = setId, pinned = pinned,
         enabled = true, silencedThrough = null,
     ) else null
@@ -290,10 +291,15 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                 }
 
                 SectionTitle("Repeat")
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RepeatRule.Preset.values().forEach { p ->
-                        FilterChip(selected = preset == p, onClick = { preset = p }, label = { Text(p.label, fontSize = 12.sp) })
+                RepeatRule.PRESET_ROWS.forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { p ->
+                            FilterChip(selected = preset == p, onClick = { preset = p }, label = { Text(p.label) }, modifier = Modifier.weight(1f))
+                        }
                     }
+                }
+                if (preset == RepeatRule.Preset.NEXT) {
+                    Text("Rings the next time that hour comes round, then turns off.", style = MaterialTheme.typography.bodySmall)
                 }
                 if (preset == RepeatRule.Preset.CUSTOM) {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -11,8 +11,12 @@ public enum RepeatRule: Codable, Hashable, Sendable {
     public static let everyDay: Set<Int> = Set(1...7)
 
     public enum Preset: String, CaseIterable, Sendable {
-        case once = "Once", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day", custom = "Custom"
+        /// `next` rings the next time that hour comes round; `once` on a date the user picks.
+        case next = "None", once = "Once", custom = "Custom", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day"
     }
+
+    /// How the editor lays the choices out.
+    public static let presetRows: [[Preset]] = [[.next, .once, .custom], [.weekdays, .weekends, .everyDay]]
 
     public var preset: Preset {
         switch self {
@@ -57,6 +61,9 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var label: String
     public var time: ClockTime
     public var rule: RepeatRule
+    /// Set for repeat "None": `rule` is a `.once` whose day the app chose, not the user.
+    /// Optional, so alarms saved before it existed still load.
+    public var ringsNextTime: Bool?
     public var enabled: Bool
     /// 0 = no snooze.
     public var snoozeMinutes: Int
@@ -70,15 +77,22 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     /// Rings at or before this moment are silenced ("I'm up" in a wake-up set).
     public var silencedThrough: Date?
 
-    public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule,
+    public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule, ringsNextTime: Bool? = nil,
                 enabled: Bool = true, snoozeMinutes: Int = 0, skipDays: Set<DayKey> = [],
                 wakeSetID: UUID? = nil, zen: ZenBuildUp? = nil, sound: String = "zen-chime.wav",
                 pinned: Bool = false, lastUsed: Date = Date()) {
         self.id = id; self.label = label; self.time = time; self.rule = rule
+        self.ringsNextTime = ringsNextTime
         self.enabled = enabled; self.snoozeMinutes = snoozeMinutes; self.skipDays = skipDays
         self.wakeSetID = wakeSetID; self.zen = zen; self.sound = sound
         self.pinned = pinned; self.lastUsed = lastUsed
         self.silencedThrough = nil
+    }
+
+    public var preset: RepeatRule.Preset { ringsNextTime == true ? .next : rule.preset }
+
+    public func repeatSummary(calendar: Calendar) -> String {
+        preset == .next ? "No repeat" : rule.summary(calendar: calendar)
     }
 
     public var displayLabel: String { label.isEmpty ? "Alarm" : label }

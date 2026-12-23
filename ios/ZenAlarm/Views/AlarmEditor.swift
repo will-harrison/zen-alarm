@@ -26,19 +26,7 @@ struct ExplicitTimePicker: View {
 
             HStack(spacing: 12) {
                 ForEach(Meridiem.allCases, id: \.self) { m in
-                    let selected = draft.meridiem == m
-                    Button {
-                        draft.meridiem = m
-                    } label: {
-                        Text(m.label)
-                            .font(.zen(.title3, semibold: true))
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(selected ? ZenStyle.accent : Color.secondary.opacity(0.12),
-                                        in: RoundedRectangle(cornerRadius: 12))
-                            .foregroundStyle(selected ? .white : .primary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    ChoiceButton(title: m.label, selected: draft.meridiem == m) { draft.meridiem = m }
                 }
             }
             if draft.meridiem == nil {
@@ -77,7 +65,7 @@ struct AlarmEditor: View {
         _draft = State(initialValue: isNew ? ClockTimeDraft(hour12: original.time.hour12, minute: original.time.minute, meridiem: nil)
                                            : ClockTimeDraft(original.time))
         _label = State(initialValue: original.label)
-        _preset = State(initialValue: original.rule.preset)
+        _preset = State(initialValue: original.preset)
         switch original.rule {
         case .weekly(let d):
             _customDays = State(initialValue: d)
@@ -95,6 +83,8 @@ struct AlarmEditor: View {
 
     private var rule: RepeatRule {
         switch preset {
+        case .next:
+            return .once(draft.resolved.map { model.nextDay(for: $0) } ?? DayKey(Date(), calendar: model.calendar))
         case .once:
             if let time = draft.resolved {
                 let picked = DayKey(onceDate, calendar: model.calendar)
@@ -119,6 +109,7 @@ struct AlarmEditor: View {
         a.time = time
         a.label = label
         a.rule = rule
+        a.ringsNextTime = preset == .next ? true : nil
         a.snoozeMinutes = snoozeMinutes
         a.zen = zenOn ? ZenBuildUp(minutes: zenMinutes) : nil
         a.wakeSetID = wakeSetID
@@ -143,10 +134,19 @@ struct AlarmEditor: View {
                 }
 
                 Section(header: ZenHeader("Repeat")) {
-                    Picker("Repeat", selection: $preset) {
-                        ForEach(RepeatRule.Preset.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    VStack(spacing: 8) {
+                        ForEach(RepeatRule.presetRows, id: \.self) { row in
+                            HStack(spacing: 8) {
+                                ForEach(row, id: \.self) { p in
+                                    ChoiceButton(title: p.rawValue, selected: preset == p) { preset = p }
+                                }
+                            }
+                        }
                     }
-                    .pickerStyle(.segmented)
+                    if preset == .next {
+                        Text("Rings the next time that hour comes round, then turns off.")
+                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    }
                     if preset == .custom {
                         DayToggles(days: $customDays)
                     }

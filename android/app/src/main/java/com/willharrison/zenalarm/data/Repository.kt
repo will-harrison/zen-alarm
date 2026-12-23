@@ -86,6 +86,7 @@ object Repository {
                 a.wakeSetId?.let { put("set", it.toString()) }
                 a.zen?.let { put("zenMin", it.minutes); put("zenR", it.steepness) }
                 put("pinned", a.pinned); put("used", a.lastUsed.toEpochMilli())
+                if (a.ringsNextTime) put("next", true)
                 a.silencedThrough?.let { put("silenced", it.toEpochMilli()) }
             }
         }))
@@ -127,6 +128,7 @@ object Repository {
                 pinned = j.getBoolean("pinned"),
                 lastUsed = Instant.ofEpochMilli(j.getLong("used")),
                 silencedThrough = if (j.has("silenced")) Instant.ofEpochMilli(j.getLong("silenced")) else null,
+                ringsNextTime = j.optBoolean("next"),
             )
         } ?: emptyList(),
         timerRecents = o.optJSONArray("recents")?.objects()?.map {
