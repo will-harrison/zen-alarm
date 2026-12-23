@@ -1,0 +1,2 @@
+@STANDARDS.md
+@AGENTS.md

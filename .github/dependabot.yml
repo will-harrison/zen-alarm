@@ -1,0 +1,28 @@
+# Weekly grouped updates. The cooldown waits a week after a release before
+# proposing it, so a hijacked release is usually pulled before it reaches us.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      gradle:
+        patterns: ["*"]
+  - package-ecosystem: swift
+    directory: /ios/Packages/ZenCore
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
