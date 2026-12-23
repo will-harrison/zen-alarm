@@ -31,6 +31,8 @@ targets:
       path: ZenAlarm/Info.plist
       properties:
         CFBundleDisplayName: ZenAlarm
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad:
@@ -61,6 +63,8 @@ targets:
       path: ZenAlarmLiveActivity/Info.plist
       properties:
         CFBundleDisplayName: ZenAlarm
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIAppFonts: [Gabarito_400Regular.ttf, Gabarito_600SemiBold.ttf, Inconsolata_400Regular.ttf, Inconsolata_600SemiBold.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
