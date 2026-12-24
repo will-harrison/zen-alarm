@@ -265,6 +265,11 @@ final class AppModel {
         plan.wakeSetID.flatMap { setNames[$0] } ?? state.alarms.first { $0.id == plan.alarmID }?.displayLabel ?? "Alarm"
     }
 
+    func deleteNights(at offsets: IndexSet) {
+        state.sleepSessions.remove(atOffsets: offsets)
+        save()
+    }
+
     // MARK: Unreadable data
 
     /// Dismisses the notice; alarms iOS still has from the old file are turned off with it.

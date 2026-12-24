@@ -1,5 +1,15 @@
 import XCTest
 
+extension XCUIElement {
+    /// A busy cloud Mac can drop a tap. Taps again, twice at most, if `other` doesn't show up.
+    func tap(toShow other: XCUIElement) {
+        for _ in 0..<3 where !other.exists {
+            tap()
+            _ = other.waitForExistence(timeout: 5)
+        }
+    }
+}
+
 /// Drives the real app in the simulator and keeps a screenshot of each screen
 /// (CI uploads them as the "screenshots" artifact).
 ///
@@ -30,7 +40,11 @@ final class FirstTestFixesUITests: XCTestCase {
         add(shot)
     }
 
-    private func open(_ tab: String) { app.tabBars.buttons[tab].firstMatch.tap() }
+    private func open(_ tab: String) {
+        let button = app.tabBars.buttons[tab].firstMatch
+        for _ in 0..<3 where !button.isSelected { button.tap() }
+        XCTAssertTrue(button.isSelected, tab)
+    }
 
     /// A stepper's label isn't a plain text element, so look at every kind.
     private func anything(_ label: String) -> XCUIElement {
@@ -105,7 +119,7 @@ final class FirstTestFixesUITests: XCTestCase {
         let save = app.buttons["Save"].firstMatch
         let picker = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Wake-up set'")).firstMatch
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
-        picker.tap()
+        picker.tap(toShow: app.buttons["New set"])
         app.buttons["New set"].tap()
         XCTAssertFalse(save.isEnabled, "saved a set with no name")
         let name = app.textFields["Set name"]

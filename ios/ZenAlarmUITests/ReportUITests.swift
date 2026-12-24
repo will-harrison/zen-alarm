@@ -22,6 +22,7 @@ final class ReportUITests: XCTestCase {
 
     private var report: XCUIElement { app.buttons["Report back"].firstMatch }
     private var note: XCUIElement { app.descendants(matching: .any)["Report note"].firstMatch }
+    private var privacy: XCUIElement { app.descendants(matching: .any)["Privacy policy"].firstMatch }
 
     private func scroll(to element: XCUIElement) {
         for _ in 0..<5 where !element.isHittable { app.swipeUp() }
@@ -40,10 +41,20 @@ final class ReportUITests: XCTestCase {
         }
         report.tap()
         XCTAssertTrue(note.waitForExistence(timeout: 5))
+        let sharedWith = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'GitHub' AND label CONTAINS 'Hostinger' AND label CONTAINS 'Claude'")).firstMatch
+        XCTAssertTrue(sharedWith.isHittable, "who gets the report isn't on screen before Send")
         shoot("Report form")
+        scroll(to: privacy)
         app.buttons["Close"].tap()
         XCTAssertTrue(report.waitForExistence(timeout: 5))
         XCTAssertTrue(report.isHittable, "the app doesn't take touches after closing the form")
+    }
+
+    func test1PrivacyPolicyIsOnTheSleepScreen() {
+        app.tabBars.buttons["Sleep"].firstMatch.tap()
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        XCTAssertTrue(privacy.isHittable)
+        shoot("Privacy policy link")
     }
 
     func test2ScreenshotOfAnotherScreenThenAFailedSendKeepsTheDraft() {
@@ -59,9 +70,9 @@ final class ReportUITests: XCTestCase {
         // The app under the panel still works, even with a sheet of its own open.
         let take = app.buttons["Take a screenshot"].firstMatch
         scroll(to: take)
-        take.tap()
         let picture = app.buttons["Take picture"].firstMatch
-        XCTAssertTrue(picture.waitForExistence(timeout: 5))
+        take.tap(toShow: picture)
+        XCTAssertTrue(picture.exists)
         app.tabBars.buttons["World"].firstMatch.tap()
         app.buttons["Add place"].tap()
         XCTAssertTrue(app.navigationBars.buttons["Cancel"].waitForExistence(timeout: 5))

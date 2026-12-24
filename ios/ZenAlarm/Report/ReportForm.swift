@@ -72,7 +72,7 @@ struct ReportForm: View {
                 }
             }
 
-            Section(header: ZenHeader("Screenshot")) {
+            Section {
                 if let data = center.draft.screenshot, let picture = UIImage(data: data) {
                     Image(uiImage: picture)
                         .resizable().scaledToFit()
@@ -83,6 +83,13 @@ struct ReportForm: View {
                 } else {
                     Button("Take a screenshot", systemImage: "camera.viewfinder") { center.startScreenshot() }
                 }
+            } header: {
+                ZenHeader("Screenshot")
+            } footer: {
+                // Apple asks for this before anything is sent, so it's on screen as the form opens. It sits
+                // below the button, which would otherwise end up behind the keyboard.
+                Text("Send shares your report with three companies. Hostinger runs our server, GitHub keeps the report in a private list, and Claude, an AI assistant made by Anthropic, helps read it.")
+                    .font(.zen(.footnote))
             }
 
             Section(header: ZenHeader("What gets sent")) {
@@ -94,8 +101,9 @@ struct ReportForm: View {
                     \(context.device)
                     """, style: .subheadline)
                     .font(.zen(.subheadline))
-                Text("It goes to ZenAlarm's private list of reports. Your name and email aren't sent unless you type them. A screenshot can show alarm names or sleep data, so check it first.")
+                Text("Your name and email aren't sent unless you type them. A screenshot can show alarm names or sleep data, so check it first.")
                     .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                PrivacyLink()
             }
 
             if !center.draft.isEmpty {
