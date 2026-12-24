@@ -1,6 +1,6 @@
 import XCTest
 
-/// Section 16: what a half-asleep hand does to the screen must not cost anyone an alarm.
+/// Section 17: what a half-asleep hand does to the screen must not cost anyone an alarm.
 /// XCTest's taps and drags are real touches, so these are the fumbles themselves.
 @MainActor
 final class FumbleUITests: XCTestCase {

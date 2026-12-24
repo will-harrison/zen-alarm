@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// For anything that makes an alarm quieter, later or gone (SPEC.md section 16). A tap only explains;
+/// For anything that makes an alarm quieter, later or gone (SPEC.md section 17). A tap only explains;
 /// a hold acts. Lifting or sliding the finger off before the time is up does nothing.
 ///
 /// VoiceOver, Switch Control and Voice Control can't hold, so for them it asks "are you sure" instead.

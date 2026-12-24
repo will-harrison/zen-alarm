@@ -293,7 +293,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rings'")).count, 3)
         XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS ':' AND selected == true")).count, 1)
         shoot("Skip tomorrow, a set still rings")
-        // Skipping takes a hold (section 16), so there is no Save to tap.
+        // Skipping takes a hold (section 17), so there is no Save to tap.
         let hold = app.buttons.matching(NSPredicate(format: "label MATCHES 'Skip [A-Z][a-z]{2}, .*'")).firstMatch
         XCTAssertFalse(app.buttons["Save"].exists)
         hold.tap()

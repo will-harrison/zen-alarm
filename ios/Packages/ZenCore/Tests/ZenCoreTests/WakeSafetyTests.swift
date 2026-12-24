@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ZenCore
 
-/// Section 16: a change that takes away a ring someone may be counting on needs a hold.
+/// Section 17: a change that takes away a ring someone may be counting on needs a hold.
 struct WakeSafetyTests {
     var cal: Calendar {
         var c = Calendar(identifier: .gregorian)
