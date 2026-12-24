@@ -36,6 +36,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 - "Skip next" or "Skip dates…" on any repeating alarm.
 - The alarm row always says when it comes back: `Skipping Thu Dec 24 · resumes Mon Dec 28`.
+  It says so as soon as the next ring or tomorrow is skipped, and still says when it rings next.
 - The alarm itself stays on. Only those dates are skipped, and past skip dates
   are deleted automatically.
 - **Skip tomorrow** (iOS only for now) sits under the Next line on Alarms whenever a
@@ -43,7 +44,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   ticked. Untick a set or an alarm to let it ring. Save changes that day only.
   - The button and the screen always name the day. From midnight to 4 AM, while something
     still rings that morning, it says **Skip today**: "tomorrow" is the morning ahead.
-  - Afterwards the button says `Skipping 3 of 4 tomorrow`. Tap it to change or undo.
+  - Afterwards the button says `Skipping 3 of 4 tomorrow`. Tap it to change it, or tap **Undo**.
+  - No single tap, long swipe or notification skips an alarm by itself.
   - An alarm set for that one date isn't in the list. The screen says it still rings.
   - Smart wake and its bedtime reminder follow the alarms that are left (section 11).
 - **Before a US holiday** (iOS only for now), a notification at 8:00 PM the evening before
@@ -163,6 +165,7 @@ spacing) until it rings continuously at the end time.
   Start sleep action for Shortcuts, Siri and the Action button.
 - If sleep can't start, the app says why.
 - Morning summary: time in bed, snoring episodes, activity graph.
+- iOS: swiping a past night deletes it. Android can't yet.
 
 ## 12. World clock
 
@@ -220,10 +223,18 @@ Carried over from the original Expo version of this repo.
   can go to any screen, with a sheet open or not. They then choose Redo or Use.
 - The form lists everything that will be sent, and shows the exact picture. Besides
   what the tester enters, that is the app version, iOS version and device model.
+- Who handles a report is named on the form, on screen as it opens.
 - A report that can't be sent stays on the phone, and the form says so. Closing the
   form or the app keeps the draft too.
 - iOS only for now. Android needs Google's Play Integrity in place of App Attest;
   see `docs/report-back.md`.
+
+## 16. Privacy
+
+- The app sends nothing about the user off the device except a report they send and the
+  place names they search for, which go to Apple.
+- The [privacy policy](docs/PRIVACY.md) is linked from the Sleep screen, where the microphone
+  is used, and from Report back, where something is sent.
 
 ## Platform limits (cannot be fixed by an app)
 

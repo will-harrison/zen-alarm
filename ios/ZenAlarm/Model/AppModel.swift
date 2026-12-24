@@ -274,9 +274,8 @@ final class AppModel {
     var skipping: DayKey?
 
     func skip(_ skipped: Set<UUID>, of shown: [UUID], on day: DayKey) async {
-        let takesAway = state.alarms.contains { skipped.contains($0.id) && !$0.skipDays.contains(day) }
-        let text = "\(skipped.count == 1 ? "1 alarm" : "\(skipped.count) alarms") won't ring \(Format.dayLabel(day.startOfDay(calendar: calendar), calendar: calendar))."
-        await change(undo: takesAway ? text : nil) { DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms) }
+        // The Skip row has its own Undo, so this doesn't offer another.
+        await change { DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms) }
     }
 
     /// From the holiday reminder. Tapped too late, there is nothing left to skip that day.
@@ -325,6 +324,11 @@ final class AppModel {
     /// "Work" for a set, or the alarm's own label.
     func name(of plan: SmartWakePlan) -> String {
         plan.wakeSetID.flatMap { setNames[$0] } ?? state.alarms.first { $0.id == plan.alarmID }?.displayLabel ?? "Alarm"
+    }
+
+    func deleteNights(at offsets: IndexSet) {
+        state.sleepSessions.remove(atOffsets: offsets)
+        save()
     }
 
     // MARK: Unreadable data

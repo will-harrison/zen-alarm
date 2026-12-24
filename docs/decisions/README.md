@@ -34,6 +34,17 @@ It fills in the same skip dates as skipping one alarm. Adds to [D8](#d8).
 - **Turned down:** a switch that pauses all alarms, which has to be switched back. Starting
   with nothing ticked, which adds steps to the usual case.
 
+### D39
+**The privacy policy is a file in this repo, shown by GitHub** · 2026-12-24
+
+The app and Apple's form link to `docs/PRIVACY.md` on `main`.
+- **Why:** it's public as soon as it's merged, changes in the same pull request as the app,
+  keeps its own history, and needs no server or extra setting.
+- **Turned down:** a GitHub Pages site, which looks plainer but is one more thing to switch on
+  and look after. A page on the report server, which would be down whenever that is. The text
+  inside the app only, because Apple's form needs a web address.
+- **Limit:** the link breaks if this repo is made private or the file is moved. A test checks the file.
+
 ### D38
 **TestFlight's own feedback is collected by a job in the private reports repo** · 2026-12-23
 

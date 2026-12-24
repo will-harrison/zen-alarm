@@ -43,7 +43,7 @@ final class FumbleUITests: XCTestCase {
         if let set {
             let picker = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Wake-up set'")).firstMatch
             for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
-            picker.tap()
+            picker.tap(toShow: app.buttons["New set"])
             app.buttons["New set"].tap()
             let name = app.textFields["Set name"]
             for _ in 0..<3 where !name.isHittable { app.swipeUp() }

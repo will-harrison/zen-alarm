@@ -178,15 +178,16 @@ object Planner {
         return occurrences(alarm, now, zone, horizonDays = 400).firstOrNull()
     }
 
+    /** Null when neither the next ring nor tomorrow is skipped. */
     fun skipStatus(alarm: AlarmSpec, now: Instant, zone: ZoneId): String? {
         if (!alarm.enabled || !alarm.rule.isRepeating) return null
         val all = occurrences(alarm, now, zone, horizonDays = 400, includeSkipped = true)
-        val first = all.firstOrNull() ?: return null
-        if (first.toLocalDate() !in alarm.skipDays) return null
-        val skipped = all.takeWhile { it.toLocalDate() in alarm.skipDays }
-        var text = "Skipping " + Format.dayLabel(first.toLocalDate())
+        val start = all.indexOfFirst { it.toLocalDate() in alarm.skipDays }
+        if (start < 0 || (start > 0 && all[start].toLocalDate().isAfter(now.atZone(zone).toLocalDate().plusDays(1)))) return null
+        val skipped = all.drop(start).takeWhile { it.toLocalDate() in alarm.skipDays }
+        var text = "Skipping " + Format.dayLabel(all[start].toLocalDate())
         if (skipped.size > 1) text += " +${skipped.size - 1} more"
-        all.drop(skipped.size).firstOrNull()?.let { text += " · resumes " + Format.dayLabel(it.toLocalDate()) }
+        all.drop(start + skipped.size).firstOrNull()?.let { text += " · resumes " + Format.dayLabel(it.toLocalDate()) }
         return text
     }
 

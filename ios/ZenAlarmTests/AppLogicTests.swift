@@ -50,6 +50,41 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(model.skipping, tomorrow)
     }
 
+    /// A moved or renamed policy would leave the app's link on an empty page.
+    func testThePrivacyLinkOpensAFileInThisRepo() throws {
+        let path = try XCTUnwrap(PrivacyLink.page.absoluteString.components(separatedBy: "/blob/main/").last)
+        let repo = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: repo.appending(path: path).path), path)
+    }
+
+    /// Without it in both, App Store Connect can refuse the build.
+    func testTheAppAndItsExtensionCarryThePrivacyManifest() throws {
+        let plugIns = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let live = try XCTUnwrap(Bundle(url: plugIns.appending(path: "ZenAlarmLiveActivity.appex")))
+        for bundle in [Bundle.main, live] {
+            let file = try XCTUnwrap(bundle.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"), bundle.bundlePath)
+            let manifest = try PropertyListSerialization.propertyList(from: Data(contentsOf: file), format: nil) as? [String: Any]
+            XCTAssertEqual(manifest?["NSPrivacyTracking"] as? Bool, false)
+            let apis = manifest?["NSPrivacyAccessedAPITypes"] as? [[String: Any]]
+            XCTAssertEqual(apis?.compactMap { $0["NSPrivacyAccessedAPIType"] as? String }, ["NSPrivacyAccessedAPICategoryUserDefaults"])
+        }
+    }
+
+    /// Only the chosen night goes, and it goes from the saved file too.
+    func testDeletingANightRemovesOnlyThatOneFromTheSavedFile() throws {
+        let model = AppModel.shared
+        let before = model.state.sleepSessions
+        defer { model.state.sleepSessions = before; model.save() }
+        let nights = (0..<3).map { SleepSession(start: Date(timeIntervalSinceReferenceDate: Double($0) * 86_400), smartWakeTarget: nil, smartWakeWindow: 0) }
+        model.state.sleepSessions = nights
+        model.save()
+        let file = StateFile(url: .applicationSupportDirectory.appending(path: "zenalarm-state.json"))
+        XCTAssertEqual(try file.load().sleepSessions.map(\.id), nights.map(\.id))
+
+        model.deleteNights(at: [1])
+        XCTAssertEqual(try file.load().sleepSessions.map(\.id), [nights[0].id, nights[2].id])
+    }
+
     /// AlarmKit refuses an alarm that has a countdown screen but no countdown.
     func testOnlyAlarmsWithSnoozeHaveACountdownScreen() {
         var alarm = AlarmSpec(time: ClockTime(hour24: 7, minute: 0), rule: .weekly(RepeatRule.weekdays))
@@ -77,7 +112,6 @@ final class AppLogicTests: XCTestCase {
             ("delete", { await model.delete(a.id) }),
             ("skip next", { await model.skipNext(a.id) }),
             ("I'm up", { await model.imUp(wakeSetID: set) }),
-            ("skip day", { await model.skip([a.id], of: [a.id, other.id], on: DayKey(Date(), calendar: model.calendar).adding(days: 1, calendar: model.calendar)) }),
             ("edit", { var later = a; later.time = ClockTime(hour24: 9, minute: 0); await model.upsert(later, setName: "Work") }),
         ]
         for (name, change) in changes {

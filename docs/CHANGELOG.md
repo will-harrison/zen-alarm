@@ -12,8 +12,19 @@ Central. The Android app is in the same repo and isn't released yet.
   wake-up set or one by one. From midnight to 4 AM it offers the morning ahead. ([#25](https://github.com/will-harrison/zen-alarm/pull/25), [D40](decisions/README.md#d40))
 - A silent notification at 8:00 PM before a US holiday asks which alarms to skip. The dates
   are worked out on the device. ([D41](decisions/README.md#d41))
+- An alarm says tomorrow is skipped even when it rings once more today, and says when it
+  rings next. Android too.
+- Swiping an alarm all the way right no longer skips it: tap Skip next.
 - Alarms are given to iOS soonest first, so if it takes no more, the furthest ones wait.
 - The Sleep screen says which day smart wake is for, when that isn't today.
+
+## 1.0 (67), December 24, 2026
+
+- A [privacy policy](PRIVACY.md), linked from the Sleep screen and from Report back.
+  ([#24](https://github.com/will-harrison/zen-alarm/pull/24), [D39](decisions/README.md#d39))
+- A past night can be deleted by itself on iPhone and iPad.
+- The Report back form names the companies that handle a report before it's sent.
+- The app and its Lock Screen extension carry Apple's privacy manifest.
 
 ## 1.0 (58), December 23, 2026
 

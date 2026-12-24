@@ -58,6 +58,13 @@ class CoreTest {
         assertTrue(Planner.pruneSkips(a, at(2026, 12, 26), zone).skipDays.isEmpty())
     }
 
+    @Test fun tomorrowsSkipShowsEvenIfTheAlarmRingsTodayFirst() {
+        val daily = AlarmSpec(time = ClockTime(9, 0, Meridiem.PM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY), skipDays = setOf(LocalDate.of(2026, 12, 24)))
+        val now = at(2026, 12, 23, 15)
+        assertEquals("Skipping Thu, Dec 24 · resumes Fri, Dec 25", Planner.skipStatus(daily, now, zone))
+        assertNull(Planner.skipStatus(daily.copy(skipDays = setOf(LocalDate.of(2026, 12, 26))), now, zone))
+    }
+
     @Test fun wakeSet() {
         val set = UUID.randomUUID()
         val a1 = AlarmSpec(time = ClockTime(6, 30, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY), wakeSetId = set)

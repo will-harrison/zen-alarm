@@ -74,6 +74,9 @@ build number is the number of the iOS workflow run on `main`.
       `ios/ZenAlarmTests/SavedStates` and `android/app/src/test/resources/saved-states`
       whole. New fields are optional or have a default. Add a sample in the form
       the last released build writes, if it isn't there yet. Never edit an old one.
+- [ ] A change to what the app saves, hears or sends, or to who handles it, updates
+      `docs/PRIVACY.md`, `ios/Shared/PrivacyInfo.xcprivacy` and, for reports, the form.
+      Every line in them has to be true of the build they ship with.
 - [ ] A change to what a report holds updates `ReportTests.swift` and
       `report-service/src/report.test.ts` together.
 - [ ] Every workflow the change touches passes.
