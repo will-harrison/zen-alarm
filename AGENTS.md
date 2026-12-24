@@ -32,6 +32,27 @@ and `SPEC.md` before changing code: `SPEC.md` holds every product rule.
 - Android: `gradle :core:test :app:testDebugUnitTest :app:assembleRelease`
   in `android/`.
 
+## Logs
+
+Four files in `docs/`, all public: no names, contact details, device, team or key IDs,
+server names, chat quotes or open security problems. In the pull request that makes the
+change:
+
+- **`docs/CHANGELOG.md`:** a line under Unreleased for every change to `ios/` or
+  `android/`, linking the pull request and any decision. CI checks this.
+- **`docs/BUILD_NOTES.md`:** a line in the top section with every merge, in plain words for
+  testers. The next TestFlight upload sends that section to them. CI checks this too. If
+  testers would notice nothing, put `Testers: no change` on its own line in a commit
+  message instead.
+- **`docs/TESTER_GUIDE.md`:** update it whenever the change makes any of it wrong. "What to
+  try" goes to testers with every build. "About the app" is also the Beta App Description
+  in App Store Connect, so say in the pull request when that needs copying.
+- **`docs/decisions/README.md`:** an entry when something was chosen over something else.
+
+If the top section of the change log or build notes has already shipped, first rename it to
+its version and build number, like `1.0 (28), December 24, 2026`, and start a new one. The
+build number is the number of the iOS workflow run on `main`.
+
 ## Today
 
 - The OpenDyslexic option (STANDARDS.md S6) is not built yet. It needs the

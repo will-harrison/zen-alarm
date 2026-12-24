@@ -1,0 +1,90 @@
+# Change log
+
+Everything that changed in ZenAlarm, newest first, with the [decision](decisions/README.md)
+behind it where there is one. The short version for users is in [BUILD_NOTES.md](BUILD_NOTES.md).
+
+A TestFlight build is named by its version and build number, like 1.0 (27). Dates are US
+Central. The Android app is in the same repo and isn't released yet.
+
+## Unreleased
+
+- TestFlight shows what changed in each build, sent from the build notes after every
+  upload. If sending fails, the build still goes out and the run shows the failure. ([D33](decisions/README.md#d33))
+- Added a [docs](README.md) folder with a tester guide, the build notes, this change log
+  and the decision log, filled in from the start. ([D33](decisions/README.md#d33))
+- A pull request that changes an app has to update this file and what testers read, or say
+  that nothing changes for them. ([D34](decisions/README.md#d34))
+
+## 1.0 (38), December 23, 2026
+
+The fixes from the first test on a real iPhone, on both platforms. ([#13](https://github.com/will-harrison/zen-alarm/pull/13))
+
+- Saved alarms survive updates. Files from older versions always load, one unreadable alarm
+  can't take the rest with it, and a file the app can't read is kept, never saved over. ([D31](decisions/README.md#d31))
+- Fixed on iPhone and iPad: an alarm with snooze off is now scheduled, so it rings.
+- Fixed: smart wake never rings after the set time.
+- Snooze is a switch, off for new alarms. Saved alarms keep theirs. ([D24](decisions/README.md#d24))
+- Repeat has None, Once and Custom, then Weekdays, Weekends and Every day. ([D25](decisions/README.md#d25))
+- Alarms are grouped by named wake-up set, with one Next line on top. ([D26](decisions/README.md#d26))
+- A paused timer's end time keeps moving, and stays right after resuming.
+- A new timer goes to the top and stands out for its first minute. Every timer shows a bar
+  of the time left.
+- A Zen build-up can start right away.
+- Tapping an empty list starts a new entry, `+` sits on the title's row, and the time until
+  an alarm rings has its own line.
+- Tests drive the iPhone app in a simulator and keep its screenshots.
+
+## 1.0 (27), December 23, 2026
+
+The app works the same as 1.0 (1).
+
+- The version is 1.0, so TestFlight offers this build as an update to the first one. ([#12](https://github.com/will-harrison/zen-alarm/pull/12), [D23](decisions/README.md#d23))
+
+Found later in this build and both earlier ones, and fixed in 1.0 (38):
+
+- An alarm with snooze off (0 minutes) isn't scheduled, so it doesn't ring.
+- Smart wake can ring up to 3 minutes after the set time.
+
+## 0.1.0 (22), December 23, 2026
+
+The app works the same as 1.0 (1). It counts as an older version, so TestFlight may not offer it.
+
+- Each upload has its own build number, checked before it's sent. ([#11](https://github.com/will-harrison/zen-alarm/pull/11), [D22](decisions/README.md#d22))
+- TestFlight builds from `main` sign with automatic signing and one registered device.
+  ([#10](https://github.com/will-harrison/zen-alarm/pull/10), which took back [#8](https://github.com/will-harrison/zen-alarm/pull/8), [D21](decisions/README.md#d21))
+
+## 1.0 (1), December 23, 2026
+
+The first TestFlight build. It came from a branch that tested another way to sign
+([#9](https://github.com/will-harrison/zen-alarm/pull/9), closed without merging).
+
+**The apps** ([#1](https://github.com/will-harrison/zen-alarm/pull/1), December 11)
+
+- Two native apps, Swift for iPhone and iPad and Kotlin for Android, replace the Expo
+  starter. ([D3](decisions/README.md#d3), [D4](decisions/README.md#d4), [D19](decisions/README.md#d19))
+- Alarms: AM or PM is always your choice ([D6](decisions/README.md#d6)), one-tap repeats
+  ([D7](decisions/README.md#d7)), skipped days ([D8](decisions/README.md#d8)), a list that
+  clears itself ([D9](decisions/README.md#d9)), snooze you can cancel ([D10](decisions/README.md#d10))
+  and wake-up sets ([D11](decisions/README.md#d11)).
+- Timers by length or end time. ([D12](decisions/README.md#d12))
+- Zen countdowns, and a Zen build-up on any alarm. ([D13](decisions/README.md#d13), [D14](decisions/README.md#d14))
+- Sleep tracking with smart wake. ([D15](decisions/README.md#d15))
+- World clock for any place. ([D16](decisions/README.md#d16))
+- New light colors, and Inconsolata for numbers. ([D17](decisions/README.md#d17))
+- GitHub builds and tests both apps on every change. ([D5](decisions/README.md#d5))
+
+**Before the first upload** (merged December 23)
+
+- Every merge to `main` that changes the iOS app uploads to TestFlight. ([#3](https://github.com/will-harrison/zen-alarm/pull/3), [D18](decisions/README.md#d18))
+- The remaining numbers inside sentences use Inconsolata, and the Lock Screen uses the
+  app's fonts. ([#4](https://github.com/will-harrison/zen-alarm/pull/4), [D17](decisions/README.md#d17))
+- Each change also builds the version made for real devices. ([#4](https://github.com/will-harrison/zen-alarm/pull/4))
+- Shared rules, weekly dependency updates and a scan for leaked secrets. ([#5](https://github.com/will-harrison/zen-alarm/pull/5), [D20](decisions/README.md#d20))
+
+## Expo starter, December 16 to 17, 2025
+
+Never released, and replaced on December 11, 2026.
+
+- Project created with Expo. ([D1](decisions/README.md#d1))
+- Montserrat and Gabarito, the theme colors, and a few layout and text components, shown
+  on a placeholder screen. The fonts and dark colors carried over. ([D17](decisions/README.md#d17))

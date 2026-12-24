@@ -1,0 +1,51 @@
+# Build notes
+
+What each TestFlight build changes, for testers. The next upload sends the top section to
+TestFlight's "What to Test", with "What to try" from the [tester guide](TESTER_GUIDE.md).
+Keep it to plain text and "- " lists. The full history is in the [change log](CHANGELOG.md).
+
+## Next build
+
+- You can now read what changed in each build right here in TestFlight.
+
+Also new since build 27:
+- Your alarms are safe when the app updates.
+- Fixed: an alarm with snooze off now rings, and smart wake never wakes you after your set time.
+- Snooze is now a switch, and it's off for new alarms. Alarms you already have keep theirs.
+- Repeat has a new choice, None: the alarm rings the next time that hour comes around, then turns off.
+- Wake-up sets have names, and the Alarms screen says at the top what rings next.
+- Pausing a timer moves its end time, and a timer you just started is easier to spot.
+- A Zen build-up can start right away.
+- Tap an empty list to add something.
+
+## 1.0 (38), December 23, 2026
+
+- Your alarms are safe when the app updates.
+- Fixed: an alarm with snooze off now rings, and smart wake never wakes you after your set time.
+- Snooze is now a switch, and it's off for new alarms. Alarms you already have keep theirs.
+- Repeat has a new choice, None: the alarm rings the next time that hour comes around, then turns off.
+- Wake-up sets have names, and the Alarms screen says at the top what rings next.
+- Pausing a timer moves its end time, and a timer you just started is easier to spot.
+- A Zen build-up can start right away.
+- Tap an empty list to add something.
+
+## 1.0 (27), December 23, 2026
+
+- The app works the same as the first build. This one only fixes the version number, so updates reach you.
+
+Known problems, fixed in 1.0 (38):
+- An alarm with snooze off doesn't ring.
+- Smart wake can ring up to 3 minutes after your set time.
+
+## 0.1.0 (22), December 23, 2026
+
+- The app works the same as the first build. If you have 1.0 (27) or later, use that one.
+
+## 1.0 (1), December 23, 2026
+
+The first test build. It needs iOS or iPadOS 26.1 or later.
+- Alarms: you always choose AM or PM, and the app tells you when it will ring. Skip a day without turning the alarm off, and put backup alarms in a wake-up set that goes quiet once you're up.
+- Timers: set a length, or the time it should end.
+- Zen: chimes that come closer together until your deadline.
+- Sleep: listens for snoring and movement, and can wake you in light sleep before your set time. Sound stays on your phone and is never recorded.
+- World: clocks for any place you can name.
