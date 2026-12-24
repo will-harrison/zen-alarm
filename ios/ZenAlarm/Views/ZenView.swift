@@ -29,8 +29,7 @@ struct ZenView: View {
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
-            .zenScreenTitle("Zen")
-            .toolbar {
+            .zenScreenTitle("Zen") {
                 Button { creating = true } label: { Image(systemName: "plus") }
                     .accessibilityLabel("New Zen countdown")
             }
