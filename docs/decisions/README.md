@@ -1,0 +1,266 @@
+# Decision log
+
+What was decided for ZenAlarm and why, newest first. The [change log](../CHANGELOG.md)
+points here by number. A decision can be listed before it's built: the change log says
+when it shipped. A new decision takes the next number and goes at the top. When one
+replaces another, the old entry stays and says so. A decision that needs more room gets
+its own `NNNN-title.md` in this folder, linked from its entry.
+
+This repo is public. Leave out names, contact details, device, team and key IDs, server
+names, quotes from chats and open security problems.
+
+Entries up to D32 were written on December 23, 2026 from the spec, the pull requests and
+planning notes. Each has the day it was decided or, where that isn't known, the day it
+reached `main`.
+
+### D34
+**What testers read is updated with every merge** · 2026-12-23
+
+The build notes and the tester guide are the one source for what testers read, in
+TestFlight too. A check stops an app change that leaves it out. A change testers wouldn't
+notice says so in its commit message.
+- **Why:** testers should never read about an app that has moved on.
+- **Turned down:** a line for every merge even when nothing changes, which would bury the
+  notes that matter.
+
+### D33
+**Three logs and a tester guide in `docs/`, and build notes that go to TestFlight by themselves** · 2026-12-23
+
+Decisions live here, the full history in `CHANGELOG.md`, and short notes for users in
+`BUILD_NOTES.md`, next to a tester guide. Each upload puts its notes in TestFlight's "What to Test".
+- **Why:** testers need a few plain lines, and future work needs the reasons.
+- **Turned down:** one file for everyone, which is too long for testers. Letting the
+  workflow write build numbers back into the logs, which needs write access to `main`.
+
+### D32
+**Outside testers join through a public TestFlight link** · 2026-12-23
+
+They get builds that were tried first, starting after the fixes from the first test.
+- **Why:** a link is the easiest thing to share, and testers need no developer account.
+- **Turned down:** email invites, which limit testing to chosen people.
+
+### D31
+**An update never costs you your alarms** · 2026-12-23
+
+Files from older versions always load. One unreadable alarm can't take the rest with it,
+and a file the app can't read is kept, never saved over.
+- **Why:** rebuilding every alarm after an update would put people off the app.
+- **Turned down:** starting with an empty list when the file can't be read.
+
+### D30
+**Sleep moves into Alarms** · 2026-12-23
+
+Smart wake becomes a switch on any alarm.
+- **Why:** today the wake time is set twice, once in Alarms and once in Sleep.
+- **Turned down:** keeping the separate Sleep tab.
+
+### D29
+**Zen countdowns move into Timers** · 2026-12-23
+
+A timer gets a build-up option that stays folded away until it's wanted.
+- **Why:** both count down to an end time, so one screen can do both.
+- **Turned down:** keeping the separate Zen tab.
+
+### D28
+**Start sleep sits in the middle of the tab bar** · 2026-12-23
+
+Turning on smart wake also offers a bedtime reminder with a Start sleep button, and
+there's a Start sleep action for Shortcuts.
+- **Why:** iOS won't start the microphone by itself, so starting has to be one easy tap.
+- **Turned down:** the top of Alarms, which is already crowded. Starting without opening
+  the app waits for a test on a real iPhone, because it's reported to fail when locked.
+
+### D27
+**Smart wake follows the whole wake-up set** · 2026-12-23
+
+The listening window ends at the set's first alarm, and nothing rings after its last. If
+no light sleep is found, every alarm rings as set.
+- **Why:** each alarm still rings when it was set to, and adding a backup alarm never
+  moves the window.
+- **Turned down:** ending at the midpoint of the set, because the first alarm would cut
+  that window short. Choosing one alarm each night, which adds a step at bedtime.
+
+### D26
+**Alarms are grouped by named wake-up set** · 2026-12-23
+
+One "Next" line sits on top. Sets come next, each under its name, then a divider and the
+alarms with no set. Groups are sorted by repeat days, then time. A set must have a name.
+- **Why:** names make a long list easier to read, and the Next line keeps the next alarm
+  easy to find once the list is no longer in ringing order.
+- **Turned down:** highlighting the next alarm in place, which can be scrolled out of view.
+
+### D25
+**Repeat has two rows: None, Once, Custom, then Weekdays, Weekends, Every day** · 2026-12-23
+
+None rings the next time that hour comes around, then turns off. Once rings on a date you
+pick. Adds to [D7](#d7).
+- **Why:** there was no plain way to say "don't repeat".
+- **Turned down:** a single "Never" option next to the old presets.
+
+### D24
+**Snooze is a switch, off for new alarms** · 2026-12-23
+
+Alarms already saved keep their snooze. Changes the default in [D10](#d10).
+- **Why:** asked for after the first test. No reason was recorded.
+- **Turned down:** none recorded.
+
+### D23
+**TestFlight versions start at 1.0** · 2026-12-23
+
+- **Why:** the first upload went out as 1.0 by accident, so a build marked 0.1.0 counted as older.
+- **Turned down:** 1.1, to keep those numbers free for real releases.
+
+### D22
+**The build number is the workflow's run number** · 2026-12-23
+
+- **Why:** Apple refuses a build number it has seen before, and run numbers only go up.
+- **Turned down:** letting Xcode pick the number, which hides it from the repo.
+
+### D21
+**Automatic signing, with one registered test device** · 2026-12-23
+
+- **Why:** it's the smallest setup that works, and no certificate is stored in the repo.
+- **Turned down:** forcing the distribution certificate, which Xcode rejects with automatic
+  signing. Signing only at export worked once and was dropped as no longer needed. Manual
+  signing, which means storing certificates.
+
+### D20
+**The working rules live in the repo** · 2026-12-23
+
+`STANDARDS.md` holds rules shared with other repos, `AGENTS.md` this project's own.
+- **Why:** everyone who changes the code, person or agent, reads the same rules.
+- **Turned down:** `CLAUDE.md` alone, which other agents wouldn't read.
+
+### D19
+**One app for iPhone and iPad** · 2026-12-23
+
+- **Why:** both were always wanted. The iPad preview only came first because there was no
+  developer account yet.
+- **Turned down:** the Swift Playgrounds copy for iPad, where alarms ring only while the app is open.
+
+### D18
+**Every merge to `main` that changes the iOS app goes to TestFlight** · 2026-12-23
+
+- **Why:** updates reach the test devices with nothing to start by hand.
+- **Turned down:** starting each upload by hand.
+
+### D17
+**Fonts and colors** · 2026-12-11
+
+Montserrat for titles, Gabarito for text, Inconsolata for every number. Light mode uses
+the Tally palette, dark mode the original theme, with blue buttons.
+- **Why:** fixed-width numbers are the owner's preference. White text on the original white
+  dark-mode buttons would be invisible. No reason is recorded for the other choices.
+- **Turned down:** none recorded.
+
+### D16
+**The world clock takes any place by name, and comes last** · 2026-12-11
+
+- **Why:** Apple's list has suburbs of big cities but not small towns. It's a nice extra,
+  so it shouldn't be the first screen.
+- **Turned down:** a fixed list of cities. A stopwatch was left out as rarely used.
+
+### D15
+**Sleep tracking listens with the microphone, on the phone only** · 2026-12-11
+
+Sound is never recorded or uploaded. A real alarm at the set time is always there too.
+- **Why:** it needs no other device, and a missed light-sleep wake-up can't make you late.
+- **Turned down:** relying on an Apple Watch.
+
+### D14
+**Zen chimes are notifications, and the end is a real alarm** · 2026-12-11
+
+While sleep tracking runs, the app plays the chimes itself. Android plays them at alarm volume.
+- **Why:** on iPhone every real alarm takes over the screen until it's dismissed.
+- **Turned down:** a real alarm for every chime.
+
+### D13
+**Zen countdowns work at any length** · 2026-12-11
+
+Chimes come closer together toward the end, spaced by the golden ratio, from 10 minutes to weeks.
+- **Why:** it's modeled on the Zen Alarm Clock, whose build-up lasts about 10 minutes.
+  Stretching it lets you hear a deadline coming.
+- **Turned down:** the fixed 10 minutes.
+
+### D12
+**Timers can be set by end time, and always show it** · 2026-12-11
+
+End-time timers stay out of Recent, because their lengths are one-offs.
+- **Why:** Apple's Clock takes only a length, and shows the end only once you open the timer.
+- **Turned down:** none recorded.
+
+### D11
+**Stopping one alarm in a wake-up set quiets the rest** · 2026-12-11
+
+The quiet lasts 4 hours. Snooze doesn't do this. An "I'm up" button does it before the first ring.
+- **Why:** once you're awake, the backup alarms are only noise.
+- **Turned down:** none recorded.
+
+### D10
+**Snooze is always visible and can be undone, and looks the same everywhere** · 2026-12-11
+
+On iPhone the system draws Stop itself, as a slider, so only Snooze can be matched there.
+Android has two equal buttons.
+- **Why:** in Apple's Clock the two swap places between alarms and timers, and a snooze
+  tapped by accident can't be taken back.
+- **Turned down:** taking Snooze off the iPhone alert to avoid a button beside a slider.
+
+### D9
+**Old alarms and timers clear themselves** · 2026-12-11
+
+Alarms turned off for 30 days and recent timers unused for 14 days go, unless pinned.
+Recent timers are listed once each.
+- **Why:** setting a new one is as quick as finding an old one.
+- **Turned down:** keeping everything.
+
+### D8
+**Skipping a day leaves the alarm on and says when it's back** · 2026-12-11
+
+- **Why:** turning an alarm off for a holiday means remembering to turn it on again.
+- **Turned down:** none recorded.
+
+### D7
+**Weekdays, Weekends and Every day are one tap** · 2026-12-11
+
+- **Why:** Apple's Clock makes you tap five days, then calls them "Weekdays".
+- **Turned down:** choosing days one by one as the only way. It's still there as Custom.
+
+### D6
+**The app never picks AM or PM** · 2026-12-11
+
+You can't save until you choose, and a line spells out when it will ring.
+- **Why:** in Apple's Clock it can change while you scroll, and the alarm is 12 hours off.
+- **Turned down:** a 24-hour clock, and a switch without the line that spells it out.
+
+### D5
+**No Mac: GitHub builds the apps** · 2026-12-11
+
+- **Why:** there's no Mac to build on.
+- **Turned down:** renting a Mac. Swift Playgrounds, which can't build the Lock Screen part.
+
+### D4
+**Alarms use AlarmKit, so iOS 26.1 or later** · 2026-12-11
+
+- **Why:** only real system alarms ring through silent mode and Focus. The Snooze button
+  style on the alert needs 26.1.
+- **Turned down:** notifications as alarms, which stay silent on a muted phone.
+
+### D3
+**Two native apps, iOS first** · 2026-12-11
+
+Swift on iOS and Kotlin on Android, following one spec. Replaces [D1](#d1).
+- **Why:** no reason was recorded. Native code reaches AlarmKit directly.
+- **Turned down:** one shared Expo codebase.
+
+### D2
+**Every rule in the spec answers a complaint about Apple's Clock** · 2026-12-11
+
+The app opens on Alarms, for the same reason.
+- **Why:** the aim is a full replacement for Clock.
+- **Turned down:** using an existing alarm app.
+
+### D1
+**Start with Expo** · 2025-12-16, replaced by [D3](#d3)
+
+- **Why:** not recorded.
+- **Turned down:** none recorded.
