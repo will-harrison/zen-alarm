@@ -58,4 +58,50 @@ final class AppLogicTests: XCTestCase {
         alarm.snoozeMinutes = 10
         XCTAssertNotNil(AlarmScheduler.alarmPresentation(alarm).countdown)
     }
+
+    // MARK: Undo
+
+    /// Whatever a hold took away comes back exactly, and nothing else moves.
+    func testUndoPutsBackExactlyWhatChanged() async {
+        let model = AppModel.shared, before = model.state
+        defer { model.state = before; model.undo = nil; model.save() }
+        let set = UUID()
+        let time = ClockTime(hour24: 6, minute: 30)
+        let a = AlarmSpec(time: time, rule: .weekly(RepeatRule.everyDay), wakeSetID: set)
+        let other = AlarmSpec(time: time, rule: .weekly(RepeatRule.weekdays))
+        model.state.alarms = [a, other]
+        model.state.wakeSetNames = [set: "Work"]
+
+        let changes: [(String, () async -> Void)] = [
+            ("off", { await model.setEnabled(a.id, false) }),
+            ("delete", { await model.delete(a.id) }),
+            ("skip next", { await model.skipNext(a.id) }),
+            ("I'm up", { await model.imUp(wakeSetID: set) }),
+            ("skip day", { await model.skip([a.id], of: [a.id, other.id], on: DayKey(Date(), calendar: model.calendar).adding(days: 1, calendar: model.calendar)) }),
+            ("edit", { var later = a; later.time = ClockTime(hour24: 9, minute: 0); await model.upsert(later, setName: "Work") }),
+        ]
+        for (name, change) in changes {
+            await change()
+            XCTAssertNotEqual(Set(model.state.alarms), [a, other], name)
+            XCTAssertNotNil(model.undo, name)
+            await model.takeBack()
+            XCTAssertEqual(Set(model.state.alarms), [a, other], name)
+            XCTAssertEqual(model.state.wakeSetNames[set], "Work", name)
+            XCTAssertNil(model.undo, name)
+        }
+    }
+
+    /// An old Undo must not bring back an old version of an alarm that was changed since.
+    func testAnyLaterChangeEndsUndo() async {
+        let model = AppModel.shared, before = model.state
+        defer { model.state = before; model.undo = nil; model.save() }
+        let a = AlarmSpec(time: ClockTime(hour24: 6, minute: 30), rule: .weekly(RepeatRule.everyDay))
+        model.state.alarms = [a]
+        await model.setEnabled(a.id, false)
+        XCTAssertNotNil(model.undo)
+        await model.setEnabled(a.id, true)
+        XCTAssertNil(model.undo)
+        await model.takeBack()
+        XCTAssertEqual(model.state.alarms.map(\.enabled), [true])
+    }
 }

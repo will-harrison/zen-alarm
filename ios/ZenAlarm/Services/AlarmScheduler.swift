@@ -102,7 +102,7 @@ final class AlarmScheduler {
                 resumeButton: ZenStyle.resumeButton))
     }
 
-    static func alarmConfig(_ alarm: AlarmSpec, osID: UUID, schedule: Alarm.Schedule) -> ZenConfiguration {
+    static func alarmConfig(_ alarm: AlarmSpec, osID: UUID, schedule: Alarm.Schedule?, preAlert: TimeInterval? = nil) -> ZenConfiguration {
         let snooze = alarm.snoozeMinutes
         let attributes = AlarmAttributes(
             presentation: alarmPresentation(alarm),
@@ -110,7 +110,7 @@ final class AlarmScheduler {
                                   wakeSetID: alarm.wakeSetID?.uuidString),
             tintColor: ZenStyle.alertTint)
         return ZenConfiguration(
-            countdownDuration: snooze > 0 ? Alarm.CountdownDuration(preAlert: nil, postAlert: TimeInterval(snooze * 60)) : nil,
+            countdownDuration: snooze > 0 ? Alarm.CountdownDuration(preAlert: preAlert, postAlert: TimeInterval(snooze * 60)) : nil,
             schedule: schedule,
             attributes: attributes,
             stopIntent: AlarmStopIntent(osID: osID.uuidString, specID: alarm.id.uuidString),
@@ -119,6 +119,16 @@ final class AlarmScheduler {
                                     label: alarm.displayLabel, minutes: snooze)
                 : nil,
             sound: .named(alarm.sound))
+    }
+
+    /// Undoes Cancel snooze: counts down to the same time. `alarm` is nil for a timer's snooze. Returns its OS ID.
+    func snoozeAgain(_ alarm: AlarmSpec?, label: String, until: Date) async throws -> UUID {
+        let id = UUID()
+        var alarm = alarm ?? AlarmSpec(label: label, time: ClockTime(hour24: 0, minute: 0), rule: .weekly([]))
+        alarm.snoozeMinutes = max(alarm.snoozeMinutes, 1)
+        let config = Self.alarmConfig(alarm, osID: id, schedule: nil, preAlert: until.timeIntervalSinceNow)
+        _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
+        return id
     }
 
     /// The iOS alarm behind a timer. The key is the one Zen countdowns had, so theirs carry over.

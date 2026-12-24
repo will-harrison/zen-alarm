@@ -133,7 +133,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["New · running"].isHittable, "the new timer isn't in view")
         shoot("Timer just started")
 
-        app.buttons["Pause"].firstMatch.tap()
+        app.buttons["Pause"].firstMatch.press(forDuration: 2)
         let paused = text(containing: "5 min · Ends at ")
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         XCTAssertTrue(paused.exists, "a paused timer shows no end time")
@@ -146,7 +146,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
         XCTAssertEqual(paused.label.prefix(moved.count - 4), moved.prefix(moved.count - 4))
         shoot("Timer resumed after a minute")
-        app.buttons["Cancel timer"].tap()
+        app.buttons["Cancel timer"].press(forDuration: 2)
     }
 
     /// 2 and 4.7: Zen is a switch on a timer, off until it's turned on.
@@ -167,10 +167,10 @@ final class FirstTestFixesUITests: XCTestCase {
         let next = text(containing: "Next chime at ")
         XCTAssertTrue(next.exists)
         shoot("Zen timer running")
-        app.buttons["Pause"].firstMatch.tap()
+        app.buttons["Pause"].firstMatch.press(forDuration: 2)
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         XCTAssertFalse(next.exists, "a paused timer still promises a chime")
-        app.buttons["Cancel timer"].firstMatch.tap()
+        app.buttons["Cancel timer"].firstMatch.press(forDuration: 2)
         noError(within: 2)
     }
 
@@ -197,12 +197,12 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(text(containing: " d").exists)
         noError(within: 3)
         shoot("Timer that ends days ahead")
-        app.buttons["Pause"].firstMatch.tap()
+        app.buttons["Pause"].firstMatch.press(forDuration: 2)
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         app.buttons["Resume"].tap()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
         noError(within: 3)
-        app.buttons["Cancel timer"].firstMatch.tap()
+        app.buttons["Cancel timer"].firstMatch.press(forDuration: 2)
     }
 
     /// 4.8: smart wake is turned on in an alarm, and Start sleep uses it.
@@ -279,7 +279,12 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rings'")).count, 3)
         XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS ':' AND selected == true")).count, 1)
         shoot("Skip tomorrow, a set still rings")
-        app.buttons["Save"].firstMatch.tap()
+        // Skipping takes a hold (section 16), so there is no Save to tap.
+        let hold = app.buttons.matching(NSPredicate(format: "label MATCHES 'Skip [A-Z][a-z]{2}, .*'")).firstMatch
+        XCTAssertFalse(app.buttons["Save"].exists)
+        hold.tap()
+        XCTAssertTrue(set.exists, "a tap skipped the day")
+        hold.press(forDuration: 2)
         XCTAssertTrue(skipping.waitForExistence(timeout: 5))
         XCTAssertTrue(skipping.label.contains(" of "), skipping.label)
         noError(within: 4)          // its other days are scheduled one by one

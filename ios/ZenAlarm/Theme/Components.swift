@@ -46,5 +46,6 @@ extension View {
                     trailing()
                 }
             }
+            .overlay(alignment: .bottom) { HoldNotices() }
     }
 }

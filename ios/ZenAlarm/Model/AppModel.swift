@@ -158,6 +158,54 @@ final class AppModel {
         }
     }
 
+    // MARK: Undo
+
+    /// What the last change took away, and how to put it back. Gone once anything else changes.
+    struct Undo {
+        var text: String
+        var restore: @MainActor () async -> Void
+    }
+
+    var undo: Undo?
+
+    func takeBack() async {
+        let taken = undo
+        undo = nil
+        await taken?.restore()
+    }
+
+    /// Says how a hold works, for a few seconds, after a tap that did nothing.
+    var holdHint: String?
+
+    func explainHold(_ title: String) {
+        let hint = "\(title)? Press and hold."
+        holdHint = hint
+        AccessibilityNotification.Announcement(hint).post()
+        Task {
+            try? await Task.sleep(for: .seconds(5))
+            if holdHint == hint { holdHint = nil }
+        }
+    }
+
+    /// Every change to an alarm goes through here. With a `text`, it offers to put back what changed.
+    private func change(undo text: String? = nil, _ body: () -> Void) async {
+        let before = state.alarms, names = state.wakeSetNames
+        body()
+        let changed = before.filter { !state.alarms.contains($0) }
+        undo = text.map { text in
+            Undo(text: text) { [weak self] in
+                await self?.change {
+                    guard let self else { return }
+                    self.state.alarms.removeAll { alarm in changed.contains { $0.id == alarm.id } }
+                    self.state.alarms += changed
+                    // A deleted alarm may have been the last of its set, and its name went with it.
+                    self.state.wakeSetNames.merge(names) { now, _ in now }
+                }
+            }
+        }
+        await sync()
+    }
+
     // MARK: Alarms
 
     /// `setName` names the alarm's wake-up set; a name already in use joins that set.
@@ -169,32 +217,36 @@ final class AppModel {
             state.wakeSetNames = set.names
         }
         a.lastUsed = Date()
-        if let i = state.alarms.firstIndex(where: { $0.id == a.id }) {
-            state.alarms[i] = a
-        } else {
-            state.alarms.append(a)
-        }
-        WakeSet.shareSmartWake(from: a, alarms: &state.alarms)
         if !authorized { await requestAuthorization() }
-        await sync()
+        let old = state.alarms.first { $0.id == a.id }
+        let warning = old.flatMap { WakeSafety.warning(from: $0, to: a, now: Date(), calendar: calendar) }
+        await change(undo: warning.map { "Saved. " + $0 }) {
+            if let i = state.alarms.firstIndex(where: { $0.id == a.id }) {
+                state.alarms[i] = a
+            } else {
+                state.alarms.append(a)
+            }
+            WakeSet.shareSmartWake(from: a, alarms: &state.alarms)
+        }
     }
 
     func setEnabled(_ id: UUID, _ enabled: Bool) async {
         guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
-        state.alarms[i].enabled = enabled
-        state.alarms[i].lastUsed = Date()
-        if enabled { state.alarms[i].silencedThrough = nil }
-        // Re-enabling a one-time alarm whose date passed moves it to the next occurrence of that time.
-        if enabled, case .once = state.alarms[i].rule,
-           Planner.nextRing(of: state.alarms[i], after: Date(), calendar: calendar) == nil {
-            state.alarms[i].rule = .once(nextDay(for: state.alarms[i].time))
+        await change(undo: enabled ? nil : "\(state.alarms[i].time.display) is off.") {
+            state.alarms[i].enabled = enabled
+            state.alarms[i].lastUsed = Date()
+            if enabled { state.alarms[i].silencedThrough = nil }
+            // Re-enabling a one-time alarm whose date passed moves it to the next occurrence of that time.
+            if enabled, case .once = state.alarms[i].rule,
+               Planner.nextRing(of: state.alarms[i], after: Date(), calendar: calendar) == nil {
+                state.alarms[i].rule = .once(nextDay(for: state.alarms[i].time))
+            }
         }
-        await sync()
     }
 
     func delete(_ id: UUID) async {
-        state.alarms.removeAll { $0.id == id }
-        await sync()
+        guard let alarm = state.alarms.first(where: { $0.id == id }) else { return }
+        await change(undo: "\(alarm.time.display) is deleted.") { state.alarms.removeAll { $0.id == id } }
     }
 
     func togglePin(_ id: UUID) {
@@ -206,22 +258,25 @@ final class AppModel {
     func skipNext(_ id: UUID) async {
         guard let i = state.alarms.firstIndex(where: { $0.id == id }),
               let day = Planner.nextRingDay(of: state.alarms[i], now: Date(), calendar: calendar) else { return }
-        state.alarms[i].skipDays.insert(day)
-        await sync()
+        await setSkips(id, state.alarms[i].skipDays.union([day]))
     }
 
     func setSkips(_ id: UUID, _ days: Set<DayKey>) async {
         guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
-        state.alarms[i].skipDays = days
-        await sync()
+        var new = state.alarms[i]
+        new.skipDays = days
+        await change(undo: WakeSafety.warning(from: state.alarms[i], to: new, now: Date(), calendar: calendar).map { "Saved. " + $0 }) {
+            state.alarms[i] = new
+        }
     }
 
     /// The day the skip screen is open for.
     var skipping: DayKey?
 
     func skip(_ skipped: Set<UUID>, of shown: [UUID], on day: DayKey) async {
-        DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms)
-        await sync()
+        let takesAway = state.alarms.contains { skipped.contains($0.id) && !$0.skipDays.contains(day) }
+        let text = "\(skipped.count == 1 ? "1 alarm" : "\(skipped.count) alarms") won't ring \(Format.dayLabel(day.startOfDay(calendar: calendar), calendar: calendar))."
+        await change(undo: takesAway ? text : nil) { DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms) }
     }
 
     /// From the holiday reminder. Tapped too late, there is nothing left to skip that day.
@@ -239,8 +294,15 @@ final class AppModel {
     }
 
     func imUp(wakeSetID: UUID) async {
-        WakeSet.imUp(setID: wakeSetID, alarms: &state.alarms, now: Date())
-        await sync()
+        let now = Date()
+        let until = now.addingTimeInterval(WakeSet.silenceWindow).formatted(date: .omitted, time: .shortened)
+        await change(undo: "\(setNames[wakeSetID] ?? "The set") is silent until \(until).") {
+            WakeSet.imUp(setID: wakeSetID, alarms: &state.alarms, now: now)
+        }
+    }
+
+    func ringAgain(wakeSetID: UUID) async {
+        await change { WakeSet.ringAgain(setID: wakeSetID, alarms: &state.alarms) }
     }
 
     /// Today if the time is still ahead, otherwise tomorrow.
@@ -278,10 +340,31 @@ final class AppModel {
     // MARK: Snooze
 
     func cancelSnooze(osID: UUID) async {
+        let cancelled = state.snoozes.first { $0.osID == osID }
         try? AlarmManager.shared.stop(id: osID)
         state.snoozes.removeAll { $0.osID == osID }
+        undo = nil
+        if let cancelled, let until = cancelled.until {
+            undo = Undo(text: "\(cancelled.label) won't ring again at \(until.formatted(date: .omitted, time: .shortened)).") { [weak self] in
+                await self?.snoozeAgain(cancelled, until: until)
+            }
+        }
         await sync()
     }
+
+    private func snoozeAgain(_ snooze: SnoozeInfo, until: Date) async {
+        guard until > Date() else { lastError = Self.tooLate; return }
+        do {
+            var again = snooze
+            again.osID = try await AlarmScheduler.shared.snoozeAgain(state.alarms.first { $0.id == snooze.specID }, label: snooze.label, until: until)
+            state.snoozes.append(again)
+            save()
+        } catch {
+            lastError = "Couldn't bring the snooze back: \(error.localizedDescription)"
+        }
+    }
+
+    private static let tooLate = "It's too late to undo: it would have rung by now."
 
     // MARK: Actions from intents
 
@@ -335,6 +418,7 @@ final class AppModel {
 
     func startTimer(duration: TimeInterval, label: String, buildUp: TimerBuildUp? = nil, recordRecent: Bool = true) async {
         let asked = Date()
+        undo = nil
         if !authorized { await requestAuthorization() }
         do {
             let timer: ActiveTimer
@@ -364,6 +448,13 @@ final class AppModel {
         // `sync` leaves an alarm that is ringing or snoozed alone, so stop it here.
         try? AlarmManager.shared.cancel(id: AlarmScheduler.osID(timer))
         state.activeTimers.removeAll { $0.id == id }
+        let now = Date(), left = timer.remaining(at: now)
+        undo = left <= 0 ? nil : Undo(text: "\(timer.label.isEmpty ? TimerRecents.format(timer.duration) + " timer" : timer.label) is cancelled.") { [weak self] in
+            // It rings when it would have. If it was paused, that moves with the clock.
+            let still = timer.remaining(at: Date())
+            guard still > 0 else { self?.lastError = Self.tooLate; return }
+            await self?.startTimer(duration: still, label: timer.label, buildUp: timer.buildUp, recordRecent: false)
+        }
         await sync()
     }
 
