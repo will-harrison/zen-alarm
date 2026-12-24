@@ -1,0 +1,43 @@
+# Lives in the private reports repo, as .github/workflows/testflight-feedback.yml.
+# It files TestFlight's own feedback there. See report-service/README.md in zen-alarm.
+name: TestFlight feedback
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+# Two runs at once could file the same feedback twice.
+concurrency: testflight-feedback
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: report-service
+    steps:
+      # The code stays in the app's repo, where changes are reviewed. The report service can
+      # write files in this repo, so nothing from here is ever run.
+      - uses: actions/checkout@v4
+        with:
+          repository: will-harrison/zen-alarm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: report-service/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: report-service/.node-version
+      - run: pnpm install --prod --frozen-lockfile
+      - run: node src/testflight-main.ts
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          GITHUB_TOKEN: ${{ github.token }}

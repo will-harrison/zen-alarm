@@ -27,14 +27,10 @@ function appToken({ appId, key }: GitHub): string {
   return `${unsigned}.${createSign("sha256").update(unsigned).sign(key, "base64url")}`;
 }
 
-/** Stores the picture, if any, and opens the issue. Throws, with no private detail, if GitHub refuses a step. */
-export async function fileIssue(
-  github: GitHub,
-  issueFor: (screenshotUrl?: string) => object,
-  picture?: Buffer,
-): Promise<void> {
-  const call = async (method: string, path: string, token: string, body?: object) => {
-    const response = await (github.fetch ?? fetch)(`https://api.github.com${path}`, {
+/** Calls GitHub with one token. Throws, with no private detail, if GitHub refuses. */
+export function caller(token: string, fetcher: typeof fetch = fetch) {
+  return async (method: string, path: string, body?: object) => {
+    const response = await fetcher(`https://api.github.com${path}`, {
       method,
       headers: {
         authorization: `Bearer ${token}`,
@@ -48,21 +44,37 @@ export async function fileIssue(
     if (!response.ok) throw new Error(`GitHub: ${response.status} for ${method} ${path.split("/").at(-1)}`);
     return response.json();
   };
+}
 
+/** Puts a file in the repo under a name nobody can guess, and returns its page. */
+export async function store(
+  call: ReturnType<typeof caller>,
+  repo: string,
+  kind: "screenshots/*.jpg" | "crashes/*.txt",
+  content: Buffer,
+): Promise<string> {
+  const file = kind.replace("*", randomUUID());
+  await call("PUT", `/repos/${repo}/contents/${file}`, {
+    message: `Add ${file.split("/")[0]}`,
+    content: content.toString("base64"),
+  });
+  return `https://github.com/${repo}/blob/main/${file}`;
+}
+
+/** Stores the picture, if any, and opens the issue. */
+export async function fileIssue(
+  github: GitHub,
+  issueFor: (screenshotUrl?: string) => object,
+  picture?: Buffer,
+): Promise<void> {
   const { repo } = github;
-  const app = appToken(github);
-  const { id } = await call("GET", `/repos/${repo}/installation`, app);
-  const { token } = await call("POST", `/app/installations/${id}/access_tokens`, app, {
+  const app = caller(appToken(github), github.fetch);
+  const { id } = await app("GET", `/repos/${repo}/installation`);
+  const { token } = await app("POST", `/app/installations/${id}/access_tokens`, {
     repositories: [repo.split("/")[1]],
     permissions: { issues: "write", contents: "write" },
   });
-
-  let url: string | undefined;
-  if (picture) {
-    const file = `screenshots/${randomUUID()}.jpg`;
-    const content = picture.toString("base64");
-    await call("PUT", `/repos/${repo}/contents/${file}`, token, { message: "Add a screenshot", content });
-    url = `https://github.com/${repo}/blob/main/${file}`;
-  }
-  await call("POST", `/repos/${repo}/issues`, token, issueFor(url));
+  const call = caller(token, github.fetch);
+  const url = picture && (await store(call, repo, "screenshots/*.jpg", picture));
+  await call("POST", `/repos/${repo}/issues`, issueFor(url));
 }
