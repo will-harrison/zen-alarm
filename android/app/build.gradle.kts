@@ -43,4 +43,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
+    // Android's own org.json is only a stub in unit tests; this is the same API for reading saved files.
+    testImplementation("org.json:json:20240303")
 }

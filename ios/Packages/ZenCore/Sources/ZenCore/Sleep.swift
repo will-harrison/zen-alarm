@@ -45,6 +45,11 @@ public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
 }
 
 public enum SmartWake {
+    /// When to ring once light sleep is found: after a 3-minute build-up, but never past the target.
+    public static func ringTime(now: Date, target: Date) -> Date {
+        min(now.addingTimeInterval(180), target)
+    }
+
     /// Light-sleep proxy: the last 3 minutes are clearly more active than the
     /// person's own baseline for the previous hour.
     public static func shouldWake(minutes: [SleepMinute], now: Date, target: Date, window: TimeInterval) -> Bool {

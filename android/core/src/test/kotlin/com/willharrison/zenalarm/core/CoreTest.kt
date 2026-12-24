@@ -37,7 +37,7 @@ class CoreTest {
         val t = ClockTime(3, 0, Meridiem.AM)
         val a = AlarmSpec(time = t, rule = RepeatRule.Once(LocalDate.of(2026, 12, 15)))
         val fire = Planner.nextRing(a, now, zone)!!
-        assertEquals("Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m", Format.confirmation(fire, t, now))
+        assertEquals("Rings Tue, Dec 15 at 3:00 AM\nin 6 h 12 m", Format.confirmation(fire, t, now))
     }
 
     @Test fun presets() {
@@ -78,8 +78,8 @@ class CoreTest {
         val active = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY))
         val aged = AlarmList.ageOut(listOf(old, pinned, recent, active), now, zone)
         assertEquals(setOf(pinned.id, recent.id, active.id), aged.map { it.id }.toSet())
-        val g = AlarmList.groups(aged, now, zone)
-        assertEquals(listOf(active.id), g.active.map { it.id })
+        val g = AlarmList.groups(aged, emptyMap(), now, zone)
+        assertEquals(listOf(active.id), g.other.map { it.id })
         assertEquals(listOf(pinned.id, recent.id), g.recent.map { it.id })
     }
 
@@ -121,5 +121,103 @@ class CoreTest {
         assertEquals(at(2026, 12, 12, 8, 0), TimerEnd.endDate(ClockTime(8, 0, Meridiem.AM), now, zone))
         assertEquals("Ends at 9:42 AM", TimerEnd.endsText(now.plusSeconds(35 * 60), now, zone))
         assertEquals("Ends at 1:15 AM tomorrow", TimerEnd.endsText(at(2026, 12, 12, 1, 15), now, zone))
+    }
+
+    // ---- Fixes from the first device test. Same cases as ios FirstTestFixesTests. ----
+
+    private val start = at(2026, 12, 23, 9)
+    private fun timer(sec: Long = 600) = ActiveTimer(UUID.randomUUID(), sec, "Tea", start.plusSeconds(sec))
+
+    @Test fun endMovesWhilePausedAndTimeLeftDoesNot() {
+        val t = timer().paused(start.plusSeconds(60))
+        assertEquals(start.plusSeconds(600), t.endsAt(start.plusSeconds(60)))
+        assertEquals(start.plusSeconds(900), t.endsAt(start.plusSeconds(360)))
+        assertEquals(540, t.remainingSec(start.plusSeconds(360)))
+    }
+
+    @Test fun endStaysPutAfterResumeAndPausesAddUp() {
+        var t = timer().paused(start.plusSeconds(60)).paused(start.plusSeconds(100)).resumed(start.plusSeconds(360))
+        assertNull(t.pausedRemainingSec)
+        assertEquals(start.plusSeconds(900), t.endsAt(start.plusSeconds(700)))
+        t = t.resumed(start.plusSeconds(710)).paused(start.plusSeconds(720)).resumed(start.plusSeconds(730))
+        assertEquals(start.plusSeconds(910), t.endsAt(start.plusSeconds(730)))
+    }
+
+    @Test fun timerIsNewForItsFirstMinuteOfRunning() {
+        assertTrue(timer().isNew(start))
+        assertTrue(timer().isNew(start.plusSeconds(59)))
+        assertFalse(timer().isNew(start.plusSeconds(60)))
+        assertFalse(timer(30).isNew(start.plusSeconds(30)))
+        assertFalse(timer().paused(start.plusSeconds(10)).isNew(start.plusSeconds(11)))
+    }
+
+    @Test fun zenBuildUpStart() {
+        val end = start.plusSeconds(7200)
+        assertEquals(start, ZenCountdown.buildUpStart(null, end, start))
+        assertEquals(start.plusSeconds(3600), ZenCountdown.buildUpStart(Duration.ofHours(1), end, start))
+        assertEquals(start, ZenCountdown.buildUpStart(Duration.ofDays(1), end, start))
+        assertEquals(start, ZenCurve.chimeTimes(start, end).first())
+    }
+
+    @Test fun newAlarmsHaveSnoozeOff() {
+        assertEquals(0, AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS)).snoozeMinutes)
+    }
+
+    @Test fun noneRingsOnceThenTurnsOffAndIsNotOnce() {
+        assertEquals(listOf(listOf("None", "Once", "Custom"), listOf("Weekdays", "Weekends", "Every day")),
+            RepeatRule.PRESET_ROWS.map { row -> row.map { it.label } })
+        val once = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Once(LocalDate.of(2026, 12, 24)))
+        val none = once.copy(ringsNextTime = true)
+        assertEquals(RepeatRule.Preset.ONCE, once.preset)
+        assertEquals("Thu, Dec 24", once.repeatSummary())
+        assertEquals(RepeatRule.Preset.NEXT, none.preset)
+        assertEquals("No repeat", none.repeatSummary())
+        assertEquals(at(2026, 12, 24, 7), Planner.nextRing(none, start, zone)!!.toInstant())
+        assertFalse(AlarmList.ageOut(listOf(none), at(2026, 12, 24, 7, 1), zone).single().enabled)
+    }
+
+    private val work = UUID.randomUUID()
+    private val gym = UUID.randomUUID()
+    private fun alarm(h: Int, m: Int = 0, days: Set<DayOfWeek> = RepeatRule.WEEKDAYS, set: UUID? = null, enabled: Boolean = true) =
+        AlarmSpec(time = ClockTime.of24(h, m), rule = RepeatRule.Weekly(days), wakeSetId = set, enabled = enabled, lastUsed = start)
+
+    @Test fun groupsBySetThenRepeatDaysThenTime() {
+        val now = at(2026, 12, 23, 20)
+        val late = alarm(7, set = work)
+        val early = alarm(6, 30, set = work)
+        val weekend = alarm(5, days = RepeatRule.WEEKENDS, set = work)
+        val run = alarm(5, 30, RepeatRule.EVERY_DAY, gym)
+        val once = alarm(4).copy(rule = RepeatRule.Once(LocalDate.of(2026, 12, 26)))
+        val loose = alarm(9)
+        val off = alarm(3, set = gym, enabled = false)
+        val g = AlarmList.groups(listOf(once, weekend, loose, late, off, run, early), mapOf(work to "Work", gym to "gym"), now, zone)
+        assertEquals(listOf("gym", "Work"), g.sets.map { it.name })
+        assertEquals(listOf(listOf(run.id), listOf(early.id, late.id, weekend.id)), g.sets.map { s -> s.alarms.map { it.id } })
+        assertEquals(listOf(loose.id, once.id), g.other.map { it.id })
+        assertEquals(listOf(off.id), g.recent.map { it.id })
+        assertEquals(at(2026, 12, 24, 5, 30), g.next)
+        assertEquals("5:30 AM tomorrow", Format.timeAndDay(g.next!!, now, zone))
+        assertNull(AlarmList.groups(emptyList(), emptyMap(), now, zone).next)
+    }
+
+    @Test fun wakeSetNames() {
+        val other = UUID.randomUUID()
+        val alarms = listOf(alarm(6, 40, set = work), alarm(6, 30, set = work), alarm(6, 30, set = other))
+        assertEquals(setOf("Set from 6:30 AM", "Set from 6:30 AM 2"), WakeSet.names(alarms, emptyMap()).values.toSet())
+        assertEquals(mapOf(work to "Work", other to "Gym"), WakeSet.names(alarms, mapOf(work to "Work", other to "Gym", gym to "Old")))
+
+        val names = mapOf(work to "Work")
+        assertEquals(work to names, WakeSet.assign("  wORK ", gym, names))
+        assertEquals(work to mapOf(work to "Early shift"), WakeSet.assign(" Early shift ", work, names))
+        assertEquals(gym to mapOf(work to "Work", gym to "Gym"), WakeSet.assign("Gym", gym, names))
+        assertNull(WakeSet.cleanName(" \n "))
+        assertEquals(WakeSet.MAX_NAME_LENGTH, WakeSet.cleanName("a".repeat(500))!!.length)
+    }
+
+    /** Light sleep found late in the window must not ring after the set time. */
+    @Test fun smartWakeNeverRingsAfterTheTarget() {
+        val target = at(2026, 12, 24, 7)
+        assertEquals(target.minusSeconds(1620), SmartWake.ringTime(target.minusSeconds(1800), target))
+        for (left in 0L..180L) assertEquals(target, SmartWake.ringTime(target.minusSeconds(left), target))
     }
 }

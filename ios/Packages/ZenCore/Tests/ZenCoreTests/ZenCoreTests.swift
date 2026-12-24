@@ -37,7 +37,7 @@ final class ZenCoreTests: XCTestCase {
         let a = AlarmSpec(time: t, rule: .once(DayKey(year: 2026, month: 12, day: 15)))
         let fire = Planner.nextRing(of: a, after: now, calendar: cal)!
         XCTAssertEqual(Format.confirmation(fire: fire, time: t, now: now, calendar: cal),
-                       "Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m")
+                       "Rings Tue, Dec 15 at 3:00 AM\nin 6 h 12 m")
     }
 
     // MARK: Repeat presets
@@ -114,8 +114,8 @@ final class ZenCoreTests: XCTestCase {
         let active = AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.everyDay))
         let aged = AlarmList.ageOut([old, oldPinned, recent, active], now: now, calendar: cal)
         XCTAssertEqual(Set(aged.map(\.id)), [oldPinned.id, recent.id, active.id])
-        let g = AlarmList.groups(aged, now: now, calendar: cal)
-        XCTAssertEqual(g.active.map(\.id), [active.id])
+        let g = AlarmList.groups(aged, setNames: [:], now: now, calendar: cal)
+        XCTAssertEqual(g.other.map(\.id), [active.id])
         XCTAssertEqual(g.recent.map(\.id), [oldPinned.id, recent.id])
     }
 

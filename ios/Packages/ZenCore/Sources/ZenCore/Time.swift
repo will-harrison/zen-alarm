@@ -119,8 +119,21 @@ public enum Format {
         return f.string(from: date)
     }
 
-    /// "Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m"
+    /// "10:42 AM" today, "1:15 AM tomorrow", or "6:30 AM Mon, Dec 28".
+    public static func timeAndDay(_ date: Date, now: Date, calendar: Calendar) -> String {
+        let f = DateFormatter()
+        f.calendar = calendar
+        f.timeZone = calendar.timeZone
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "h:mm a"
+        let time = f.string(from: date)
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
+                                           to: calendar.startOfDay(for: date)).day ?? 0
+        return days == 1 ? time + " tomorrow" : days > 1 ? time + " " + dayLabel(date, calendar: calendar) : time
+    }
+
+    /// "Rings Tue, Dec 15 at 3:00 AM", then "in 6 h 12 m" on its own line.
     public static func confirmation(fire: Date, time: ClockTime, now: Date, calendar: Calendar) -> String {
-        "Rings \(dayLabel(fire, calendar: calendar)) at \(time.display) · \(relative(from: now, to: fire))"
+        "Rings \(dayLabel(fire, calendar: calendar)) at \(time.display)\n\(relative(from: now, to: fire))"
     }
 }

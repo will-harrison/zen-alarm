@@ -3,21 +3,45 @@ import Foundation
 public enum AlarmList {
     public static let recentDays = 30
 
+    public struct SetGroup: Equatable, Identifiable, Sendable {
+        public var id: UUID
+        public var name: String
+        public var alarms: [AlarmSpec]
+    }
+
     public struct Groups: Equatable, Sendable {
-        public var active: [AlarmSpec]
+        /// The soonest ring of any alarm, wherever it is in the list.
+        public var next: Date?
+        public var sets: [SetGroup]
+        /// Enabled alarms with no wake-up set.
+        public var other: [AlarmSpec]
         public var recent: [AlarmSpec]
     }
 
-    /// Active = enabled, soonest first. Recent = disabled, used in the last 30 days, newest first.
-    public static func groups(_ alarms: [AlarmSpec], now: Date, calendar: Calendar) -> Groups {
-        let active = alarms.filter(\.enabled).sorted {
-            (Planner.nextRing(of: $0, after: now, calendar: calendar) ?? .distantFuture)
-                < (Planner.nextRing(of: $1, after: now, calendar: calendar) ?? .distantFuture)
-        }
+    /// Enabled alarms by wake-up set name, then repeat days, then time.
+    /// Recent = disabled, used in the last 30 days, newest first.
+    public static func groups(_ alarms: [AlarmSpec], setNames: [UUID: String], now: Date, calendar: Calendar) -> Groups {
+        let active = alarms.filter(\.enabled).sorted(by: ordered)
+        let next = active.compactMap { Planner.nextRing(of: $0, after: now, calendar: calendar) }.min()
+        let sets = Dictionary(grouping: active.filter { $0.wakeSetID != nil }, by: { $0.wakeSetID! })
+            .map { SetGroup(id: $0.key, name: setNames[$0.key] ?? "Wake-up set", alarms: $0.value) }
+            .sorted { $0.name.lowercased() < $1.name.lowercased() }
         let cutoff = now.addingTimeInterval(-Double(recentDays) * 86400)
         let recent = alarms.filter { !$0.enabled && ($0.pinned || $0.lastUsed >= cutoff) }
             .sorted { ($0.pinned ? 1 : 0, $0.lastUsed) > ($1.pinned ? 1 : 0, $1.lastUsed) }
-        return Groups(active: active, recent: recent)
+        return Groups(next: next, sets: sets, other: active.filter { $0.wakeSetID == nil }, recent: recent)
+    }
+
+    /// Repeat days from Monday (weekdays before weekends), one-time alarms last by date, then time.
+    private static func ordered(_ a: AlarmSpec, _ b: AlarmSpec) -> Bool {
+        func days(_ rule: RepeatRule) -> [Int] {
+            switch rule {
+            case .weekly(let d): return d.map { ($0 + 5) % 7 }.sorted()
+            case .once(let day): return [7, day.year, day.month, day.day]
+            }
+        }
+        let x = days(a.rule), y = days(b.rule)
+        return x == y ? (a.time.hour24, a.time.minute) < (b.time.hour24, b.time.minute) : x.lexicographicallyPrecedes(y)
     }
 
     /// Deletes disabled, unpinned alarms unused for 30+ days, and turns off
@@ -91,6 +115,46 @@ public enum TimerRecents {
     }
 }
 
+/// A running or paused timer. While it is paused, its end time moves with the clock.
+public struct ActiveTimer: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID            // the AlarmKit alarm ID
+    public var duration: TimeInterval
+    public var label: String
+    public var startedAt: Date
+    public var pausedAt: Date?
+    public var pausedTotal: TimeInterval = 0
+
+    public init(id: UUID, duration: TimeInterval, label: String, startedAt: Date) {
+        self.id = id; self.duration = duration; self.label = label; self.startedAt = startedAt
+    }
+
+    /// When it will ring; for a paused timer, when it would ring if resumed at `now`.
+    public func endDate(at now: Date) -> Date {
+        startedAt.addingTimeInterval(duration + pausedTotal + currentPause(at: now))
+    }
+
+    public func remaining(at now: Date) -> TimeInterval { endDate(at: now).timeIntervalSince(now) }
+
+    /// True for the first minute of running, so a timer just started stands out.
+    public func isNew(at now: Date) -> Bool {
+        pausedAt == nil && duration - remaining(at: now) < min(60, duration)
+    }
+
+    public mutating func pause(at now: Date) {
+        if pausedAt == nil { pausedAt = now }
+    }
+
+    public mutating func resume(at now: Date) {
+        pausedTotal += currentPause(at: now)
+        pausedAt = nil
+    }
+
+    /// Never negative, even if the clock is set back during the pause.
+    private func currentPause(at now: Date) -> TimeInterval {
+        pausedAt.map { max(0, now.timeIntervalSince($0)) } ?? 0
+    }
+}
+
 /// Timers can be set by length or by the clock time they should end.
 public enum TimerEnd {
     /// The next time the clock shows `time`: today if it's still ahead, otherwise tomorrow.
@@ -102,15 +166,6 @@ public enum TimerEnd {
 
     /// "Ends at 10:42 AM", or "Ends at 1:15 AM tomorrow" when it crosses midnight.
     public static func endsText(at end: Date, now: Date, calendar: Calendar) -> String {
-        let f = DateFormatter()
-        f.calendar = calendar
-        f.timeZone = calendar.timeZone
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "h:mm a"
-        var text = "Ends at " + f.string(from: end)
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
-                                           to: calendar.startOfDay(for: end)).day ?? 0
-        if days == 1 { text += " tomorrow" } else if days > 1 { text += " " + Format.dayLabel(end, calendar: calendar) }
-        return text
+        "Ends at " + Format.timeAndDay(end, now: now, calendar: calendar)
     }
 }

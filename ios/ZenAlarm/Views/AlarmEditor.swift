@@ -26,19 +26,7 @@ struct ExplicitTimePicker: View {
 
             HStack(spacing: 12) {
                 ForEach(Meridiem.allCases, id: \.self) { m in
-                    let selected = draft.meridiem == m
-                    Button {
-                        draft.meridiem = m
-                    } label: {
-                        Text(m.label)
-                            .font(.zen(.title3, semibold: true))
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(selected ? ZenStyle.accent : Color.secondary.opacity(0.12),
-                                        in: RoundedRectangle(cornerRadius: 12))
-                            .foregroundStyle(selected ? .white : .primary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    ChoiceButton(title: m.label, selected: draft.meridiem == m) { draft.meridiem = m }
                 }
             }
             if draft.meridiem == nil {
@@ -56,7 +44,8 @@ struct AlarmEditor: View {
 
     let original: AlarmSpec
     let isNew: Bool
-    let onSave: (AlarmSpec) -> Void
+    /// The alarm, and the name for its wake-up set.
+    let onSave: (AlarmSpec, String) -> Void
 
     @State private var draft: ClockTimeDraft
     @State private var label: String
@@ -67,9 +56,10 @@ struct AlarmEditor: View {
     @State private var zenOn: Bool
     @State private var zenMinutes: Int
     @State private var wakeSetID: UUID?
+    @State private var setName: String
     @State private var pinned: Bool
 
-    init(original: AlarmSpec, isNew: Bool, onSave: @escaping (AlarmSpec) -> Void) {
+    init(original: AlarmSpec, isNew: Bool, setName: String, onSave: @escaping (AlarmSpec, String) -> Void) {
         self.original = original
         self.isNew = isNew
         self.onSave = onSave
@@ -77,7 +67,7 @@ struct AlarmEditor: View {
         _draft = State(initialValue: isNew ? ClockTimeDraft(hour12: original.time.hour12, minute: original.time.minute, meridiem: nil)
                                            : ClockTimeDraft(original.time))
         _label = State(initialValue: original.label)
-        _preset = State(initialValue: original.rule.preset)
+        _preset = State(initialValue: original.preset)
         switch original.rule {
         case .weekly(let d):
             _customDays = State(initialValue: d)
@@ -90,11 +80,14 @@ struct AlarmEditor: View {
         _zenOn = State(initialValue: original.zen != nil)
         _zenMinutes = State(initialValue: original.zen?.minutes ?? 10)
         _wakeSetID = State(initialValue: original.wakeSetID)
+        _setName = State(initialValue: setName)
         _pinned = State(initialValue: original.pinned)
     }
 
     private var rule: RepeatRule {
         switch preset {
+        case .next:
+            return .once(draft.resolved.map { model.nextDay(for: $0) } ?? DayKey(Date(), calendar: model.calendar))
         case .once:
             if let time = draft.resolved {
                 let picked = DayKey(onceDate, calendar: model.calendar)
@@ -115,10 +108,12 @@ struct AlarmEditor: View {
     private var result: AlarmSpec? {
         guard let time = draft.resolved else { return nil }
         if case .weekly(let d) = rule, d.isEmpty { return nil }
+        if wakeSetID != nil && WakeSet.cleanName(setName) == nil { return nil }
         var a = original
         a.time = time
         a.label = label
         a.rule = rule
+        a.ringsNextTime = preset == .next ? true : nil
         a.snoozeMinutes = snoozeMinutes
         a.zen = zenOn ? ZenBuildUp(minutes: zenMinutes) : nil
         a.wakeSetID = wakeSetID
@@ -137,15 +132,25 @@ struct AlarmEditor: View {
                         Text(monoNumbers: Format.confirmation(fire: next, time: a.time, now: Date(), calendar: model.calendar), style: .callout, semibold: true)
                             .font(.zen(.callout, semibold: true))
                             .foregroundStyle(ZenStyle.tint)
+                            .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, alignment: .center)
                     }
                 }
 
                 Section(header: ZenHeader("Repeat")) {
-                    Picker("Repeat", selection: $preset) {
-                        ForEach(RepeatRule.Preset.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    VStack(spacing: 8) {
+                        ForEach(RepeatRule.presetRows, id: \.self) { row in
+                            HStack(spacing: 8) {
+                                ForEach(row, id: \.self) { p in
+                                    ChoiceButton(title: p.rawValue, selected: preset == p) { preset = p }
+                                }
+                            }
+                        }
                     }
-                    .pickerStyle(.segmented)
+                    if preset == .next {
+                        Text("Rings the next time that hour comes around, then turns off.")
+                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    }
                     if preset == .custom {
                         DayToggles(days: $customDays)
                     }
@@ -160,13 +165,14 @@ struct AlarmEditor: View {
                 }
 
                 Section {
-                    Stepper(value: $snoozeMinutes, in: 0...60) {
-                        Text(monoNumbers: snoozeMinutes == 0 ? "Snooze off" : "Snooze \(snoozeMinutes) min")
+                    Toggle("Snooze", isOn: Binding(get: { snoozeMinutes > 0 }, set: { snoozeMinutes = $0 ? 10 : 0 }))
+                    if snoozeMinutes > 0 {
+                        Stepper(value: $snoozeMinutes, in: 1...60) { Text(monoNumbers: "Snooze \(snoozeMinutes) min") }
                     }
-                } header: {
-                    ZenHeader("Snooze")
                 } footer: {
-                    Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.")
+                    if snoozeMinutes > 0 {
+                        Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.")
+                    }
                 }
 
                 Section {
@@ -181,10 +187,20 @@ struct AlarmEditor: View {
                 Section {
                     Picker("Wake-up set", selection: $wakeSetID) {
                         Text("None").tag(UUID?.none)
-                        ForEach(model.wakeSets, id: \.self) { id in
-                            Text(monoNumbers: model.wakeSetName(id)).tag(UUID?.some(id))
+                        ForEach(model.setNames.sorted { $0.value.lowercased() < $1.value.lowercased() }, id: \.key) { id, name in
+                            Text(monoNumbers: name).tag(UUID?.some(id))
                         }
                         Text("New set").tag(UUID?.some(newSetID))
+                    }
+                    .onChange(of: wakeSetID) { _, id in setName = id.flatMap { model.setNames[$0] } ?? "" }
+                    if let id = wakeSetID {
+                        TextField("Set name", text: $setName)
+                        if WakeSet.cleanName(setName) == nil {
+                            Label("Name this set", systemImage: "pencil")
+                                .font(.zen(.footnote, semibold: true)).foregroundStyle(.orange)
+                        } else if WakeSet.assign(name: setName, to: id, names: model.setNames).id != id {
+                            Text("You already have a set with this name, so this alarm joins it.").font(.zen(.footnote))
+                        }
                     }
                 } footer: {
                     Text("Stopping any alarm in a set silences the rest of the set for 4 hours. Snooze doesn't.")
@@ -202,7 +218,7 @@ struct AlarmEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        if let a = result { onSave(a); dismiss() }
+                        if let a = result { onSave(a, setName); dismiss() }
                     }
                     .disabled(result == nil)
                 }

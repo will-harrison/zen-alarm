@@ -11,19 +11,25 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 - The app opens on **Alarms**. Tab order: Alarms, Timers, Zen, Sleep, World.
 - The world clock is a working feature, but it is never the screen you land on.
+- The screen title sits on the far left, with the `+` that adds a new entry on
+  the same row at the far right (Alarms, Zen and World).
+- An empty list shows a box that says so. Tapping the box starts a new entry,
+  the same as `+`.
 
 ## 2. Setting a time: the app never guesses AM/PM
 
 - The 12-hour picker has an AM/PM control that starts **empty**. You can't save
   until you tap AM or PM. Scrolling the hour never changes AM/PM.
 - Under the picker, a plain-language line confirms the result:
-  `Rings Tue, Dec 15 at 3:00 AM · in 6 h 12 m`.
+  `Rings Tue, Dec 15 at 3:00 AM`, with `in 6 h 12 m` on the next line.
 - A one-time alarm can be set for any date, not just the next 24 hours.
 
 ## 3. Repeat
 
-- One-tap presets: **Once, Weekdays, Weekends, Every day**, plus Custom
-  (individual day toggles).
+- One-tap choices in two rows: **None, Once, Custom**, then **Weekdays,
+  Weekends, Every day**.
+  - **None** rings the next time that hour comes around, then turns off.
+  - **Once** rings on a date you pick. **Custom** has a toggle for each day.
 - The summary uses the preset's name. You never tap five days to get "Weekdays".
 
 ## 4. Skipping days (holidays, days off)
@@ -35,14 +41,18 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 5. Alarm list
 
-- **Active**: enabled alarms, sorted by next ring time.
+- One line at the top says what rings next: `Next: 6:30 AM tomorrow`.
+- Enabled alarms are grouped by wake-up set, under the set's name with its
+  "I'm up" button. Alarms with no set come after a divider. Inside each group they
+  are sorted by repeat days (weekdays, then weekends, one-time alarms last), then time.
 - **Recent**: disabled alarms used in the last 30 days.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). Setting a new alarm is as fast as finding an old one.
 
 ## 6. Snooze
 
-- Snooze length is set per alarm (0 turns snooze off).
+- Snooze is a switch on each alarm, **off for new alarms**. Turned on, it starts
+  at 10 minutes and can be 1 to 60. Alarms saved before this keep their snooze.
 - A snoozed alarm is always visible: in-app banner `Snoozed · rings 7:19 AM
   [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
   same button. Snoozing by accident is undoable.
@@ -61,7 +71,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 8. Wake-up sets ("I'm awake")
 
-- Alarms can be grouped into a wake-up set (e.g. 6:30, 6:40, 6:50).
+- Alarms can be grouped into a wake-up set (e.g. 6:30, 6:40, 6:50). A set must
+  have a name (up to 40 characters). Typing a name another set has joins that set.
+  Sets made before names existed are called `Set from 6:30 AM`, after their first
+  alarm; editing the name on any of its alarms renames the set.
 - **Stop** on any alarm in a set silences the rest of that set for the next
   4 hours. Snooze doesn't. An "I'm up" button in the app and in the Live
   Activity does the same thing before the first alarm rings.
@@ -72,6 +85,11 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   chosen, same as alarms). An end time that already passed today means tomorrow.
 - While setting a timer, the end time shows live under the picker:
   `Ends at 10:42 AM · 35 min`. Running timers show their end time in the list.
+- Pausing a timer moves its end time: while paused, `Ends at` keeps showing when
+  it would ring if resumed now, and after resuming it stays there.
+- A timer just started stands out: it goes to the top of Running, the screen
+  moves to it, and for its first minute it's highlighted and says
+  `New · running`. Every timer shows a bar of the time left.
 - End-time timers aren't added to Recent (their lengths are one-offs).
 
 - Recent timers are deduplicated by duration + label: one row per distinct
@@ -88,7 +106,9 @@ spacing) until it rings continuously at the end time.
 - **Build-up on a regular alarm**: e.g. ring at 7:00 with a 10-minute build-up.
 - **Zen countdown** to any deadline, at any time scale: 10 minutes, an hour
   ("leave at 5:00"), a day or a week ("flight Friday 6 AM"). Settings: end
-  time, start of build-up, steepness (default 1/φ ≈ 0.618).
+  time, start of build-up (a chosen time before the end, or **right away**),
+  steepness (default 1/φ ≈ 0.618). Starting right away strikes the first chime
+  at once.
 - Chime k rings at `end − D·rᵏ` (D = build-up length, r = steepness).
   It stops adding chimes once the gap gets shorter than max(2 s, 0.3% of D),
   then the real alarm rings at the end. This gives about 11 chimes at any scale.
@@ -104,8 +124,10 @@ spacing) until it rings continuously at the end time.
   coughing) plus loudness-based activity. Android: loudness and snoring
   heuristics (less accurate, no built-in classifier).
 - Smart wake: pick a target time and a window (e.g. 30 min). During the window,
-  rising activity (a proxy for light sleep) starts a 3-minute Zen build-up.
-  A real alarm at the target time is always scheduled as a backstop.
+  rising activity (a proxy for light sleep) starts a 3-minute Zen build-up, cut
+  short if needed so it never rings after the target time. A real alarm at the
+  target time is always scheduled as a backstop, and is only replaced once an
+  earlier alarm is really set.
 - Morning summary: time in bed, snoring episodes, activity graph.
 
 ## 12. World clock
@@ -143,6 +165,17 @@ Carried over from the original Expo version of this repo.
 
 - System alerts and the Live Activity use `#2a6fb0`, which reads on the light
   and dark Lock Screen.
+
+## 14. Updates never cost you your alarms
+
+- A file saved by any earlier version loads whole.
+- If one entry can't be read, the rest still load.
+- Whatever can't be read is kept in a copy of the old file. The app never saves
+  an empty list over it.
+- Alarms says so in a notice at the top. An alarm the app can't read keeps ringing:
+  on iOS until you turn it off in that notice, on Android the next time it's due.
+- If the saved file can't be opened yet (iPhones lock it until the first unlock
+  after a restart), nothing is saved or rescheduled until it can.
 
 ## Platform limits (cannot be fixed by an app)
 

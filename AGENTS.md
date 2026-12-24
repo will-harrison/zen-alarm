@@ -27,7 +27,8 @@ and `SPEC.md` before changing code: `SPEC.md` holds every product rule.
 ## Commands
 
 - iOS: `swift test` in `ios/Packages/ZenCore`, then `xcodegen generate` and
-  `xcodebuild test` in `ios/` (see `ios.yml`).
+  `xcodebuild test` in `ios/` (see `ios.yml`). The UI tests' pictures are in the
+  run's `screenshots` artifact.
 - Android: `gradle :core:test :app:testDebugUnitTest :app:assembleRelease`
   in `android/`.
 
@@ -42,4 +43,8 @@ and `SPEC.md` before changing code: `SPEC.md` holds every product rule.
 
 - [ ] A rule change updates both cores and both test suites, or `SPEC.md`
       says why not.
+- [ ] A change to anything the app saves loads every file in
+      `ios/ZenAlarmTests/SavedStates` and `android/app/src/test/resources/saved-states`
+      whole. New fields are optional or have a default. Add a sample in the form
+      the last released build writes, if it isn't there yet. Never edit an old one.
 - [ ] Both workflows pass.

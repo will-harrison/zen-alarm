@@ -4,17 +4,6 @@ import Observation
 import SwiftUI
 import ZenCore
 
-struct ActiveTimer: Codable, Hashable, Identifiable {
-    var id: UUID            // the AlarmKit alarm ID
-    var duration: TimeInterval
-    var label: String
-    var startedAt: Date
-    var pausedAt: Date? = nil
-    var pausedTotal: TimeInterval = 0
-    var endDate: Date { startedAt.addingTimeInterval(duration + pausedTotal) }
-    func remaining(at now: Date) -> TimeInterval { endDate.timeIntervalSince(pausedAt ?? now) }
-}
-
 struct SnoozeInfo: Codable, Hashable {
     var osID: UUID
     var specID: UUID?
@@ -29,7 +18,7 @@ struct WorldPlace: Codable, Hashable, Identifiable {
     var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .current }
 }
 
-/// Everything the app persists. One JSON file in Application Support.
+/// Everything the app persists. One JSON file in Application Support, read by `StateFile`.
 struct PersistedState: Codable {
     var alarms: [AlarmSpec] = []
     var timerRecents: [TimerRecent] = []
@@ -40,6 +29,18 @@ struct PersistedState: Codable {
     var snoozes: [SnoozeInfo] = []
     /// OS alarm IDs this app created for alarms and Zen countdowns (not timers).
     var managedIDs: Set<UUID> = []
+    var wakeSetNames: [UUID: String] = [:]
+    /// Something in the saved file couldn't be read; the app says so until it's dismissed.
+    var unreadable = false
+    /// OS alarms the app can't read any more. They keep ringing until the user turns them off.
+    var heldIDs: Set<UUID> = []
+    /// This load dropped something. Not saved: it describes one load, not the data.
+    var lostEntries = false
+
+    enum CodingKeys: String, CodingKey {
+        case alarms, timerRecents, activeTimers, countdowns, places, sleepSessions, snoozes, managedIDs
+        case wakeSetNames, unreadable, heldIDs
+    }
 }
 
 @MainActor
@@ -56,19 +57,15 @@ final class AppModel {
     let calendarProvider: () -> Calendar = { Calendar.autoupdatingCurrent }
     var calendar: Calendar { calendarProvider() }
 
-    private let fileURL: URL = {
+    private let file: StateFile = {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("zenalarm-state.json")
+        return StateFile(url: dir.appendingPathComponent("zenalarm-state.json"))
     }()
 
     private init() {
-        if let data = try? Data(contentsOf: fileURL),
-           let decoded = try? JSONDecoder().decode(PersistedState.self, from: data) {
-            state = decoded
-        } else {
-            state = PersistedState()
-        }
+        state = PersistedState()
+        load()
         ZenActionRouter.shared.handler = { [weak self] action in await self?.apply(action) }
         observeAlarmKit()
         NotificationCenter.default.addObserver(forName: .NSSystemTimeZoneDidChange, object: nil, queue: .main) { _ in
@@ -78,10 +75,24 @@ final class AppModel {
 
     // MARK: Persistence
 
+    /// False until the saved file has been read. Until then nothing is saved or
+    /// rescheduled, because the empty list here would replace the real one.
+    private var loaded = false
+
+    private func load() {
+        guard !loaded, let saved = try? file.load() else { return }
+        state = saved
+        loaded = true
+        if state.lostEntries {
+            // iOS still has the alarms the app can't read. Never cancel those silently.
+            state.heldIDs.formUnion(((try? AlarmManager.shared.alarms) ?? []).map(\.id))
+        }
+    }
+
     func save() {
+        guard loaded else { return }
         do {
-            let data = try JSONEncoder().encode(state)
-            try data.write(to: fileURL, options: .atomic)
+            try file.save(state)
         } catch {
             lastError = "Couldn't save: \(error.localizedDescription)"
         }
@@ -89,12 +100,18 @@ final class AppModel {
 
     /// Applies list housekeeping, persists, and brings the OS schedule in line.
     func sync() async {
+        load()
+        guard loaded else {
+            lastError = "Your saved alarms can't be opened right now. Nothing was erased, but changes won't be kept. Try again in a moment."
+            return
+        }
         let now = Date()
         for action in ZenActionRouter.shared.takePending() { await apply(action, syncAfter: false) }
         state.alarms = AlarmList.ageOut(state.alarms, now: now, calendar: calendar)
+        state.wakeSetNames = WakeSet.names(for: state.alarms, keeping: setNames)
         state.timerRecents = TimerRecents.prune(state.timerRecents, now: now)
         state.countdowns.removeAll { $0.end < now.addingTimeInterval(-3600) }
-        state.activeTimers.removeAll { $0.endDate < now.addingTimeInterval(-3600) && osStates[$0.id] == nil }
+        state.activeTimers.removeAll { $0.endDate(at: now) < now.addingTimeInterval(-3600) && osStates[$0.id] == nil }
         state.snoozes.removeAll { s in
             if let until = s.until, until < now { return true }
             return osStates[s.osID] != nil && osStates[s.osID] != .countdown
@@ -118,7 +135,7 @@ final class AppModel {
                     }
                 }
                 self.state.snoozes.removeAll { self.osStates[$0.osID] != .countdown && ($0.until ?? .distantFuture) < Date() }
-                self.state.activeTimers.removeAll { self.osStates[$0.id] == nil && $0.pausedAt == nil && $0.endDate < Date() }
+                self.state.activeTimers.removeAll { self.osStates[$0.id] == nil && $0.endDate(at: Date()) < Date() }
                 self.save()
             }
         }
@@ -139,8 +156,14 @@ final class AppModel {
 
     // MARK: Alarms
 
-    func upsert(_ alarm: AlarmSpec) async {
+    /// `setName` names the alarm's wake-up set; a name already in use joins that set.
+    func upsert(_ alarm: AlarmSpec, setName: String) async {
         var a = alarm
+        if let id = a.wakeSetID {
+            let set = WakeSet.assign(name: setName, to: id, names: setNames)
+            a.wakeSetID = set.id
+            state.wakeSetNames = set.names
+        }
         a.lastUsed = Date()
         if let i = state.alarms.firstIndex(where: { $0.id == a.id }) {
             state.alarms[i] = a
@@ -200,14 +223,16 @@ final class AppModel {
         return today.adding(days: 1, calendar: calendar)
     }
 
-    var wakeSets: [UUID] {
-        Array(Set(state.alarms.compactMap(\.wakeSetID))).sorted { $0.uuidString < $1.uuidString }
-    }
+    var setNames: [UUID: String] { state.wakeSetNames }
 
-    func wakeSetName(_ id: UUID) -> String {
-        let members = state.alarms.filter { $0.wakeSetID == id }.sorted { $0.time.hour24 * 60 + $0.time.minute < $1.time.hour24 * 60 + $1.time.minute }
-        guard let first = members.first else { return "Wake-up set" }
-        return "Set from \(first.time.display) (\(members.count))"
+    // MARK: Unreadable data
+
+    /// Dismisses the notice; alarms iOS still has from the old file are turned off with it.
+    func dismissUnreadable() {
+        for id in state.heldIDs { try? AlarmManager.shared.cancel(id: id) }
+        state.heldIDs = []
+        state.unreadable = false
+        save()
     }
 
     // MARK: Snooze
@@ -221,6 +246,7 @@ final class AppModel {
     // MARK: Actions from intents
 
     func apply(_ action: ZenAction, syncAfter: Bool = true) async {
+        load()
         switch action {
         case .cancelSnooze(let id):
             if let uuid = UUID(uuidString: id) { state.snoozes.removeAll { $0.osID == uuid } }
@@ -232,6 +258,7 @@ final class AppModel {
 
     /// Called by the stop intent when an alarm's Stop is used.
     func alarmStopped(osID: UUID, specID: UUID?) async {
+        load()
         let now = Date()
         state.snoozes.removeAll { $0.osID == osID }
         if let specID, let i = state.alarms.firstIndex(where: { $0.id == specID }) {
@@ -249,6 +276,7 @@ final class AppModel {
     }
 
     func alarmSnoozed(osID: UUID, specID: UUID?, label: String, minutes: Int) async {
+        load()
         state.snoozes.removeAll { $0.osID == osID }
         state.snoozes.append(SnoozeInfo(osID: osID, specID: specID, label: label,
                                         until: Date().addingTimeInterval(Double(minutes) * 60)))
@@ -279,16 +307,13 @@ final class AppModel {
 
     func pauseTimer(_ id: UUID) {
         try? AlarmManager.shared.pause(id: id)
-        if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].pausedAt = Date() }
+        if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].pause(at: Date()) }
         save()
     }
 
     func resumeTimer(_ id: UUID) {
         try? AlarmManager.shared.resume(id: id)
-        if let i = state.activeTimers.firstIndex(where: { $0.id == id }), let p = state.activeTimers[i].pausedAt {
-            state.activeTimers[i].pausedTotal += Date().timeIntervalSince(p)
-            state.activeTimers[i].pausedAt = nil
-        }
+        if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].resume(at: Date()) }
         save()
     }
 
@@ -302,6 +327,8 @@ final class AppModel {
 
     func addCountdown(_ c: ZenCountdown) async {
         state.countdowns.append(c)
+        // Only later chimes are scheduled, so a build-up that starts now strikes its first one here.
+        if c.start <= Date() { ZenPlayer.shared.strike() }
         if !authorized { await requestAuthorization() }
         await sync()
     }

@@ -10,7 +10,7 @@ struct WorldClockView: View {
             TimelineView(.everyMinute) { context in
                 List {
                     if model.state.places.isEmpty {
-                        Text("Add any place: a city, a small town, an address.").foregroundStyle(.secondary)
+                        EmptyStateButton(text: "Add any place: a city, a small town, an address.") { adding = true }
                     }
                     ForEach(model.state.places) { place in
                         HStack {
@@ -29,7 +29,7 @@ struct WorldClockView: View {
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
-            .navigationTitle("World")
+            .zenScreenTitle("World")
             .toolbar {
                 Button { adding = true } label: { Image(systemName: "plus") }
                     .accessibilityLabel("Add place")
