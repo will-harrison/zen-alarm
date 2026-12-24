@@ -8,6 +8,15 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Skip tomorrow on iPhone and iPad: one screen skips a day for every repeating alarm, by
+  wake-up set or one by one. From midnight to 4 AM it offers the morning ahead. ([#25](https://github.com/will-harrison/zen-alarm/pull/25), [D40](decisions/README.md#d40))
+- A silent notification at 8:00 PM before a US holiday asks which alarms to skip. The dates
+  are worked out on the device. ([D41](decisions/README.md#d41))
+- Alarms are given to iOS soonest first, so if it takes no more, the furthest ones wait.
+- The Sleep screen says which day smart wake is for, when that isn't today.
+
+## 1.0 (58), December 23, 2026
+
 - Smart wake is a setting of an alarm or its whole wake-up set, not of the Sleep screen. It
   can ring up to an hour before the set's first alarm. The alarms themselves stay as they're set. ([#19](https://github.com/will-harrison/zen-alarm/pull/19), [D27](decisions/README.md#d27), [D30](decisions/README.md#d30))
 - With smart wake on, nothing rings after the set's last alarm, snoozes included.

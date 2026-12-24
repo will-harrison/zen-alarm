@@ -6,6 +6,12 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New: Skip tomorrow, at the top of Alarms. Everything due that day starts ticked. Untick a wake-up set or an alarm to let it ring. They all come back by themselves the day after.
+- New: the evening before a US holiday, ZenAlarm asks if you want to skip your alarms. It makes no sound. You can turn it off at the bottom of the skip screen.
+- The Sleep screen says which day smart wake is for.
+
+## 1.0 (58), December 23, 2026
+
 - Smart wake is now a switch on an alarm. In a wake-up set it goes for the whole set, and can wake you before the first alarm.
 - With smart wake on, nothing rings after your last alarm, so that alarm can't be snoozed.
 - Turn on a bedtime reminder with smart wake. Its Start sleep button starts tracking.
