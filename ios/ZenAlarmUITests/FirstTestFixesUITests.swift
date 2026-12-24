@@ -183,8 +183,13 @@ final class FirstTestFixesUITests: XCTestCase {
         app.buttons["Next Month"].tap()
         app.collectionViews.buttons.containing(NSPredicate(format: "label CONTAINS ' 15'")).firstMatch.tap()
         shoot("Picking the day a timer ends")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()     // closes the calendar
-        app.buttons["AM"].firstMatch.tap()
+        // A tap outside the calendar closes it. The status bar doesn't count.
+        let am = app.buttons["AM"].firstMatch
+        for y in [0.12, 0.92] where !am.isHittable {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).tap()
+            sleep(1)
+        }
+        am.tap()
         let start = app.buttons["Start"].firstMatch
         for _ in 0..<3 where !start.isHittable { app.swipeUp() }
         start.tap()
