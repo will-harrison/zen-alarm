@@ -1,0 +1,74 @@
+# Report back: plan and threat model
+
+A tester taps **Report back** in the app bar of any screen, picks a type (bug,
+crash, confusing or idea), writes a note, can add a screenshot of the app, and
+sends it. Each report becomes one GitHub issue.
+
+## The path of a report
+
+```
+ZenAlarm ──TLS──▶ Traefik ──▶ report-service ──GitHub API──▶ zen-alarm-reports (private repo)
+   │                                                          ├─ issue: type label, note, versions
+   └─ App Attest: Apple vouches for this app and this report  └─ screenshots/<random>.jpg
+```
+
+1. The app asks the service for a one-time challenge.
+2. It makes a key in the Secure Enclave and has Apple attest it over
+   `SHA-256(challenge ‖ report body)`, then posts the body with the attestation.
+3. The service checks the challenge, the attestation, the fields and the
+   picture, in that order, and only then talks to GitHub.
+4. If anything fails, the app keeps the draft on the phone and says so.
+
+## Decisions
+
+| Question | Choice | Why, and what was turned down |
+|---|---|---|
+| Where do reports land? | Issues in a **separate private repo**, `zen-alarm-reports` | This repo is public, so issues here would publish testers' words and screenshots. Making this repo private would end its free cloud Mac minutes. |
+| A gist instead of a server? | No | Writing a gist needs a GitHub key inside the app, where anyone can take it out. A "secret" gist opens for anyone with its link. |
+| Who writes to GitHub? | A **GitHub App** installed on `zen-alarm-reports` only: Issues and Contents, read and write | Its tokens last an hour and reach nothing else. A personal token would file reports under Will's own name, so they'd look like his words and wouldn't notify him. |
+| Where do screenshots live? | Files in the same private repo | GitHub's API can't attach files to issues. Nothing is kept on the server, so it needs no picture address, sign-in or cleanup. Removing one for good means removing it from the repo's history too. |
+| How is the app proven real? | One App Attest attestation **per report**, over the whole report | Apple suggests one key per device plus signed requests. That needs a stored device identifier and a second code path; this needs neither, and reports can't be linked to a device. Upgrade if one device ever has to be blocked. |
+| Post through what? | Its own container on the Hostinger server, behind the Traefik already there | Traefik runs on the host's network, so the container joins no network of the other apps. |
+| Crash details? | The form asks what the tester was doing; the crash log comes from TestFlight | TestFlight already collects symbolicated crash logs, and the TestFlight import (next change) files them in the same repo. A log gathered in the app would arrive as bare addresses. |
+
+## What is sent
+
+Type, note, screenshot if used, app version and build, iOS version, device
+model (such as `iPhone18,3`). The form lists these before sending and shows the
+exact picture. No name, email, account, device identifier or location. The
+service logs outcomes only: never notes, pictures or addresses.
+
+## Threats and answers
+
+| Threat | Answer | Left over |
+|---|---|---|
+| A key is pulled out of the app | There is none in it | |
+| Scripts post junk without the app | App Attest, checked against Apple's pinned root, this app's ID and the production marker | A jailbroken phone could drive the real app; the limits below cap it |
+| A captured report is replayed or altered | The challenge works once, for 5 minutes, and the attestation covers the exact bytes | |
+| Flooding | 6 reports an hour per address, 100 a day in total, 4 MB a report, few at once | A flood can use up the day's 100, so real reports wait on the phones |
+| A forged client address dodges the limit | Only the last `X-Forwarded-For` entry, the one Traefik writes, is used | |
+| A hostile picture | JPEG only, pixel limit, decoded and re-encoded without metadata; the container has no write access, no extra rights and a memory limit | A new flaw in the image library, contained in the container |
+| Note text acts inside GitHub (mentions, links, HTML) | It sits in a code block longer than any run of backticks in it; hidden and direction-changing characters are removed; the title keeps plain characters only | |
+| Note text tries to steer an AI that reads the issue | The issue says the text is a tester's words and never instructions, and is filed by the app's bot, not by Will. `AGENTS.md` repeats the rule | An agent that ignores both |
+| The server is broken into through this service | Own container and network, read-only, no root, no shared secrets, no other app's data | The GitHub App key: write access to the reports repo only |
+| The server is broken into through another app | Docker on one machine is a wall, not a vault | Same key. Revoke it on GitHub's page for the app |
+| Reading traffic now to decrypt later | iOS 26 and Traefik both offer X25519MLKEM768; the workflow checks the live address picks it | |
+
+**PQ-TODO:** App Attest (ECDSA, Apple's choice) and GitHub App sign-in (RS256,
+the only kind GitHub takes) have no post-quantum option yet. Both are checked
+at once and not kept, so later decryption gains nothing.
+
+## Hypothesis and what would refute it
+
+*A report reaches the private repo only if it came from ZenAlarm unchanged, and
+what lands there is inert text and a clean picture.* Any of these refutes it, and
+each has a test: a report with a used, old or missing challenge is accepted; one
+changed byte is accepted; an attestation for another app, from the development
+environment or under another root is accepted; a note escapes its block; location
+data survives in a picture; a failed send loses the draft.
+
+## Android, later
+
+The service would need a second proof, Google's Play Integrity, which needs the
+app in Play Console. The form and the screenshot (`PixelCopy`) are ordinary
+Compose work. Until then the button is on iOS only.
