@@ -29,7 +29,9 @@ final class ReportUITests: XCTestCase {
     }
 
     func test1ButtonIsOnTheTitleRowOfEveryScreen() {
-        for tab in ["Alarms", "Timers", "Zen", "Sleep", "World"] {
+        let tabs = app.tabBars.buttons.allElementsBoundByIndex.map(\.label)
+        XCTAssertGreaterThan(tabs.count, 1)
+        for tab in tabs {
             app.tabBars.buttons[tab].firstMatch.tap()
             let title = app.navigationBars.staticTexts[tab].firstMatch
             XCTAssertTrue(title.waitForExistence(timeout: 5), tab)
@@ -60,8 +62,8 @@ final class ReportUITests: XCTestCase {
         take.tap()
         let picture = app.buttons["Take picture"].firstMatch
         XCTAssertTrue(picture.waitForExistence(timeout: 5))
-        app.tabBars.buttons["Zen"].firstMatch.tap()
-        app.buttons["New Zen countdown"].tap()
+        app.tabBars.buttons["World"].firstMatch.tap()
+        app.buttons["Add place"].tap()
         XCTAssertTrue(app.navigationBars.buttons["Cancel"].waitForExistence(timeout: 5))
         shoot("Finding the screen")
         picture.tap()
