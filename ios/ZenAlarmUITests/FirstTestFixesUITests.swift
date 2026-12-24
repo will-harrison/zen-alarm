@@ -79,6 +79,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertFalse(anything("Snooze 10 min").exists)
         snooze.switches.firstMatch.tap()
         XCTAssertEqual(snooze.value as? String, "1")
+        app.swipeUp()       // rows below the fold don't exist until they're on screen
         XCTAssertTrue(anything("Snooze 10 min").waitForExistence(timeout: 5))
         shoot("New alarm snooze on")
         app.buttons["Save"].firstMatch.tap()
@@ -87,9 +88,10 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["None"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["None"].isSelected)
         app.buttons["Cancel"].firstMatch.tap()
+    }
 
-
-        // 4.4: a new set needs a name, then groups its alarms under it.
+    /// 4.4: a new set needs a name, then groups its alarms under it.
+    func test2bNamedSetGroupsItsAlarms() {
         app.buttons["New alarm"].tap()
         app.buttons["AM"].tap()
         let save = app.buttons["Save"].firstMatch
@@ -99,6 +101,7 @@ final class FirstTestFixesUITests: XCTestCase {
         app.buttons["New set"].tap()
         XCTAssertFalse(save.isEnabled, "saved a set with no name")
         let name = app.textFields["Set name"]
+        for _ in 0..<3 where !name.isHittable { app.swipeUp() }
         name.tap()
         name.typeText("Work")
         XCTAssertTrue(save.isEnabled)
