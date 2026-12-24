@@ -173,10 +173,10 @@ final class FirstTestFixesUITests: XCTestCase {
         for _ in 0..<3 where !zen.isHittable { app.swipeUp() }
         XCTAssertEqual(zen.value as? String, "0")
         XCTAssertFalse(app.switches["Start right away"].exists)
-        zen.switches.firstMatch.tap()
+        zen.switches.firstMatch.tap(toShow: app.switches["Start right away"])
         let start = app.buttons["Start"].firstMatch
         for _ in 0..<3 where !start.isHittable { app.swipeUp() }
-        XCTAssertTrue(text(containing: "the first right away").exists)
+        XCTAssertTrue(text(containing: "the first right away").waitForExistence(timeout: 5))
         shoot("Timer with Zen")
         start.tap()
         XCTAssertTrue(app.staticTexts["New · running"].waitForExistence(timeout: 10))
