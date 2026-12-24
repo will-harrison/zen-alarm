@@ -148,6 +148,7 @@ spacing) until it rings continuously at the end time.
   Start sleep action for Shortcuts, Siri and the Action button.
 - If sleep can't start, the app says why.
 - Morning summary: time in bed, snoring episodes, activity graph.
+- iOS: swiping a past night deletes it. Android can't yet.
 
 ## 12. World clock
 
@@ -205,10 +206,18 @@ Carried over from the original Expo version of this repo.
   can go to any screen, with a sheet open or not. They then choose Redo or Use.
 - The form lists everything that will be sent, and shows the exact picture. Besides
   what the tester enters, that is the app version, iOS version and device model.
+- Who handles a report is named on the form, on screen as it opens.
 - A report that can't be sent stays on the phone, and the form says so. Closing the
   form or the app keeps the draft too.
 - iOS only for now. Android needs Google's Play Integrity in place of App Attest;
   see `docs/report-back.md`.
+
+## 16. Privacy
+
+- The app sends nothing about the user off the device except a report they send and the
+  place names they search for, which go to Apple.
+- The [privacy policy](docs/PRIVACY.md) is linked from the Sleep screen, where the microphone
+  is used, and from Report back, where something is sent.
 
 ## Platform limits (cannot be fixed by an app)
 

@@ -6,6 +6,12 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New: a privacy policy. It's on the Sleep screen, and in Report back under What gets sent.
+- Delete a night: swipe it left on the Sleep screen, then tap Delete.
+- Report back now says who gets your report before you send it.
+
+## 1.0 (58), December 23, 2026
+
 - Smart wake is now a switch on an alarm. In a wake-up set it goes for the whole set, and can wake you before the first alarm.
 - With smart wake on, nothing rings after your last alarm, so that alarm can't be snoozed.
 - Turn on a bedtime reminder with smart wake. Its Start sleep button starts tracking.
