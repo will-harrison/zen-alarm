@@ -14,7 +14,7 @@ jobs:
   test:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Select newest Xcode
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - name: Core logic tests
@@ -44,7 +44,7 @@ jobs:
       - name: Collect screenshots
         if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
         with:
           name: screenshots
@@ -81,7 +81,7 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.secrets.outputs.ready == 'true'
       - name: Select newest Xcode
         if: steps.secrets.outputs.ready == 'true'
@@ -130,7 +130,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Fill in "What to Test" from docs/
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
