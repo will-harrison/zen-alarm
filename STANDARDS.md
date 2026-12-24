@@ -1,6 +1,6 @@
 # Shared engineering standards
 
-<!-- Copied from will-harrison/repo-standards, version 2026-12-22.
+<!-- Copied from will-harrison/repo-standards, version 2026-12-24.
      Edit it there, never in a project repo; projects copy it verbatim. -->
 
 Every change, by Claude, another agent or a person, follows these rules. Each
@@ -80,8 +80,9 @@ before the code exists, and the change is accepted only after they fail.
   needs a comment naming the reason.
 - Comments explain why, not what.
 - A decision that future work must respect (a host, a database shape, a
-  library choice) gets a short record in `docs/decisions/NNNN-title.md`:
-  the problem, the options considered, the outcome.
+  library choice) gets an entry in `docs/decisions/README.md`: what was
+  chosen, why, and what was turned down. One that needs more room gets its
+  own `docs/decisions/NNNN-title.md`, linked from its entry.
 
 ## S4. Security checklist for every change
 
@@ -184,7 +185,7 @@ default, from its first release.
   every agent) and `CLAUDE.md` (two lines importing both).
 - `.env.example` with placeholder values whenever the app reads env vars,
   and env vars validated at startup.
-- `docs/decisions/` for decision records (S3).
+- `docs/`, kept current in the same pull request as the change (S11).
 - CI on every pull request and every push to `main`: install from the
   lockfile, typecheck, lint, test, build, plus a secret scan (gitleaks).
 - `.github/dependabot.yml` with weekly, grouped updates and a cooldown.
@@ -243,6 +244,34 @@ Checklist for every pull request:
 - [ ] UI changes work and pass the layout tests in both the default and
       OpenDyslexic fonts (S6).
 - [ ] Styling follows S7, with no Tailwind.
-- [ ] Docs and decision records updated when commands, env vars or decisions
-      change.
+- [ ] The change log, build notes and decision log are updated (S11), and
+      docs when commands, env vars or decisions change.
 - [ ] The project checks in `AGENTS.md` pass.
+
+## S11. Docs that move with every pull request
+
+Every pull request updates the docs it makes wrong, in the same pull request,
+never in a later one. These files live in `docs/`, with `docs/README.md`
+listing them:
+
+- **`CHANGELOG.md`** (every repo): a line under `## Unreleased` for every
+  change to the app, linking its pull request and any decision.
+- **`decisions/README.md`** (every repo): the decision log, newest first,
+  numbered D1, D2 and so on (S3).
+- **`BUILD_NOTES.md`** (apps with testers or users): what each build or
+  release changes, in plain words for the people using it, plain text and
+  `- ` lists only. Its top section is what the next build sends to its
+  testers: TestFlight's "What to Test", Google Play's release notes, or a
+  GitHub Release for a web app. A change nobody using the app would notice
+  says `Testers: no change` on its own line in a commit message instead.
+- **`TESTER_GUIDE.md`** (apps with testers): what the app is, what to try and
+  how to send feedback.
+
+When the top section of the change log or build notes has already shipped,
+rename it to its version or release, with the date, and start a new one.
+
+A `logs` check in CI fails a pull request that changes the app without the
+change log, or without the build notes where the repo has them. These docs
+are public in a public repo, and may be shared with testers from a private
+one: no names, contact details, device, team or key ids, server names, chat
+quotes or open security problems.
