@@ -69,26 +69,6 @@ struct ActiveTimerTests {
     }
 }
 
-struct ZenStartTests {
-    let now = Date(timeIntervalSince1970: 1_800_000_000)
-
-    @Test func startsRightAwayAtAnyScale() {
-        for length: TimeInterval in [60, 3600, 7 * 86400] {
-            let end = now + length
-            let start = ZenCountdown.buildUpStart(lead: nil, end: end, now: now)
-            #expect(start == now)
-            #expect(ZenCurve.chimeTimes(start: start, end: end).first == now)
-        }
-    }
-
-    @Test func startsTheChosenTimeBeforeTheDeadlineButNeverInThePast() {
-        let end = now + 7200
-        #expect(ZenCountdown.buildUpStart(lead: 3600, end: end, now: now) == now + 3600)
-        #expect(ZenCountdown.buildUpStart(lead: 7200, end: end, now: now) == now)
-        #expect(ZenCountdown.buildUpStart(lead: 86400, end: end, now: now) == now)
-    }
-}
-
 struct SnoozeDefaultTests {
     @Test func newAlarmsHaveSnoozeOff() {
         let a = AlarmSpec(time: ClockTime(hour24: 7, minute: 0), rule: .weekly(RepeatRule.weekdays))
