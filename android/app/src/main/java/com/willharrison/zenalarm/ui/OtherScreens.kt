@@ -1,6 +1,7 @@
 package com.willharrison.zenalarm.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,10 +30,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -56,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.willharrison.zenalarm.alarm.ChimeReceiver
+import com.willharrison.zenalarm.core.ActiveTimer
 import com.willharrison.zenalarm.core.ClockTimeDraft
 import com.willharrison.zenalarm.core.Format
 import com.willharrison.zenalarm.core.SleepMinute
@@ -64,7 +70,6 @@ import com.willharrison.zenalarm.core.TimerEnd
 import com.willharrison.zenalarm.core.TimerRecents
 import com.willharrison.zenalarm.core.ZenCountdown
 import com.willharrison.zenalarm.core.ZenCurve
-import com.willharrison.zenalarm.data.ActiveTimer
 import com.willharrison.zenalarm.data.Repository
 import com.willharrison.zenalarm.data.WorldPlace
 import com.willharrison.zenalarm.sleep.SleepService
@@ -110,33 +115,46 @@ fun TimersScreen() {
         )
     }
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        item { Text("Timers", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 12.dp)) }
+    // Started from further down the screen: bring the new timer into view.
+    val list = rememberLazyListState()
+    var shownTimers by remember { mutableStateOf(state.timers.size) }
+    LaunchedEffect(state.timers.size) {
+        if (state.timers.size > shownTimers) list.scrollToItem(0)
+        shownTimers = state.timers.size
+    }
+
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), state = list) {
+        item { ScreenTitle("Timers") }
         if (state.timers.isNotEmpty()) item { SectionTitle("Running") }
-        items(state.timers, key = { it.id }) { t ->
-            val remaining = t.pausedRemainingSec ?: maxOf(0, Duration.between(now, t.endsAt).seconds)
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Newest first, so a timer just started is at the top.
+        items(state.timers.asReversed(), key = { it.id }) { t ->
+            val remaining = t.remainingSec(now)
+            Card(
+                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                colors = if (t.isNew(now)) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer) else CardDefaults.cardColors(),
+            ) {
+              Row(Modifier.padding(start = 12.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
+                    if (t.isNew(now)) Text("New · running", color = ZenColors.tint, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
                     Text(monoNumbers(TimerRecents.format(remaining) + if (t.pausedRemainingSec != null) " · paused" else ""), fontSize = 28.sp)
                     Text(
-                        monoNumbers(listOfNotNull(t.label.ifBlank { TimerRecents.format(t.durationSec) },
-                            if (t.pausedRemainingSec == null) TimerEnd.endsText(t.endsAt, now, Repository.zone) else null)
-                            .joinToString(" · ")),
+                        monoNumbers(t.label.ifBlank { TimerRecents.format(t.durationSec) } + " · " + TimerEnd.endsText(t.endsAt(now), now, Repository.zone)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 IconButton(onClick = {
                     Repository.update { st ->
+                        val at = Instant.now()
                         st.copy(timers = st.timers.map {
-                            if (it.id != t.id) it
-                            else if (it.pausedRemainingSec != null) it.copy(endsAt = Instant.now().plusSeconds(it.pausedRemainingSec), pausedRemainingSec = null)
-                            else it.copy(pausedRemainingSec = maxOf(0, Duration.between(Instant.now(), it.endsAt).seconds))
+                            if (it.id != t.id) it else if (it.pausedRemainingSec != null) it.resumed(at) else it.paused(at)
                         })
                     }
                 }) { Icon(if (t.pausedRemainingSec != null) Icons.Default.PlayArrow else Icons.Default.Pause, "Pause or resume") }
                 IconButton(onClick = { Repository.update { st -> st.copy(timers = st.timers.filter { it.id != t.id }) } }) {
                     Icon(Icons.Default.Close, "Cancel", tint = ZenColors.stop)
                 }
+              }
+              LinearProgressIndicator(progress = { remaining.toFloat() / t.durationSec }, modifier = Modifier.fillMaxWidth().padding(12.dp))
             }
         }
         item {
@@ -198,20 +216,18 @@ fun TimersScreen() {
 
 @Composable
 fun ZenScreen() {
+    val context = LocalContext.current
     val state by Repository.state.collectAsState()
     val now = rememberNow(30_000)
     var creating by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Zen", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
-            Button(onClick = { creating = true }) { Text("New") }
-        }
+        ScreenTitle("Zen", "New Zen countdown") { creating = true }
         Text(
             "A chime, then another a little sooner, then sooner again, until it rings at the deadline. Any scale, from minutes to weeks. On Android the chimes use the alarm volume, so they sound in silent mode.",
             style = MaterialTheme.typography.bodySmall,
         )
         val active = state.countdowns.filter { it.end.isAfter(now) && !it.label.startsWith("Wake up") }.sortedBy { it.end }
-        if (active.isEmpty()) Text("No Zen countdowns", Modifier.padding(top = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (active.isEmpty()) EmptyStateBox("No Zen countdowns. Tap to add one.") { creating = true }
         active.forEach { c ->
             Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                 Column(Modifier.padding(12.dp)) {
@@ -231,7 +247,14 @@ fun ZenScreen() {
             }
         }
     }
-    if (creating) CountdownDialog { c -> c?.let { new -> Repository.update { st -> st.copy(countdowns = st.countdowns + new) } }; creating = false }
+    if (creating) CountdownDialog { c ->
+        c?.let { new ->
+            Repository.update { st -> st.copy(countdowns = st.countdowns + new) }
+            // Only later chimes are scheduled, so a build-up that starts now strikes its first one here.
+            if (!new.start.isAfter(Instant.now())) context.sendBroadcast(Intent(context, ChimeReceiver::class.java))
+        }
+        creating = false
+    }
 }
 
 @Composable
@@ -252,6 +275,7 @@ private fun CountdownDialog(onDone: (ZenCountdown?) -> Unit) {
     var label by remember { mutableStateOf("") }
     var daysAhead by remember { mutableStateOf(0) }
     var draft by remember { mutableStateOf(ClockTimeDraft(5, 0, null)) }
+    var startNow by remember { mutableStateOf(false) }
     var amount by remember { mutableStateOf(1) }
     var unit by remember { mutableStateOf("hours") }
     var steep by remember { mutableStateOf(ZenCurve.GOLDEN.toFloat()) }
@@ -261,7 +285,8 @@ private fun CountdownDialog(onDone: (ZenCountdown?) -> Unit) {
         ZonedDateTime.of(java.time.LocalDate.now(Repository.zone).plusDays(daysAhead.toLong()), t.localTime, Repository.zone).toInstant()
     }
     val countdown = end?.takeIf { it.isAfter(Instant.now()) }?.let {
-        ZenCountdown(label = label, start = maxOf(Instant.now(), it.minusSeconds(amount * unitSec.getValue(unit))), end = it, steepness = steep.toDouble())
+        val lead = if (startNow) null else Duration.ofSeconds(amount * unitSec.getValue(unit))
+        ZenCountdown(label = label, start = ZenCountdown.buildUpStart(lead, it, Instant.now()), end = it, steepness = steep.toDouble())
     }
 
     AlertDialog(
@@ -278,13 +303,19 @@ private fun CountdownDialog(onDone: (ZenCountdown?) -> Unit) {
                     TextButton(onClick = { daysAhead += 1 }) { Text("+") }
                 }
                 ExplicitTimePicker(draft) { draft = it }
-                SectionTitle("Build-up starts $amount $unit before")
+                SectionTitle(if (startNow) "Build-up starts" else "Build-up starts $amount $unit before")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { amount = (amount - 1).coerceAtLeast(1) }) { Text("−") }
-                    TextButton(onClick = { amount += 1 }) { Text("+") }
+                    Text("Right away", Modifier.weight(1f))
+                    Switch(checked = startNow, onCheckedChange = { startNow = it })
                 }
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    unitSec.keys.forEach { u -> FilterChip(selected = unit == u, onClick = { unit = u }, label = { Text(u) }) }
+                if (!startNow) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { amount = (amount - 1).coerceAtLeast(1) }) { Text("−") }
+                        TextButton(onClick = { amount += 1 }) { Text("+") }
+                    }
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        unitSec.keys.forEach { u -> FilterChip(selected = unit == u, onClick = { unit = u }, label = { Text(u) }) }
+                    }
                 }
                 SectionTitle("Steepness %.2f".format(steep))
                 Slider(steep, { steep = it }, valueRange = ZenCurve.STEEPNESS_RANGE.start.toFloat()..ZenCurve.STEEPNESS_RANGE.endInclusive.toFloat())
@@ -316,7 +347,7 @@ fun SleepScreen() {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        Text("Sleep", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(vertical = 12.dp))
+        ScreenTitle("Sleep")
         val l = live
         if (l != null) {
             Text(monoNumbers("Tracking since ${timeText(l.start)}"), fontWeight = FontWeight.SemiBold)
@@ -392,11 +423,8 @@ fun WorldScreen() {
     val now = rememberNow(30_000)
     var adding by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("World", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
-            Button(onClick = { adding = true }) { Text("Add") }
-        }
-        if (state.places.isEmpty()) Text("Add any place, named however you like.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ScreenTitle("World", "Add place") { adding = true }
+        if (state.places.isEmpty()) EmptyStateBox("Add any place, named however you like.") { adding = true }
         state.places.forEach { p ->
             val z = runCatching { ZoneId.of(p.zoneId) }.getOrDefault(Repository.zone)
             val local = now.atZone(z)

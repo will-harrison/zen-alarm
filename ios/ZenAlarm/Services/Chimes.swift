@@ -63,8 +63,9 @@ enum ChimeNotifications {
     }
 }
 
-/// Plays chime strikes in-app. Uses the playback audio session, so it sounds
-/// even with the ring/silent switch on silent.
+/// Plays chime strikes in-app. During sleep tracking they sound even with the
+/// ring/silent switch on silent; otherwise they follow the switch, like the
+/// notification chimes, and leave other audio playing.
 @MainActor
 final class ZenPlayer {
     static let shared = ZenPlayer()
@@ -73,6 +74,7 @@ final class ZenPlayer {
 
     func strike() {
         guard let url = Bundle.main.url(forResource: "zen-strike", withExtension: "wav") else { return }
+        if !SleepTracker.shared.isRunning { try? AVAudioSession.sharedInstance().setCategory(.ambient) }
         if player == nil { player = try? AVAudioPlayer(contentsOf: url) }
         player?.currentTime = 0
         player?.play()

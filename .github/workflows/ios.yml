@@ -29,11 +29,26 @@ jobs:
           xcodebuild build -project ZenAlarm.xcodeproj -scheme ZenAlarm -configuration Release \
             -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet
       - name: Build and run app tests (simulator)
+        id: app-tests
         working-directory: ios
         run: |
           SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS-26' in k for x in v if x['name'].startswith('iPhone')))")
-          xcodebuild test -project ZenAlarm.xcodeproj -scheme ZenAlarm \
+          xcodebuild build-for-testing -project ZenAlarm.xcodeproj -scheme ZenAlarm \
             -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO -quiet
+          # UI tests first: they start from the app's first launch, and unit tests launch it too.
+          xcodebuild test-without-building -project ZenAlarm.xcodeproj -scheme ZenAlarm \
+            -only-testing:ZenAlarmUITests -destination "id=$SIM" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240
+          xcodebuild test-without-building -project ZenAlarm.xcodeproj -scheme ZenAlarm \
+            -only-testing:ZenAlarmTests -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO
+      - name: Collect screenshots
+        if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
 
   testflight:
     # Uploads every push to main (and any manual run with "TestFlight" checked).

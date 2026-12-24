@@ -81,6 +81,11 @@ object Scheduler {
         prefs.edit().putStringSet(KEY_SCHEDULED, wanted.map { it.key }.toSet()).apply()
     }
 
+    /** Forgets what is scheduled without cancelling it, so alarms the app can no longer read still ring. */
+    fun keepScheduled(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_SCHEDULED).apply()
+    }
+
     private fun pending(
         context: Context, key: String, isChime: Boolean, kind: RingKind, label: String, create: Boolean,
     ): PendingIntent? {

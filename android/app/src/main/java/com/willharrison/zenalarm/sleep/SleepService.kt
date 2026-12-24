@@ -130,8 +130,8 @@ class SleepService : Service() {
         _live.value = updated
         val target = s.target ?: return
         if (s.smartWokeAt == null && SmartWake.shouldWake(updated.minutes, Instant.now(), target, s.window)) {
-            // Light sleep inside the window: 3-minute Zen build-up, then the alarm.
-            val ring = Instant.now().plusSeconds(180)
+            // Light sleep inside the window: a short Zen build-up, then the alarm.
+            val ring = SmartWake.ringTime(Instant.now(), target)
             _live.value = updated.copy(smartWokeAt = ring)
             Repository.update { st -> st.copy(countdowns = st.countdowns.filter { it.label != "Wake up" }) }
             addWakeCountdown(ring, "Wake up · light sleep", buildUpFrom = Instant.now())

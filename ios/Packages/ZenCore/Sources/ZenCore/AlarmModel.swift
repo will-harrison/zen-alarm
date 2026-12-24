@@ -11,8 +11,12 @@ public enum RepeatRule: Codable, Hashable, Sendable {
     public static let everyDay: Set<Int> = Set(1...7)
 
     public enum Preset: String, CaseIterable, Sendable {
-        case once = "Once", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day", custom = "Custom"
+        /// `next` rings the next time that hour comes around; `once` on a date the user picks.
+        case next = "None", once = "Once", custom = "Custom", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day"
     }
+
+    /// How the editor lays the choices out.
+    public static let presetRows: [[Preset]] = [[.next, .once, .custom], [.weekdays, .weekends, .everyDay]]
 
     public var preset: Preset {
         switch self {
@@ -57,6 +61,9 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var label: String
     public var time: ClockTime
     public var rule: RepeatRule
+    /// Set for repeat "None": `rule` is a `.once` whose day the app chose, not the user.
+    /// Optional, so alarms saved before it existed still load.
+    public var ringsNextTime: Bool?
     public var enabled: Bool
     /// 0 = no snooze.
     public var snoozeMinutes: Int
@@ -70,15 +77,22 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     /// Rings at or before this moment are silenced ("I'm up" in a wake-up set).
     public var silencedThrough: Date?
 
-    public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule,
-                enabled: Bool = true, snoozeMinutes: Int = 10, skipDays: Set<DayKey> = [],
+    public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule, ringsNextTime: Bool? = nil,
+                enabled: Bool = true, snoozeMinutes: Int = 0, skipDays: Set<DayKey> = [],
                 wakeSetID: UUID? = nil, zen: ZenBuildUp? = nil, sound: String = "zen-chime.wav",
                 pinned: Bool = false, lastUsed: Date = Date()) {
         self.id = id; self.label = label; self.time = time; self.rule = rule
+        self.ringsNextTime = ringsNextTime
         self.enabled = enabled; self.snoozeMinutes = snoozeMinutes; self.skipDays = skipDays
         self.wakeSetID = wakeSetID; self.zen = zen; self.sound = sound
         self.pinned = pinned; self.lastUsed = lastUsed
         self.silencedThrough = nil
+    }
+
+    public var preset: RepeatRule.Preset { ringsNextTime == true ? .next : rule.preset }
+
+    public func repeatSummary(calendar: Calendar) -> String {
+        preset == .next ? "No repeat" : rule.summary(calendar: calendar)
     }
 
     public var displayLabel: String { label.isEmpty ? "Alarm" : label }
@@ -200,6 +214,40 @@ public enum WakeSet {
 }
 
 extension WakeSet {
+    public static let maxNameLength = 40
+
+    /// The name to save, or nil when nothing usable was typed.
+    public static func cleanName(_ name: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : String(trimmed.prefix(maxNameLength))
+    }
+
+    /// Names (or renames) a set. A name another set already has joins that set instead.
+    public static func assign(name: String, to id: UUID, names: [UUID: String]) -> (id: UUID, names: [UUID: String]) {
+        guard let clean = cleanName(name) else { return (id, names) }
+        if let used = names.first(where: { $0.key != id && $0.value.lowercased() == clean.lowercased() }) {
+            return (used.key, names)
+        }
+        var names = names
+        names[id] = clean
+        return (id, names)
+    }
+
+    /// Names for the sets that still have alarms. A set saved before names existed
+    /// gets the one the app used to show, "Set from 6:30 AM".
+    public static func names(for alarms: [AlarmSpec], keeping names: [UUID: String]) -> [UUID: String] {
+        let sets = Dictionary(grouping: alarms.filter { $0.wakeSetID != nil }, by: { $0.wakeSetID! })
+        var result = names.filter { sets[$0.key] != nil }
+        for (id, members) in sets where result[id] == nil {
+            guard let first = members.map(\.time).min(by: { ($0.hour24, $0.minute) < ($1.hour24, $1.minute) }) else { continue }
+            let base = "Set from \(first.display)"
+            var name = base, n = 2
+            while result.values.contains(name) { name = "\(base) \(n)"; n += 1 }
+            result[id] = name
+        }
+        return result
+    }
+
     /// "I'm up": silence every alarm in the set for the next 4 hours.
     public static func imUp(setID: UUID, alarms: inout [AlarmSpec], now: Date) {
         for i in alarms.indices where alarms[i].wakeSetID == setID {
