@@ -110,9 +110,11 @@ jobs:
           fi
           grep -q "BEGIN PRIVATE KEY" "$KEY" || { echo "::error::The API key secret isn't the text of the .p8 file (no BEGIN PRIVATE KEY line)."; exit 1; }
           AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          # Unsigned: the export below signs it for the App Store. A signed archive makes a new
+          # development certificate on every run, until Apple's limit stops the uploads (D42).
           xcodebuild archive -project ZenAlarm.xcodeproj -scheme ZenAlarm -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/ZenAlarm.xcarchive" \
-            DEVELOPMENT_TEAM=$TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH
+            DEVELOPMENT_TEAM=$TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO
           BUILT=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleVersion" "$RUNNER_TEMP/ZenAlarm.xcarchive/Info.plist")
           [ "$BUILT" = "${{ github.run_number }}" ] || { echo "::error::The archive's build number is $BUILT, not ${{ github.run_number }}. TestFlight needs a new build number on every upload."; exit 1; }
           sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
