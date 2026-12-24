@@ -71,8 +71,9 @@ Report back, so nothing gets missed. The copy holds only:
   it that identify your device are taken out first.
 - **Your ZenAlarm build, iOS version and device model, and when you sent it:** to find the
   problem on the same setup.
+- **Apple's ID for that piece of feedback:** so it isn't copied twice.
 
-Your name and email stay with Apple, unless you type them or they show in the screenshot.
+The copy leaves out your name and email, unless you type them or they show in the screenshot.
 **GitHub** makes and stores the copy in the same private list, and **Claude** helps me read it,
 on the same terms as above.
 
