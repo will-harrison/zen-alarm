@@ -11,6 +11,8 @@ trap 'docker compose down; docker rm -f smoke-traefik; rm "$GITHUB_APP_KEY_FILE"
 docker compose up -d --no-build --pull never --wait
 docker run -d --name smoke-traefik --network host -v /var/run/docker.sock:/var/run/docker.sock:ro traefik:v3.6 \
   --providers.docker=true --providers.docker.exposedbydefault=false --entrypoints.websecure.address=:443
-sleep 5
+# Traefik needs a moment to open its port and find the service.
+curl --silent --insecure --fail --noproxy '*' --retry 30 --retry-delay 1 --retry-all-errors --output /dev/null \
+  --resolve zenalarm.srv2067137.hstgr.cloud:443:127.0.0.1 https://zenalarm.srv2067137.hstgr.cloud/health
 ALLOW_TEST_CERTIFICATE=1 node check-live.mjs zenalarm.srv2067137.hstgr.cloud 127.0.0.1
 docker compose exec -T service sh -c '! touch /app/x 2>/dev/null'
