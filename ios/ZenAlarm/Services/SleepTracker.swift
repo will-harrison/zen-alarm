@@ -3,6 +3,7 @@ import AVFoundation
 import Foundation
 import Observation
 import SoundAnalysis
+import UIKit
 import ZenCore
 
 /// Collects per-second audio facts from the audio thread; drained once a minute.
@@ -76,6 +77,8 @@ final class SleepTracker {
     /// From the bedtime reminder or a shortcut: smart wake for the next alarm that has it on.
     func startFromOutside() async {
         AppModel.shared.tab = .sleep
+        // They open the app, and the microphone can start only once it's on screen.
+        for _ in 0..<50 where UIApplication.shared.applicationState != .active { try? await Task.sleep(for: .milliseconds(100)) }
         await start(plan: AppModel.shared.smartWakePlans.first)
     }
 
@@ -84,6 +87,7 @@ final class SleepTracker {
         error = nil
         let granted = await AVAudioApplication.requestRecordPermission()
         guard granted else { error = "Sleep didn't start: microphone access is off. Turn it on in Settings › ZenAlarm. Your alarms still ring when they're set."; return }
+        guard !isRunning else { return }     // started twice while the question was up
 
         do {
             let audio = AVAudioSession.sharedInstance()
