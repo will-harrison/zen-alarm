@@ -8,6 +8,14 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Report back on iPhone and iPad: a button on every screen sends a bug, crash, confusing
+  spot or idea, with a screenshot if wanted. A small service in `report-service/` checks
+  that each report comes from the app and files it as an issue in a private repo.
+  ([#15](https://github.com/will-harrison/zen-alarm/pull/15), [D36](decisions/README.md#d36),
+  [plan and threat model](report-back.md))
+
+## 1.0 (49), December 23, 2026
+
 - Zen is a switch on a timer, off until it's turned on, and the Zen tab is gone. The tabs are
   Alarms, Timers, Sleep and World. ([#18](https://github.com/will-harrison/zen-alarm/pull/18), [D29](decisions/README.md#d29))
 - A timer set by end time can end on a later day. Longer than a day, it rings as an alarm

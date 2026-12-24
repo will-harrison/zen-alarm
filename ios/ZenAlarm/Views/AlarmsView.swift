@@ -78,8 +78,7 @@ struct AlarmsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
-            .zenScreenTitle("Alarms")
-            .toolbar {
+            .zenScreenTitle("Alarms") {
                 Button(action: newAlarm) { Image(systemName: "plus") }
                     .accessibilityLabel("New alarm")
             }

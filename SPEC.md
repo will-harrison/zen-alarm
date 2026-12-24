@@ -183,6 +183,20 @@ Carried over from the original Expo version of this repo.
 - If the saved file can't be opened yet (iPhones lock it until the first unlock
   after a restart), nothing is saved or rescheduled until it can.
 
+## 15. Report back
+
+- Every screen has a **Report back** button on its title row.
+- A report has a type (bug, crash, confusing or idea), a note, and a screenshot if
+  the tester adds one. Type and note are required.
+- **Take a screenshot** puts the form away and leaves a small panel, so the tester
+  can go to any screen, with a sheet open or not. They then choose Redo or Use.
+- The form lists everything that will be sent, and shows the exact picture. Besides
+  what the tester enters, that is the app version, iOS version and device model.
+- A report that can't be sent stays on the phone, and the form says so. Closing the
+  form or the app keeps the draft too.
+- iOS only for now. Android needs Google's Play Integrity in place of App Attest;
+  see `docs/report-back.md`.
+
 ## Platform limits (cannot be fixed by an app)
 
 - "Hey Siri, set an alarm" and the Health app's sleep schedule still use Apple's
