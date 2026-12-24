@@ -33,9 +33,9 @@ enum ChimeNotifications {
                 chimes.append((t, alarm.displayLabel))
             }
         }
-        for c in model.state.countdowns where c.end > now {
-            for t in c.chimes where t > now && t.timeIntervalSince(now) < lookahead {
-                chimes.append((t, c.label.isEmpty ? "Zen countdown" : c.label))
+        for timer in model.state.activeTimers where timer.pausedAt == nil {
+            for t in timer.chimes(at: now) where t > now && t.timeIntervalSince(now) < lookahead {
+                chimes.append((t, timer.label.isEmpty ? "Timer" : timer.label))
             }
         }
 

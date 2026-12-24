@@ -11,6 +11,8 @@ struct TimersView: View {
     @State private var label = ""
     @State private var byEndTime = false
     @State private var endDraft = ClockTimeDraft(hour12: 10, minute: 0, meridiem: nil)
+    @State private var endDay = Date()
+    @State private var zen = ZenOptions()
 
     private var duration: TimeInterval { TimeInterval(hours * 3600 + minutes * 60 + seconds) }
 
@@ -19,7 +21,7 @@ struct TimersView: View {
     private func plannedEnd(now: Date) -> Date? {
         if byEndTime {
             guard let t = endDraft.resolved else { return nil }
-            return TimerEnd.endDate(for: t, now: now, calendar: model.calendar)
+            return TimerEnd.endDate(for: t, on: DayKey(endDay, calendar: model.calendar), now: now, calendar: model.calendar)
         }
         return duration > 0 ? now.addingTimeInterval(duration) : nil
     }
@@ -32,7 +34,7 @@ struct TimersView: View {
                         Section(header: ZenHeader("Running")) {
                             // Newest first, so a timer just started is at the top.
                             ForEach(model.state.activeTimers.reversed()) { timer in
-                                ActiveTimerRow(timer: timer, state: model.osStates[timer.id])
+                                ActiveTimerRow(timer: timer, state: model.osState(timer))
                             }
                         }
                     }
@@ -45,6 +47,7 @@ struct TimersView: View {
                         .pickerStyle(.segmented)
 
                         if byEndTime {
+                            DatePicker("Day", selection: $endDay, in: model.calendar.startOfDay(for: Date())..., displayedComponents: .date)
                             ExplicitTimePicker(draft: $endDraft)
                         } else {
                             HStack(spacing: 0) {
@@ -67,12 +70,16 @@ struct TimersView: View {
                             }
                         }
 
+                        let now = Date()
+                        ZenFields(options: $zen, end: plannedEnd(now: now), now: now)
+
                         TextField("Label (optional)", text: $label)
                         Button {
                             guard let end = plannedEnd(now: Date()) else { return }
-                            let length = byEndTime ? end.timeIntervalSinceNow.rounded() : duration
+                            let left = end.timeIntervalSinceNow
+                            let length = !byEndTime ? duration : ActiveTimer.needsDate(duration: left) ? left : left.rounded()
                             // End-time timers aren't added to Recent: "1:17:03" isn't worth reusing.
-                            Task { await model.startTimer(duration: length, label: label, recordRecent: !byEndTime) }
+                            Task { await model.startTimer(duration: length, label: label, buildUp: zen.buildUp(for: length), recordRecent: !byEndTime) }
                         } label: {
                             Text("Start").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
                         }
@@ -87,12 +94,13 @@ struct TimersView: View {
                                 HStack {
                                     VStack(alignment: .leading) {
                                         Text(r.durationText).font(.zenMono(.title3, semibold: true))
-                                        if !r.label.isEmpty { Text(r.label).font(.zen(.subheadline)).foregroundStyle(.secondary) }
+                                        let detail = [r.label, r.buildUp == nil ? "" : "Zen"].filter { !$0.isEmpty }.joined(separator: " · ")
+                                        if !detail.isEmpty { Text(detail).font(.zen(.subheadline)).foregroundStyle(.secondary) }
                                     }
                                     if r.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                                     Spacer()
                                     Button {
-                                        Task { await model.startTimer(duration: r.duration, label: r.label) }
+                                        Task { await model.startTimer(duration: r.duration, label: r.label, buildUp: r.buildUp) }
                                     } label: {
                                         Image(systemName: "play.circle.fill").font(.zen(.title))
                                     }
@@ -154,6 +162,7 @@ struct ActiveTimerRow: View {
     private func row(now: Date) -> some View {
         let end = timer.endDate(at: now)
         let remaining = max(timer.remaining(at: now), 0)
+        let chimes = timer.chimes(at: now)
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading) {
@@ -166,6 +175,8 @@ struct ActiveTimerRow: View {
                             .font(.zen(.title2))
                     } else if state == .alerting {
                         Text("Ringing").font(.zen(.title2)).foregroundStyle(ZenStyle.stopColor)
+                    } else if remaining > 86400 {
+                        Text(TimerRecents.format(remaining)).font(.zenMono(.title2))
                     } else {
                         Text(timerInterval: now...max(end, now), countsDown: true)
                             .font(.zenMono(.title2))
@@ -173,21 +184,31 @@ struct ActiveTimerRow: View {
                     Text(monoNumbers: (timer.label.isEmpty ? TimerRecents.format(timer.duration) : timer.label)
                          + " · " + TimerEnd.endsText(at: end, now: now, calendar: model.calendar), style: .subheadline)
                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                    if !paused, let next = chimes.first(where: { $0 > now }) {
+                        Text(monoNumbers: "Next chime at " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .footnote)
+                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    }
                 }
                 Spacer()
-                if state == .paused {
-                    Button { model.resumeTimer(timer.id) } label: { Image(systemName: "play.fill") }
+                if state == .paused || (timer.ringsAtDate == true && paused) {
+                    Button { Task { await model.resumeTimer(timer.id) } } label: { Image(systemName: "play.fill") }
                         .buttonStyle(.bordered).accessibilityLabel("Resume")
-                } else if state == .countdown {
-                    Button { model.pauseTimer(timer.id) } label: { Image(systemName: "pause.fill") }
+                } else if state == .countdown || (timer.ringsAtDate == true && state != .alerting) {
+                    Button { Task { await model.pauseTimer(timer.id) } } label: { Image(systemName: "pause.fill") }
                         .buttonStyle(.bordered).accessibilityLabel("Pause")
                 }
-                Button(role: .destructive) { model.cancelTimer(timer.id) } label: { Image(systemName: "xmark") }
+                Button(role: .destructive) { Task { await model.cancelTimer(timer.id) } } label: { Image(systemName: "xmark") }
                     .buttonStyle(.bordered).accessibilityLabel("Cancel timer")
             }
-            ProgressView(value: min(remaining / timer.duration, 1))
-                .tint(ZenStyle.tint)
-                .accessibilityHidden(true)
+            if let first = chimes.first {
+                ChimeStrip(chimes: chimes, start: first, end: end, now: now)
+                    .frame(height: 18)
+                    .accessibilityHidden(true)
+            } else {
+                ProgressView(value: min(remaining / timer.duration, 1))
+                    .tint(ZenStyle.tint)
+                    .accessibilityHidden(true)
+            }
         }
     }
 }

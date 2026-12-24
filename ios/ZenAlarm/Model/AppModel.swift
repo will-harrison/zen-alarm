@@ -23,11 +23,12 @@ struct PersistedState: Codable {
     var alarms: [AlarmSpec] = []
     var timerRecents: [TimerRecent] = []
     var activeTimers: [ActiveTimer] = []
+    /// Only filled while reading a file from before Zen moved into timers; see `StateFile.load`.
     var countdowns: [ZenCountdown] = []
     var places: [WorldPlace] = []
     var sleepSessions: [SleepSession] = []
     var snoozes: [SnoozeInfo] = []
-    /// OS alarm IDs this app created for alarms and Zen countdowns (not timers).
+    /// OS alarm IDs this app created for alarms and timers that ring at a date (not iOS countdowns).
     var managedIDs: Set<UUID> = []
     var wakeSetNames: [UUID: String] = [:]
     /// Something in the saved file couldn't be read; the app says so until it's dismissed.
@@ -110,8 +111,7 @@ final class AppModel {
         state.alarms = AlarmList.ageOut(state.alarms, now: now, calendar: calendar)
         state.wakeSetNames = WakeSet.names(for: state.alarms, keeping: setNames)
         state.timerRecents = TimerRecents.prune(state.timerRecents, now: now)
-        state.countdowns.removeAll { $0.end < now.addingTimeInterval(-3600) }
-        state.activeTimers.removeAll { $0.endDate(at: now) < now.addingTimeInterval(-3600) && osStates[$0.id] == nil }
+        state.activeTimers.removeAll { $0.endDate(at: now) < now.addingTimeInterval(-3600) && osState($0) == nil }
         state.snoozes.removeAll { s in
             if let until = s.until, until < now { return true }
             return osStates[s.osID] != nil && osStates[s.osID] != .countdown
@@ -135,7 +135,7 @@ final class AppModel {
                     }
                 }
                 self.state.snoozes.removeAll { self.osStates[$0.osID] != .countdown && ($0.until ?? .distantFuture) < Date() }
-                self.state.activeTimers.removeAll { self.osStates[$0.id] == nil && $0.endDate(at: Date()) < Date() }
+                self.state.activeTimers.removeAll { self.osState($0) == nil && $0.endDate(at: Date()) < Date() }
                 self.save()
             }
         }
@@ -271,7 +271,7 @@ final class AppModel {
                 }
             }
         }
-        state.activeTimers.removeAll { $0.id == osID }
+        state.activeTimers.removeAll { AlarmScheduler.osID($0) == osID }
         await sync()
     }
 
@@ -285,57 +285,56 @@ final class AppModel {
 
     // MARK: Timers
 
-    func startTimer(duration: TimeInterval, label: String, recordRecent: Bool = true) async {
+    func osState(_ timer: ActiveTimer) -> Alarm.State? { osStates[AlarmScheduler.osID(timer)] }
+
+    func startTimer(duration: TimeInterval, label: String, buildUp: TimerBuildUp? = nil, recordRecent: Bool = true) async {
+        let asked = Date()
         if !authorized { await requestAuthorization() }
         do {
-            let id = try await AlarmScheduler.shared.startTimer(duration: duration, label: label)
-            state.activeTimers.append(ActiveTimer(id: id, duration: duration, label: label, startedAt: Date()))
-            if recordRecent {
-                state.timerRecents = TimerRecents.record(state.timerRecents, duration: duration, label: label, now: Date())
+            let timer: ActiveTimer
+            if ActiveTimer.needsDate(duration: duration) {
+                timer = ActiveTimer(id: UUID(), duration: duration, label: label, startedAt: asked, buildUp: buildUp, ringsAtDate: true)
+            } else {
+                let id = try await AlarmScheduler.shared.startTimer(duration: duration, label: label)
+                timer = ActiveTimer(id: id, duration: duration, label: label, startedAt: Date(), buildUp: buildUp)
             }
-            save()
+            state.activeTimers.append(timer)
+            // Only later chimes are scheduled, so a build-up that starts now strikes its first one here.
+            if let first = timer.chimes(at: Date()).first, first <= Date() { ZenPlayer.shared.strike() }
+            if recordRecent {
+                state.timerRecents = TimerRecents.record(state.timerRecents, duration: duration, label: label, buildUp: buildUp, now: Date())
+            }
+            await sync()
         } catch {
             lastError = "Couldn't start timer: \(error.localizedDescription)"
         }
     }
 
-    func cancelTimer(_ id: UUID) {
+    // For a timer that rings at a date, `sync` cancels or replaces the iOS alarm. For every
+    // timer it moves the chimes.
+
+    func cancelTimer(_ id: UUID) async {
         try? AlarmManager.shared.cancel(id: id)
         state.activeTimers.removeAll { $0.id == id }
-        save()
+        await sync()
     }
 
-    func pauseTimer(_ id: UUID) {
+    func pauseTimer(_ id: UUID) async {
         try? AlarmManager.shared.pause(id: id)
         if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].pause(at: Date()) }
-        save()
+        await sync()
     }
 
-    func resumeTimer(_ id: UUID) {
+    func resumeTimer(_ id: UUID) async {
         try? AlarmManager.shared.resume(id: id)
         if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].resume(at: Date()) }
-        save()
+        await sync()
     }
 
     func togglePin(recent key: String) {
         guard let i = state.timerRecents.firstIndex(where: { $0.key == key }) else { return }
         state.timerRecents[i].pinned.toggle()
         save()
-    }
-
-    // MARK: Zen countdowns
-
-    func addCountdown(_ c: ZenCountdown) async {
-        state.countdowns.append(c)
-        // Only later chimes are scheduled, so a build-up that starts now strikes its first one here.
-        if c.start <= Date() { ZenPlayer.shared.strike() }
-        if !authorized { await requestAuthorization() }
-        await sync()
-    }
-
-    func deleteCountdown(_ id: UUID) async {
-        state.countdowns.removeAll { $0.id == id }
-        await sync()
     }
 
     // MARK: World clock

@@ -249,6 +249,12 @@ class CoreTest {
         assertEquals(listOf(null, b), r.map { it.buildUp })
     }
 
+    @Test fun longTimersReadInDays() {
+        assertEquals("23:59:59", TimerRecents.format(86399))
+        assertEquals("1 d", TimerRecents.format(86400))
+        assertEquals("7 d 9 h", TimerRecents.format(7 * 86400L + 9 * 3600 + 59))
+    }
+
     @Test fun endTimeOnAChosenDay() {
         val now = at(2027, 3, 10, 9)
         val six = ClockTime(6, 0, Meridiem.AM)

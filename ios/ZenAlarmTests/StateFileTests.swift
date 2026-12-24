@@ -12,6 +12,9 @@ final class StateFileTests {
     init() throws { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
     deinit { try? FileManager.default.removeItem(at: folder) }
 
+    /// When the samples were saved: a paused timer and a one-hour Zen countdown were under way.
+    private let before = Date(timeIntervalSinceReferenceDate: 820_000_000)
+
     private func samples() throws -> [URL] {
         try #require(Bundle(for: StateFileTests.self).urls(forResourcesWithExtension: "json", subdirectory: nil))
     }
@@ -27,18 +30,40 @@ final class StateFileTests {
         for sample in all {
             let data = try Data(contentsOf: sample)
             try data.write(to: file.url)
-            let state = try file.load()
+            let state = try file.load(now: before)
             #expect(!state.lostEntries && !state.unreadable, "\(sample.lastPathComponent)")
 
             // Nothing dropped on the way in: saving again gives back everything the old file held.
             try file.save(state)
             let old = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
             let new = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file.url)) as? [String: Any])
-            for (key, value) in old {
+            for (key, value) in old where key != "countdowns" && key != "activeTimers" {
                 #expect((value as AnyObject).isEqual(new[key]), "\(sample.lastPathComponent): \(key)")
             }
         }
         #expect(try copies().isEmpty)
+    }
+
+    /// Zen countdowns had their own screen until build 38. An update turns them into timers.
+    @Test func savedZenCountdownsBecomeTimers() throws {
+        for sample in try samples() {
+            try Data(contentsOf: sample).write(to: file.url)
+            let state = try file.load(now: before)
+            let name = sample.lastPathComponent
+            #expect(state.countdowns.isEmpty, "\(name)")
+            // The plain timer is untouched; the countdown joins it.
+            #expect(state.activeTimers.map(\.label) == ["Tea", "Leave"], "\(name)")
+            #expect(state.activeTimers.first?.pausedAt == before + 60 && state.activeTimers.first?.buildUp == nil, "\(name)")
+            let zen = try #require(state.activeTimers.last)
+            let end = before + 3600
+            #expect(zen.endDate(at: before) == end)
+            #expect(zen.chimes(at: before) == ZenCurve.chimeTimes(start: before, end: end, steepness: 0.5))
+            // Its iOS alarm keeps its ID, so the update doesn't touch it.
+            #expect(AlarmScheduler.osID(zen) == AlarmScheduler.stableID("zen|\(zen.id.uuidString)|\(Int(end.timeIntervalSince1970))"))
+            // Saved and loaded again, it's there once.
+            try file.save(state)
+            #expect(try file.load(now: before).activeTimers == state.activeTimers, "\(name)")
+        }
     }
 
     @Test func oneBadEntryDoesNotTakeTheOthersWithIt() throws {
@@ -47,7 +72,7 @@ final class StateFileTests {
         try Data(broken.utf8).write(to: file.url)
         let state = try file.load()
         #expect(state.alarms.map(\.time.display) == ["9:30 PM"])
-        #expect(state.activeTimers.count == 1 && state.places.count == 1)
+        #expect(state.activeTimers.first?.label == "Tea" && state.places.count == 1)
         #expect(state.lostEntries && state.unreadable)
         #expect(try copies().map { try String(contentsOf: $0, encoding: .utf8) } == [broken])
 

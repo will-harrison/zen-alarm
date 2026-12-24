@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Bedtime
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
@@ -39,7 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-enum class Tab(val title: String) { ALARMS("Alarms"), TIMERS("Timers"), ZEN("Zen"), SLEEP("Sleep"), WORLD("World") }
+enum class Tab(val title: String) { ALARMS("Alarms"), TIMERS("Timers"), SLEEP("Sleep"), WORLD("World") }
 
 class MainActivity : ComponentActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -64,7 +63,6 @@ class MainActivity : ComponentActivity() {
                                     when (t) {
                                         Tab.ALARMS -> Icons.Default.Alarm
                                         Tab.TIMERS -> Icons.Default.Timer
-                                        Tab.ZEN -> Icons.Default.NotificationsActive
                                         Tab.SLEEP -> Icons.Default.Bedtime
                                         Tab.WORLD -> Icons.Default.Public
                                     },
@@ -81,7 +79,6 @@ class MainActivity : ComponentActivity() {
                 when (tab) {
                     Tab.ALARMS -> AlarmsScreen()
                     Tab.TIMERS -> TimersScreen()
-                    Tab.ZEN -> ZenScreen()
                     Tab.SLEEP -> SleepScreen()
                     Tab.WORLD -> WorldScreen()
                 }

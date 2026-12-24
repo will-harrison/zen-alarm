@@ -52,6 +52,12 @@ struct ZenTimerTests {
         }
     }
 
+    @Test func longTimersReadInDays() {
+        #expect(TimerRecents.format(86399) == "23:59:59")
+        #expect(TimerRecents.format(86400) == "1 d")
+        #expect(TimerRecents.format(7 * 86400 + 9 * 3600 + 59) == "7 d 9 h")
+    }
+
     /// iOS can't count down for days, so long timers ring at a date instead.
     @Test func timersOverADayRingAtADate() {
         #expect(ActiveTimer.needsDate(duration: 86400) == false)
