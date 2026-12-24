@@ -13,6 +13,20 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D43
+**Whatever takes a ring away needs a hold of 1.5 seconds, then offers Undo** · 2026-12-24
+
+One rule for every screen, in [the spec](../../SPEC.md), section 17. Adding or bringing back stays one tap.
+- **Why:** someone's job can depend on waking up, and a half-asleep hand taps and swipes at
+  whatever is there. 1.5 seconds is three times iOS's long press, so an ordinary press never gets
+  there. Undo covers a thumb that rests on a button that long.
+- **Why an earlier time counts:** an alarm moved from 6:30 to 1:30 rings, gets stopped, and
+  nothing rings at 6:30. So the test is whether a ring still comes at its time.
+- **Turned down:** "Are you sure?" questions, because a second tap comes as easily as the first.
+  They're only for people who can't hold. A slider, which a sleepy swipe also does. Undo alone,
+  which helps only someone awake enough to notice.
+- **Limit:** iOS allows no hold on a ringing alarm or on the Lock Screen.
+
 ### D42
 **TestFlight builds are signed at the upload, not when they're built** · 2026-12-24
 

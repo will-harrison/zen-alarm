@@ -6,6 +6,14 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New: turning an alarm off, skipping or deleting it, I'm up, Cancel snooze and stopping a timer now take a press and hold, so you can't do it half asleep. A tap tells you how. Afterwards you can tap Undo.
+- Skip tomorrow takes a hold now too, instead of Save.
+- Saving an edit takes a hold too, if an alarm would stop ringing at a time it was set for. It says which one.
+- If holding is hard, turn on Confirm with taps in Settings, under ZenAlarm.
+- If a wake-up set is silenced, tap Ring again to bring it back.
+
+## 1.0 (77), December 24, 2026
+
 - New: Skip tomorrow, at the top of Alarms. Everything due that day starts ticked. Untick a wake-up set or an alarm to let it ring. They all come back by themselves the day after, or tap Undo.
 - New: the evening before a US holiday, ZenAlarm asks if you want to skip your alarms. It makes no sound. You can turn it off at the bottom of the skip screen.
 - Swiping an alarm right shows Skip next, and now needs a tap, so a stray swipe can't skip it.

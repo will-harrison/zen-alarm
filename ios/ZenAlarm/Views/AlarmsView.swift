@@ -2,10 +2,18 @@ import AlarmKit
 import SwiftUI
 import ZenCore
 
+/// What the edit screen is open for. One value, so the screen can't open for a new alarm and be told it's an old one.
+private struct Editing: Identifiable {
+    var alarm: AlarmSpec
+    var isNew: Bool
+    var id: UUID { alarm.id }
+}
+
 struct AlarmsView: View {
     @Environment(AppModel.self) private var model
-    @State private var editing: AlarmSpec?
+    @State private var editing: Editing?
     @State private var skipping: AlarmSpec?
+    @State private var asking: HoldRequest?
 
     var body: some View {
         @Bindable var model = model
@@ -46,10 +54,12 @@ struct AlarmsView: View {
                         HStack {
                             ZenHeader(set.name)
                             Spacer()
-                            Button("I'm up") { Task { await model.imUp(wakeSetID: set.id) } }
-                                .buttonStyle(.borderedProminent)
-                                .controlSize(.small)
-                                .tint(ZenStyle.success)
+                            if set.alarms.contains(where: { ($0.silencedThrough ?? now) > now }) {
+                                Button("Ring again") { Task { await model.ringAgain(wakeSetID: set.id) } }
+                                    .buttonStyle(.bordered)
+                            } else {
+                                HoldButton("I'm up", shows: "Hold: I'm up", tint: ZenStyle.success) { Task { await model.imUp(wakeSetID: set.id) } }
+                            }
                         }
                     }
                 }
@@ -86,44 +96,49 @@ struct AlarmsView: View {
                 Button(action: newAlarm) { Image(systemName: "plus") }
                     .accessibilityLabel("New alarm")
             }
-            .sheet(item: $editing) { alarm in
-                AlarmEditor(original: alarm, isNew: isNew, setName: alarm.wakeSetID.flatMap { model.setNames[$0] } ?? "") { saved, setName in
+            .sheet(item: $editing) { editing in
+                let alarm = editing.alarm
+                AlarmEditor(original: alarm, isNew: editing.isNew, setName: alarm.wakeSetID.flatMap { model.setNames[$0] } ?? "") { saved, setName in
                     Task { await model.upsert(saved, setName: setName) }
                 }
             }
             .sheet(item: $skipping) { alarm in
                 SkipDaysSheet(alarm: alarm)
             }
+            .sheet(item: $asking) { HoldSheet(request: $0) }
             .sheet(item: $model.skipping) { day in
                 DaySkipSheet(day: day, alarms: DaySkip.alarms(model.state.alarms, on: day, now: Date(), calendar: model.calendar))
             }
         }
     }
 
-    @State private var isNew = false
-
     private func newAlarm() {
-        isNew = true
-        editing = AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.weekdays))
+        editing = Editing(alarm: AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.weekdays)), isNew: true)
     }
 
     @ViewBuilder
     private func row(_ alarm: AlarmSpec, now: Date) -> some View {
         AlarmRow(alarm: alarm, now: now)
             .contentShape(Rectangle())
-            .onTapGesture { isNew = false; editing = alarm }
-            .swipeActions(edge: .trailing) {
-                Button(role: .destructive) { Task { await model.delete(alarm.id) } } label: {
+            .onTapGesture { editing = Editing(alarm: alarm, isNew: false) }
+            // A full swipe would act by itself, so it's off.
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button { ask(alarm, to: "Delete", becomes: nil) { await model.delete(alarm.id) } } label: {
                     Label("Delete", systemImage: "trash")
                 }
+                .tint(.red)
                 Button { model.togglePin(alarm.id) } label: {
                     Label(alarm.pinned ? "Unpin" : "Pin", systemImage: alarm.pinned ? "star.slash" : "star")
                 }
                 .tint(.yellow)
             }
-            .swipeActions(edge: .leading, allowsFullSwipe: false) {      // a long swipe alone must not skip an alarm
+            .swipeActions(edge: .leading, allowsFullSwipe: false) {
                 if alarm.rule.isRepeating && alarm.enabled {
-                    Button { Task { await model.skipNext(alarm.id) } } label: {
+                    Button {
+                        var skipped = alarm
+                        if let day = Planner.nextRingDay(of: alarm, now: Date(), calendar: model.calendar) { skipped.skipDays.insert(day) }
+                        ask(alarm, to: "Skip", becomes: skipped) { await model.skipNext(alarm.id) }
+                    } label: {
                         Label("Skip next", systemImage: "forward.end")
                     }
                     .tint(.blue)
@@ -133,6 +148,15 @@ struct AlarmsView: View {
                     .tint(.indigo)
                 }
             }
+    }
+
+    /// Asks for a hold if the change takes a ring away. Otherwise it happens at once.
+    private func ask(_ alarm: AlarmSpec, to verb: String, becomes new: AlarmSpec?, action: @escaping () async -> Void) {
+        if let warning = WakeSafety.warning(from: alarm, to: new, now: Date(), calendar: model.calendar) {
+            asking = HoldRequest(warning: warning, title: "\(verb) \(alarm.time.display)", shows: "Hold to \(verb.lowercased())") { Task { await action() } }
+        } else {
+            Task { await action() }
+        }
     }
 }
 
@@ -176,11 +200,19 @@ struct AlarmRow: View {
                 }
             }
             Spacer()
-            Toggle("", isOn: Binding(get: { alarm.enabled },
-                                     set: { on in Task { await model.setEnabled(alarm.id, on) } }))
-                .labelsHidden()
+            // On with a tap, off with a hold.
+            if alarm.enabled {
+                HoldButton(title: "Turn off \(alarm.time.display)") { Task { await model.setEnabled(alarm.id, false) } } content: {
+                    Toggle("", isOn: .constant(true)).labelsHidden().allowsHitTesting(false)
+                }
+            } else {
+                Toggle("Turn on \(alarm.time.display)", isOn: Binding(get: { false }, set: { _ in Task { await model.setEnabled(alarm.id, true) } }))
+                    .labelsHidden()
+            }
         }
         .opacity(alarm.enabled ? 1 : 0.6)
+        // The tap that opens the alarm would otherwise merge the switch into the row for VoiceOver.
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -196,8 +228,11 @@ struct UnreadableNotice: View {
                  : "\(held) not in the list below will still ring. Set them again, then turn the old ones off. A copy of the old file is kept.",
                  style: .subheadline)
                 .font(.zen(.subheadline))
-            Button(held == 0 ? "OK" : "Turn off the old ones") { model.dismissUnreadable() }
-                .buttonStyle(.borderedProminent)
+            if held == 0 {
+                Button("OK") { model.dismissUnreadable() }.buttonStyle(.borderedProminent)
+            } else {
+                HoldButton("Turn off the old ones", shows: "Hold to turn off the old ones") { model.dismissUnreadable() }
+            }
         }
     }
 }
@@ -217,9 +252,7 @@ struct SnoozeBanner: View {
                 }
             }
             Spacer()
-            Button("Cancel snooze") { Task { await model.cancelSnooze(osID: snooze.osID) } }
-                .buttonStyle(.borderedProminent)
-                .tint(ZenStyle.stopColor)
+            HoldButton("Cancel snooze", shows: "Hold to cancel") { Task { await model.cancelSnooze(osID: snooze.osID) } }
         }
     }
 }
@@ -229,6 +262,15 @@ struct SkipDaysSheet: View {
     @Environment(\.dismiss) private var dismiss
     let alarm: AlarmSpec
     @State private var dates: Set<DateComponents> = []
+
+    private var result: AlarmSpec {
+        var a = alarm
+        a.skipDays = Set(dates.compactMap { c -> DayKey? in
+            guard let y = c.year, let m = c.month, let d = c.day else { return nil }
+            return DayKey(year: y, month: m, day: d)
+        })
+        return a
+    }
 
     var body: some View {
         NavigationStack {
@@ -244,16 +286,10 @@ struct SkipDaysSheet: View {
             .navigationTitle("Skip dates")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        let days = Set(dates.compactMap { c -> DayKey? in
-                            guard let y = c.year, let m = c.month, let d = c.day else { return nil }
-                            return DayKey(year: y, month: m, day: d)
-                        })
-                        Task { await model.setSkips(alarm.id, days) }
-                        dismiss()
-                    }
-                }
+            }
+            .saveOrHold(WakeSafety.warning(from: alarm, to: result, now: Date(), calendar: model.calendar)) {
+                Task { await model.setSkips(alarm.id, result.skipDays) }
+                dismiss()
             }
             .onAppear {
                 dates = Set(alarm.skipDays.map { DateComponents(calendar: model.calendar, year: $0.year, month: $0.month, day: $0.day) })

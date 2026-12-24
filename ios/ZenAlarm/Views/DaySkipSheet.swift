@@ -95,12 +95,13 @@ struct DaySkipSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        Task { await model.skip(skipped, of: alarms.map(\.id), on: day) }
-                        dismiss()
-                    }
-                }
+            }
+            // Only for alarms that aren't skipped yet. Letting them ring again stays one tap.
+            .saveOrHold(alarms.contains { skipped.contains($0.id) && !$0.skipDays.contains(day) }
+                            ? "\(skipped.count) of \(alarms.count) won't ring on \(label)." : nil,
+                        title: "Skip \(label)", shows: "Hold to skip") {
+                Task { await model.skip(skipped, of: alarms.map(\.id), on: day) }
+                dismiss()
             }
         }
     }
