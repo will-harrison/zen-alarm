@@ -22,6 +22,7 @@ final class ReportUITests: XCTestCase {
 
     private var report: XCUIElement { app.buttons["Report back"].firstMatch }
     private var note: XCUIElement { app.descendants(matching: .any)["Report note"].firstMatch }
+    private var privacy: XCUIElement { app.descendants(matching: .any)["Privacy policy"].firstMatch }
 
     private func scroll(to element: XCUIElement) {
         for _ in 0..<5 where !element.isHittable { app.swipeUp() }
@@ -41,9 +42,17 @@ final class ReportUITests: XCTestCase {
         report.tap()
         XCTAssertTrue(note.waitForExistence(timeout: 5))
         shoot("Report form")
+        scroll(to: privacy)
         app.buttons["Close"].tap()
         XCTAssertTrue(report.waitForExistence(timeout: 5))
         XCTAssertTrue(report.isHittable, "the app doesn't take touches after closing the form")
+    }
+
+    func test1PrivacyPolicyIsOnTheSleepScreen() {
+        app.tabBars.buttons["Sleep"].firstMatch.tap()
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        XCTAssertTrue(privacy.isHittable)
+        shoot("Privacy policy link")
     }
 
     func test2ScreenshotOfAnotherScreenThenAFailedSendKeepsTheDraft() {

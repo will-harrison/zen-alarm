@@ -3,6 +3,7 @@
 | Document | Who it's for | What it holds |
 |---|---|---|
 | [Tester guide](TESTER_GUIDE.md) | Testers | What the app does, what to try and how to send feedback |
+| [Privacy policy](PRIVACY.md) | Everyone who uses the app | What the app saves, hears and sends, and how to have it deleted |
 | [Build notes](BUILD_NOTES.md) | Testers | What each TestFlight build changes, in a few lines |
 | [Change log](CHANGELOG.md) | Anyone working on the app | Every change, with its pull request and decision |
 | [Decision log](decisions/README.md) | Anyone working on the app | What was decided, why, and what was turned down |

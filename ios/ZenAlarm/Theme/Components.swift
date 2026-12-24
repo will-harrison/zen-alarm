@@ -14,6 +14,13 @@ struct EmptyStateButton: View {
     }
 }
 
+/// Opens the policy, which has to stay true of what the app saves, hears and sends.
+struct PrivacyLink: View {
+    static let page = URL(string: "https://github.com/will-harrison/zen-alarm/blob/main/docs/PRIVACY.md")!
+
+    var body: some View { Link("Privacy policy", destination: Self.page).font(.zen(.subheadline)) }
+}
+
 /// One choice in a row of equal-width choices; the selected one is filled.
 struct ChoiceButton: View {
     let title: String

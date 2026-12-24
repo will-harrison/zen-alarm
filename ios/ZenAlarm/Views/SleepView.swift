@@ -66,6 +66,8 @@ struct SleepView: View {
                     Section { Text(err).foregroundStyle(.red) }
                 }
 
+                Section { PrivacyLink() }
+
                 if !model.state.sleepSessions.isEmpty {
                     Section(header: ZenHeader("Past nights")) {
                         ForEach(model.state.sleepSessions) { s in

@@ -13,6 +13,17 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D39
+**The privacy policy is a file in this repo, shown by GitHub** · 2026-12-24
+
+The app and Apple's form link to `docs/PRIVACY.md` on `main`.
+- **Why:** it's public as soon as it's merged, changes in the same pull request as the app,
+  keeps its own history, and needs no server or extra setting.
+- **Turned down:** a GitHub Pages site, which looks plainer but is one more thing to switch on
+  and look after. A page on the report server, which would be down whenever that is. The text
+  inside the app only, because Apple's form needs a web address.
+- **Limit:** the link breaks if this repo is made private or the file is moved. A test checks the file.
+
 ### D38
 **TestFlight's own feedback is collected by a job in the private reports repo** · 2026-12-23
 

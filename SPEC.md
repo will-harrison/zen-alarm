@@ -210,6 +210,13 @@ Carried over from the original Expo version of this repo.
 - iOS only for now. Android needs Google's Play Integrity in place of App Attest;
   see `docs/report-back.md`.
 
+## 16. Privacy
+
+- The app sends nothing about the user off the device except a report they send and the
+  place names they search for, which go to Apple.
+- The [privacy policy](docs/PRIVACY.md) is linked from the Sleep screen, where the microphone
+  is used, and from Report back, where something is sent.
+
 ## Platform limits (cannot be fixed by an app)
 
 - "Hey Siri, set an alarm" and the Health app's sleep schedule still use Apple's

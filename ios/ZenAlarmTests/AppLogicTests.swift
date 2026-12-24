@@ -23,6 +23,13 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(AlarmScheduler.weekday(7), .saturday)
     }
 
+    /// A moved or renamed policy would leave the app's link on an empty page.
+    func testThePrivacyLinkOpensAFileInThisRepo() throws {
+        let path = try XCTUnwrap(PrivacyLink.page.absoluteString.components(separatedBy: "/blob/main/").last)
+        let repo = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: repo.appending(path: path).path), path)
+    }
+
     /// AlarmKit refuses an alarm that has a countdown screen but no countdown.
     func testOnlyAlarmsWithSnoozeHaveACountdownScreen() {
         var alarm = AlarmSpec(time: ClockTime(hour24: 7, minute: 0), rule: .weekly(RepeatRule.weekdays))

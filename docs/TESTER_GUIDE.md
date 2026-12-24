@@ -44,7 +44,7 @@ In ZenAlarm, which is the quickest:
 3. To show a screen, tap Take a screenshot, go to that screen, tap Take picture, then Use. Tap Redo to try again.
 4. Check what will be sent, then tap Send.
 
-Your app version, iOS version and device model go along with it. Your name and email don't, unless you type them. If it can't be sent, it stays on your phone so you can try again.
+Your app version, iOS version and device model go along with it. Your name and email don't, unless you type them. If it can't be sent, it stays on your phone so you can try again. The privacy policy, linked on the form and on the Sleep screen, says who handles it.
 
 Through TestFlight, which also works when ZenAlarm won't open. With a picture, from the screen where it happened:
 

@@ -96,6 +96,7 @@ struct ReportForm: View {
                     .font(.zen(.subheadline))
                 Text("It goes to ZenAlarm's private list of reports. Your name and email aren't sent unless you type them. A screenshot can show alarm names or sleep data, so check it first.")
                     .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                PrivacyLink()
             }
 
             if !center.draft.isEmpty {
