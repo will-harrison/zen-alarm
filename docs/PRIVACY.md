@@ -56,8 +56,9 @@ testing. [Apple explains it here](https://www.apple.com/legal/privacy/data/en/te
 
 ## Keeping and deleting
 
-- **On your device:** each new night replaces the oldest after 30. Deleting ZenAlarm deletes
-  everything it saved there. Backups are yours to delete.
+- **On your device:** to delete one night, swipe it left on the Sleep screen and tap Delete.
+  After 30 nights, each new one replaces the oldest. Deleting ZenAlarm deletes everything it
+  saved there. Backups are yours to delete.
 - **Reports you haven't sent:** they stay on your device until you send or delete them.
 - **Reports you sent:** I keep them until I delete them by hand. To have yours deleted, write
   to me with roughly when you sent it and what it said, because reports don't carry your name.

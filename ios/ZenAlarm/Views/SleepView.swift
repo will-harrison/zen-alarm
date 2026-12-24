@@ -84,6 +84,7 @@ struct SleepView: View {
                                     .font(.zen(.footnote)).foregroundStyle(.secondary)
                             }
                         }
+                        .onDelete { model.deleteNights(at: $0) }
                     }
                 }
             }

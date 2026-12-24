@@ -41,6 +41,8 @@ final class ReportUITests: XCTestCase {
         }
         report.tap()
         XCTAssertTrue(note.waitForExistence(timeout: 5))
+        let sharedWith = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'GitHub' AND label CONTAINS 'Hostinger' AND label CONTAINS 'Claude'")).firstMatch
+        XCTAssertTrue(sharedWith.isHittable, "who gets the report isn't on screen before Send")
         shoot("Report form")
         scroll(to: privacy)
         app.buttons["Close"].tap()

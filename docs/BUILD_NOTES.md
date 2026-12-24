@@ -7,6 +7,8 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 ## Next build
 
 - New: a privacy policy. It's on the Sleep screen, and in Report back under What gets sent.
+- Delete a night: swipe it left on the Sleep screen, then tap Delete.
+- Report back now says who gets your report before you send it.
 
 ## 1.0 (58), December 23, 2026
 
