@@ -77,6 +77,9 @@ what is new, labeled `testflight`, and `crash` too for crashes.
   runs that, so a change to it goes through review here.
 - The first line of each issue holds Apple's ID for the feedback. The job reads all issues,
   open and closed, and files only IDs it doesn't find. Nothing else is stored.
+- To delete a piece for good, delete it in App Store Connect first. If only its issue is
+  deleted, the next run files it again. Its picture and crash log also have to go from the
+  repo and its history.
 - One piece that fails is left for the next run, and the run is marked failed so GitHub
   sends an email about it.
 
@@ -85,6 +88,7 @@ what is new, labeled `testflight`, and `crash` too for crashes.
 | The Apple key leaks | It is a secret of the private repo, only the last step of the job gets it, and it's a separate key with the Developer role, the lowest that can read feedback | That role can also upload builds. Revoke it in App Store Connect |
 | The report server is broken into and its GitHub key used to steal the Apple key | That key can't change workflows, and the job runs no file from the repo it can write to | |
 | A tester's name or email ends up in an issue | The job never asks Apple for them | A tester can type them, or show them in a picture |
+| Crash logs tie several reports to one device | The two marks Apple puts in for that are taken out before the log is stored | A new mark Apple adds later |
 | Text or pictures act inside GitHub | The same box, title rule and picture cleaning as Report back | |
 | A flood | 30 issues a run, oldest first | |
 

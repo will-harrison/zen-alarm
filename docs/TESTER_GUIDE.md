@@ -60,4 +60,4 @@ Without a picture:
 2. Tap Send Beta Feedback, then Don't Include Screenshot.
 3. Type your feedback, then tap Submit.
 
-Apple passes it on with some details about your device.
+Apple passes it on with some details about your device. The privacy policy says what I keep of it.
