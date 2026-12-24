@@ -44,6 +44,15 @@ class NotesFor(unittest.TestCase):
                 tn.notes_for(f"## Next build\n\n{bad}\n", "1")
         self.assertEqual(len(tn.notes_for("## Next build\n" + "é" * 2000, "1")), 2000)
 
+    def test_what_to_try_goes_with_every_build(self):
+        log = LOG + "\n## What to try\n\nSet an alarm.\n"
+        self.assertEqual(tn.notes_for(log, "28"), "- New thing\n\nSet an alarm.")
+        self.assertEqual(tn.notes_for(log, "27"), "- Same app\n\nSet an alarm.")
+
+    def test_the_limit_counts_what_to_try(self):
+        with self.assertRaises(ValueError):
+            tn.notes_for(f"## Next build\n{'a' * 3000}\n## What to try\n{'a' * 1000}\n", "1")
+
     def test_no_sections(self):
         with self.assertRaises(ValueError):
             tn.notes_for("# Build notes\n", "1")

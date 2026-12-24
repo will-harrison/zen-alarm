@@ -31,13 +31,14 @@ def sections(log):
 
 
 def notes_for(log, build):
-    """The section headed with this build number, or the top one for a new build."""
+    """The section headed with this build number, or the top one for a new build, plus "What to try"."""
     found = sections(log)
     if not found:
         raise ValueError("BUILD_NOTES.md has no sections")
     heading, text = next((s for s in found if f"({build})" in s[0]), found[0])
     if not text:
         raise ValueError(f"The section '{heading}' is empty")
+    text = "\n\n".join([text, *(t for h, t in found if h == "What to try")])
     # Apple allows 4000 bytes and no emoji or "<". TestFlight shows Markdown as typed.
     if len(text.encode()) > 4000:
         raise ValueError(f"The section '{heading}' is over 4000 bytes")

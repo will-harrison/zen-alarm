@@ -11,7 +11,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - TestFlight shows what changed in each build, sent from `BUILD_NOTES.md` after every
   upload. If sending fails, the build still goes out and the run shows the failure. ([D33](docs/decisions/README.md#d33))
 - Added this change log, the build notes and the decision log, filled in from the start. ([D33](docs/decisions/README.md#d33))
-- A pull request that changes an app has to add to this file.
+- A pull request that changes an app has to update this file and what testers read, or say
+  that nothing changes for them. ([D34](docs/decisions/README.md#d34))
 
 ## 1.0 (27), December 23, 2026
 

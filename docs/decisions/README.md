@@ -13,6 +13,16 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D34
+**What testers read is updated with every merge** · 2026-12-23
+
+`BUILD_NOTES.md` is the one source for the build notes, the things to try and the app's
+description. A check stops an app change that leaves it out. A change testers wouldn't
+notice says so in its commit message.
+- **Why:** testers should never read about an app that has moved on.
+- **Turned down:** a line for every merge even when nothing changes, which would bury the
+  notes that matter.
+
 ### D33
 **Three logs, and build notes that go to TestFlight by themselves** · 2026-12-23
 

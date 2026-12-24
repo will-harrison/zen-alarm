@@ -43,7 +43,7 @@ step below works in Safari on an iPad or iPhone. Your device needs iOS or iPadOS
      (A base64 copy in `ASC_KEY_P8_BASE64` also works.)
 7. **Run it**: Actions → iOS → Run workflow (TestFlight checked). After that,
    every push to `main` that touches `ios/` uploads a new build by itself, then puts the
-   top section of `BUILD_NOTES.md` in TestFlight's "What to Test". If only that last job
+   newest notes from `BUILD_NOTES.md` in TestFlight's "What to Test". If only that last job
    fails, open the run and choose Re-run failed jobs. It won't upload again.
 8. **Add yourself as a tester**: App Store Connect → ZenAlarm → TestFlight →
    Internal Testing → + → new group, add yourself, and turn on automatic

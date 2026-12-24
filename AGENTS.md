@@ -38,8 +38,11 @@ chat quotes or open security problems. In the pull request that makes the change
 
 - **`CHANGELOG.md`:** a line under Unreleased for every change to `ios/` or `android/`,
   linking the pull request and any decision. CI checks this.
-- **`BUILD_NOTES.md`:** a line in the top section when users would notice it, in plain
-  words. The next TestFlight upload sends that section to testers as "What to Test".
+- **`BUILD_NOTES.md`:** everything testers read, kept true with every merge. Add a line in
+  the top section, in plain words, and update "What to try" and "About the app" if the
+  change makes them wrong. The next TestFlight upload sends the first two to testers. CI
+  checks this too. If testers would notice nothing, put `Testers: no change` on its own
+  line in a commit message instead.
 - **`docs/decisions/README.md`:** an entry when something was chosen over something else.
 
 If the top section of the first two has already shipped, first rename it to its version
