@@ -11,7 +11,7 @@ public enum RepeatRule: Codable, Hashable, Sendable {
     public static let everyDay: Set<Int> = Set(1...7)
 
     public enum Preset: String, CaseIterable, Sendable {
-        /// `next` rings the next time that hour comes round; `once` on a date the user picks.
+        /// `next` rings the next time that hour comes around; `once` on a date the user picks.
         case next = "None", once = "Once", custom = "Custom", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day"
     }
 

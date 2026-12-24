@@ -148,7 +148,7 @@ struct AlarmEditor: View {
                         }
                     }
                     if preset == .next {
-                        Text("Rings the next time that hour comes round, then turns off.")
+                        Text("Rings the next time that hour comes around, then turns off.")
                             .font(.zen(.footnote)).foregroundStyle(.secondary)
                     }
                     if preset == .custom {

@@ -52,7 +52,7 @@ sealed class RepeatRule {
     data class Once(val date: LocalDate) : RepeatRule()
     data class Weekly(val days: Set<DayOfWeek>) : RepeatRule()
 
-    /** NEXT rings the next time that hour comes round; ONCE on a date the user picks. */
+    /** NEXT rings the next time that hour comes around; ONCE on a date the user picks. */
     enum class Preset(val label: String) {
         NEXT("None"), ONCE("Once"), CUSTOM("Custom"), WEEKDAYS("Weekdays"), WEEKENDS("Weekends"), EVERY_DAY("Every day")
     }

@@ -181,7 +181,7 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                     s.copy(alarms = s.alarms.map {
                         if (it.id != a.id) it else {
                             var x = it.copy(enabled = on, lastUsed = Instant.now(), silencedThrough = if (on) null else it.silencedThrough)
-                            // Re-enabling a past one-time alarm moves it to the next time that time comes round.
+                            // Re-enabling a past one-time alarm moves it to the next time that time comes around.
                             if (on && x.rule is RepeatRule.Once && Planner.nextRing(x, Instant.now(), zone) == null) {
                                 x = x.copy(rule = RepeatRule.Once(nextDay(x.time.localTime)))
                             }
@@ -310,7 +310,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                     }
                 }
                 if (preset == RepeatRule.Preset.NEXT) {
-                    Text("Rings the next time that hour comes round, then turns off.", style = MaterialTheme.typography.bodySmall)
+                    Text("Rings the next time that hour comes around, then turns off.", style = MaterialTheme.typography.bodySmall)
                 }
                 if (preset == RepeatRule.Preset.CUSTOM) {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -322,7 +322,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                 }
                 if (preset == RepeatRule.Preset.ONCE) {
                     TextButton(onClick = { pickingDate = true }) {
-                        Text("Date: " + ((rule as? RepeatRule.Once)?.date?.let(Format::dayLabel) ?: "next time it comes round"))
+                        Text("Date: " + ((rule as? RepeatRule.Once)?.date?.let(Format::dayLabel) ?: "next time it comes around"))
                     }
                 }
 
