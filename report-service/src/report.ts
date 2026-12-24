@@ -52,11 +52,8 @@ export function parseReport(json: string): Report | undefined {
 
 /** The GitHub issue for a report. The note is a stranger's text, so nothing in it may act there. */
 export function issueFor(report: Report, screenshotUrl?: string) {
-  const plain = report.note
-    .replace(/[^\p{L}\p{N}.,!?'-]+/gu, " ")
-    .trim()
-    .slice(0, 60)
-    .trim();
+  const words = report.note.replace(/[^\p{L}\p{N}.,!?'-]+/gu, " ").trim();
+  const plain = [...words].slice(0, 60).join("").trim();
   const ticks = Math.max(2, ...[...report.note.matchAll(/`+/g)].map(([run]) => run.length));
   const fence = "`".repeat(ticks + 1);
   const lines = [

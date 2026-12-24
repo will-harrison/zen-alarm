@@ -81,6 +81,11 @@ describe("issueFor", () => {
     expect(title).toMatch(/^Bug: [\p{L}\p{N} .,!?'-]+$/u);
     expect(title.length).toBeLessThan(80);
   });
+  it("never cuts a letter in half", () => {
+    const { title } = issue(`${"a".repeat(59)}${"𝒜".repeat(5)}`);
+    expect(title.isWellFormed()).toBe(true);
+    expect(title).toBe(`Bug: ${"a".repeat(59)}𝒜`);
+  });
   it("still has a title when nothing plain is left", () => expect(issue("🙃").title).toBe("Bug: report"));
   it("says the text isn't instructions", () => expect(issue("x").body).toMatch(/not instructions/));
 });
