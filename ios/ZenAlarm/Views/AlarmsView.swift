@@ -2,9 +2,16 @@ import AlarmKit
 import SwiftUI
 import ZenCore
 
+/// What the edit screen is open for. One value, so the screen can't open for a new alarm and be told it's an old one.
+private struct Editing: Identifiable {
+    var alarm: AlarmSpec
+    var isNew: Bool
+    var id: UUID { alarm.id }
+}
+
 struct AlarmsView: View {
     @Environment(AppModel.self) private var model
-    @State private var editing: AlarmSpec?
+    @State private var editing: Editing?
     @State private var skipping: AlarmSpec?
     @State private var asking: HoldRequest?
 
@@ -89,8 +96,9 @@ struct AlarmsView: View {
                 Button(action: newAlarm) { Image(systemName: "plus") }
                     .accessibilityLabel("New alarm")
             }
-            .sheet(item: $editing) { alarm in
-                AlarmEditor(original: alarm, isNew: isNew, setName: alarm.wakeSetID.flatMap { model.setNames[$0] } ?? "") { saved, setName in
+            .sheet(item: $editing) { editing in
+                let alarm = editing.alarm
+                AlarmEditor(original: alarm, isNew: editing.isNew, setName: alarm.wakeSetID.flatMap { model.setNames[$0] } ?? "") { saved, setName in
                     Task { await model.upsert(saved, setName: setName) }
                 }
             }
@@ -104,18 +112,15 @@ struct AlarmsView: View {
         }
     }
 
-    @State private var isNew = false
-
     private func newAlarm() {
-        isNew = true
-        editing = AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.weekdays))
+        editing = Editing(alarm: AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.weekdays)), isNew: true)
     }
 
     @ViewBuilder
     private func row(_ alarm: AlarmSpec, now: Date) -> some View {
         AlarmRow(alarm: alarm, now: now)
             .contentShape(Rectangle())
-            .onTapGesture { isNew = false; editing = alarm }
+            .onTapGesture { editing = Editing(alarm: alarm, isNew: false) }
             // A full swipe would act by itself, so it's off.
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 Button { ask(alarm, to: "Delete", becomes: nil) { await model.delete(alarm.id) } } label: {

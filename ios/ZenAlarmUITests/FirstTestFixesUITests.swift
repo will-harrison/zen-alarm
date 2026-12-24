@@ -80,6 +80,8 @@ final class FirstTestFixesUITests: XCTestCase {
     /// 4.1 and 4.3
     func test2NewAlarmHasSnoozeOffAndTimeLeftOnItsOwnLine() {
         app.buttons["New alarm"].tap()
+        // Section 2, on the first alarm after opening the app: AM or PM isn't chosen for you.
+        XCTAssertTrue(app.staticTexts["Choose AM or PM"].waitForExistence(timeout: 5))
         app.buttons["AM"].tap()
         XCTAssertTrue(text(containing: "7:00 AM\nin ").waitForExistence(timeout: 5))
         // 4.2 and 4.5: the two rows, and None needs no date.

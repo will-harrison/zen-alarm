@@ -53,7 +53,7 @@ final class FumbleUITests: XCTestCase {
             name.typeText(set)
         }
         app.buttons["Save"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["New alarm"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["New Alarm"].waitForNonExistence(timeout: 5), "a new alarm took more than a tap")
     }
 
     /// Everything short of a hold on `button`: a tap, two quick ones, a press let go too soon, and a finger that slides off.
@@ -195,8 +195,7 @@ final class FumbleUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["9:00 AM is off."].waitForExistence(timeout: 5))
     }
 
-    /// A timer really rings here, so the snooze is a real one.
-    func test6CancelledTimersAndSnoozesComeBack() throws {
+    func test6ATimerIsPausedAndCancelledByAHoldAndComesBack() {
         launch()
         app.tabBars.buttons["Timers"].firstMatch.tap()
         let start = app.buttons["Start"].firstMatch, cancel = app.buttons["Cancel timer"].firstMatch
@@ -213,31 +212,5 @@ final class FumbleUITests: XCTestCase {
         app.buttons["Undo"].tap()
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
         cancel.press(forDuration: 2)
-
-        app.pickerWheels.element(boundBy: 1).adjust(toPickerWheelValue: "0 m")
-        app.pickerWheels.element(boundBy: 2).adjust(toPickerWheelValue: "5 s")
-        for _ in 0..<3 where !start.isHittable { app.swipeUp() }
-        start.tap()
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let snooze = springboard.buttons["Snooze"].firstMatch
-        try XCTSkipUnless(snooze.waitForExistence(timeout: 30), "this simulator shows no ringing alarm")
-        shoot("Timer ringing")
-        // By position: XCTest treats the alarm as an interruption, and loses the button when it's asked to tap it.
-        springboard.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: snooze.frame.midX, dy: snooze.frame.midY)).tap()
-        app.activate()
-        app.tabBars.buttons["Alarms"].firstMatch.tap()
-        let banner = app.buttons["Cancel snooze"].firstMatch
-        XCTAssertTrue(banner.waitForExistence(timeout: 10))
-        fumble(banner)
-        XCTAssertTrue(banner.exists, "a fumble cancelled the snooze")
-        shoot("Snoozed")
-        banner.press(forDuration: 2)
-        XCTAssertTrue(text(containing: "won't ring again at").waitForExistence(timeout: 5))
-        app.buttons["Undo"].tap()
-        XCTAssertTrue(banner.waitForExistence(timeout: 5))
-        XCTAssertFalse(app.alerts["Something went wrong"].waitForExistence(timeout: 3))
-        XCTAssertTrue(banner.exists, "the snooze didn't stay")
-        banner.press(forDuration: 2)
     }
 }

@@ -18,6 +18,7 @@ Central. The Android app is in the same repo and isn't released yet.
   1.5 second hold, and most of it can be undone. A full swipe no longer deletes or skips an alarm.
   VoiceOver, Switch Control and a new Confirm with taps setting ask instead. ([#26](https://github.com/will-harrison/zen-alarm/pull/26), [D42](decisions/README.md#d42))
 - A silenced wake-up set has a Ring again button.
+- A new alarm always opens as one, with AM or PM left for you to choose.
 - Alarms are given to iOS soonest first, so if it takes no more, the furthest ones wait.
 - The Sleep screen says which day smart wake is for, when that isn't today.
 - A [privacy policy](PRIVACY.md), linked from the Sleep screen and from Report back.

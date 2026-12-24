@@ -1,3 +1,4 @@
+import AlarmKit
 import XCTest
 @testable import ZenAlarm
 import ZenCore
@@ -137,5 +138,24 @@ final class AppLogicTests: XCTestCase {
         XCTAssertNil(model.undo)
         await model.takeBack()
         XCTAssertEqual(model.state.alarms.map(\.enabled), [true])
+    }
+
+    /// iOS really has the snooze again: same end, and the app doesn't sweep it away.
+    func testUndoBringsACancelledSnoozeBack() async throws {
+        let model = AppModel.shared, before = model.state
+        defer { model.state = before; model.undo = nil; model.save() }
+        try XCTSkipUnless(AlarmManager.shared.authorizationState == .authorized, "alarms aren't allowed in this simulator")
+        let until = Date().addingTimeInterval(600), osID = UUID()
+        model.state.snoozes = [SnoozeInfo(osID: osID, specID: nil, label: "Gym", until: until)]
+        await model.cancelSnooze(osID: osID)
+        XCTAssertTrue(model.state.snoozes.isEmpty)
+        await model.takeBack()
+        XCTAssertNil(model.lastError)
+        let again = try XCTUnwrap(model.state.snoozes.first)
+        defer { try? AlarmManager.shared.cancel(id: again.osID) }
+        XCTAssertEqual(again.until, until)
+        XCTAssertEqual(try AlarmManager.shared.alarms.first { $0.id == again.osID }?.state, .countdown)
+        await model.sync()
+        XCTAssertEqual(model.state.snoozes.map(\.osID), [again.osID])
     }
 }
