@@ -37,7 +37,11 @@ struct ChoiceButton: View {
 
 extension View {
     /// Screen title on the far left with any `+` button on the same row, far right.
+    /// Every screen has Report back beside it.
     func zenScreenTitle(_ title: String) -> some View {
         navigationTitle(title).toolbarTitleDisplayMode(.inlineLarge)
+            .toolbar {
+                Button("Report back", systemImage: "exclamationmark.bubble") { ReportCenter.shared.open() }
+            }
     }
 }

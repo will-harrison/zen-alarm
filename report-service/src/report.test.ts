@@ -30,6 +30,12 @@ describe("parseReport", () => {
     ["an array", [good]],
     ["null", null],
   ])("refuses %s", (_, value) => expect(parse(value)).toBeUndefined());
+  it("reads what the app writes (the same text as in ZenCore's ReportTests)", () => {
+    const written = String.raw`{"app":"1.0 (27)","device":"iPhone18,3","ios":"26.1","note":"The \"timer\"\nstopped at 5/6 🙂","screenshot":"/9j/","type":"bug"}`;
+    const read = parseReport(written);
+    expect(read?.note).toBe('The "timer"\nstopped at 5/6 🙂');
+    expect(read?.screenshot).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+  });
   it("refuses text that isn't JSON", () => expect(parseReport("{")).toBeUndefined());
 });
 

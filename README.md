@@ -57,6 +57,13 @@ Every push builds `android/` and runs its tests. The APK is attached to the
 workflow run as `zenalarm-apk`. It's signed with a debug key, which is fine for
 sideloading but must be replaced before any Play Store release.
 
+## Report back
+
+Testers can report a bug, a crash, something confusing or an idea from any screen on
+iOS. Reports become issues in a private repo, through the small service in
+[report-service/](report-service/README.md). How it stays safe is in
+[docs/report-back.md](docs/report-back.md).
+
 ## Known limits
 
 - Siri ("set an alarm for 7") and the Health app's sleep schedule still use Apple's Clock.
