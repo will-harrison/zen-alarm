@@ -119,6 +119,7 @@ final class AppModel {
         save()
         await AlarmScheduler.shared.sync(model: self, now: now)
         ChimeNotifications.sync(model: self, now: now)
+        BedtimeReminder.sync(model: self, now: now)
         BackgroundRefresh.schedule()
     }
 
@@ -170,6 +171,7 @@ final class AppModel {
         } else {
             state.alarms.append(a)
         }
+        WakeSet.shareSmartWake(from: a, alarms: &state.alarms)
         if !authorized { await requestAuthorization() }
         await sync()
     }
@@ -225,6 +227,19 @@ final class AppModel {
 
     var setNames: [UUID: String] { state.wakeSetNames }
 
+    // MARK: Sleep
+
+    /// The screen that's showing. Alarms is always the landing screen.
+    var tab = Tab.alarms
+
+    /// What smart wake can wake for, the next to ring first.
+    var smartWakePlans: [SmartWakePlan] { SmartWake.plans(alarms: state.alarms, now: Date(), calendar: calendar) }
+
+    /// "Work" for a set, or the alarm's own label.
+    func name(of plan: SmartWakePlan) -> String {
+        plan.wakeSetID.flatMap { setNames[$0] } ?? state.alarms.first { $0.id == plan.alarmID }?.displayLabel ?? "Alarm"
+    }
+
     // MARK: Unreadable data
 
     /// Dismisses the notice; alarms iOS still has from the old file are turned off with it.
@@ -273,6 +288,12 @@ final class AppModel {
         }
         state.activeTimers.removeAll { AlarmScheduler.osID($0) == osID }
         await sync()
+    }
+
+    func snoozeFits(specID: UUID?) -> Bool {
+        load()
+        guard let alarm = state.alarms.first(where: { $0.id == specID }) else { return true }
+        return SmartWake.snoozeFits(alarm, at: Date(), alarms: state.alarms, calendar: calendar)
     }
 
     func alarmSnoozed(osID: UUID, specID: UUID?, label: String, minutes: Int) async {

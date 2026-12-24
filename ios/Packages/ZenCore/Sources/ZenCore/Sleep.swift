@@ -44,7 +44,61 @@ public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     public var duration: TimeInterval { (end ?? minutes.last?.start ?? start).timeIntervalSince(start) }
 }
 
+/// When smart wake may ring: in the `window` before the first alarm of a set, or of one alarm by itself.
+public struct SmartWakePlan: Hashable, Identifiable, Sendable {
+    /// The alarm that rings first.
+    public var alarmID: UUID
+    public var wakeSetID: UUID?
+    public var first: Date
+    /// Nothing rings after this, snoozes included.
+    public var last: Date
+    public var window: TimeInterval
+
+    public var id: UUID { wakeSetID ?? alarmID }
+}
+
 public enum SmartWake {
+    /// Every alarm or set with smart wake on, the next to ring first.
+    public static func plans(alarms: [AlarmSpec], now: Date, calendar: Calendar) -> [SmartWakePlan] {
+        let groups = Dictionary(grouping: alarms.filter { $0.enabled && $0.smartWake != nil }) { $0.wakeSetID ?? $0.id }
+        return groups.values.compactMap { members -> SmartWakePlan? in
+            let rings = members.compactMap { a in Planner.nextRing(of: a, after: now, calendar: calendar).map { (alarm: a, at: $0) } }
+            guard let first = rings.min(by: { $0.at < $1.at }), let minutes = first.alarm.smartWake else { return nil }
+            // The same reach as stopping one alarm of a set: later ones are another wake-up.
+            let last = rings.map(\.at).filter { $0 <= first.at.addingTimeInterval(WakeSet.silenceWindow) }.max() ?? first.at
+            return SmartWakePlan(alarmID: first.alarm.id, wakeSetID: first.alarm.wakeSetID,
+                                 first: first.at, last: last, window: TimeInterval(minutes * 60))
+        }
+        .sorted { $0.first < $1.first }
+    }
+
+    /// When to remind someone to start sleep: at each alarm's `bedtime`, the last one before it rings.
+    public static func bedtimeReminders(alarms: [AlarmSpec], now: Date, calendar: Calendar) -> [Date] {
+        var reminders: Set<Date> = []
+        for alarm in alarms where alarm.enabled && alarm.smartWake != nil {
+            guard let bedtime = alarm.bedtime else { continue }
+            for ring in Planner.occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 14) {
+                let day = DayKey(ring, calendar: calendar)
+                let evening = [day, day.adding(days: -1, calendar: calendar)]
+                    .compactMap { $0.date(at: bedtime, calendar: calendar) }.first { $0 < ring }
+                if let evening, evening > now { reminders.insert(evening) }
+            }
+        }
+        return reminders.sorted()
+    }
+
+    /// Whether `alarm`, snoozed at `now`, would ring again no later than the last alarm of its set.
+    /// Without smart wake there is no last moment, so it always does.
+    public static func snoozeFits(_ alarm: AlarmSpec, at now: Date, alarms: [AlarmSpec], calendar: Calendar) -> Bool {
+        guard alarm.smartWake != nil else { return true }
+        guard let set = alarm.wakeSetID else { return false }
+        let again = now.addingTimeInterval(TimeInterval(alarm.snoozeMinutes * 60))
+        return alarms.filter { $0.wakeSetID == set && $0.enabled }.contains { other in
+            Planner.occurrences(of: other, after: now, calendar: calendar, horizonDays: 1)
+                .contains { $0 >= again && $0 <= now.addingTimeInterval(WakeSet.silenceWindow) }
+        }
+    }
+
     /// When to ring once light sleep is found: after a 3-minute build-up, but never past the target.
     public static func ringTime(now: Date, target: Date) -> Date {
         min(now.addingTimeInterval(180), target)

@@ -76,6 +76,11 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var lastUsed: Date
     /// Rings at or before this moment are silenced ("I'm up" in a wake-up set).
     public var silencedThrough: Date?
+    /// Minutes before the first alarm of its set (or before this one) that smart wake may ring. Nil is off.
+    /// Shared by a whole set. Optional, so alarms saved before it existed still load.
+    public var smartWake: Int?
+    /// When to remind the user to start sleep the night before. Goes with `smartWake`: nil is no reminder.
+    public var bedtime: ClockTime?
 
     public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule, ringsNextTime: Bool? = nil,
                 enabled: Bool = true, snoozeMinutes: Int = 0, skipDays: Set<DayKey> = [],
@@ -246,6 +251,15 @@ extension WakeSet {
             result[id] = name
         }
         return result
+    }
+
+    /// Smart wake is a setting of the whole set: what was just chosen on one alarm goes for the others.
+    public static func shareSmartWake(from alarm: AlarmSpec, alarms: inout [AlarmSpec]) {
+        guard let set = alarm.wakeSetID else { return }
+        for i in alarms.indices where alarms[i].wakeSetID == set {
+            alarms[i].smartWake = alarm.smartWake
+            alarms[i].bedtime = alarm.bedtime
+        }
     }
 
     /// "I'm up": silence every alarm in the set for the next 4 hours.

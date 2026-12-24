@@ -8,6 +8,20 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Smart wake is a setting of an alarm or its whole wake-up set, not of the Sleep screen. It
+  can ring up to an hour before the set's first alarm. The alarms themselves stay as they're set. ([#19](https://github.com/will-harrison/zen-alarm/pull/19), [D27](decisions/README.md#d27), [D30](decisions/README.md#d30))
+- With smart wake on, nothing rings after the set's last alarm, snoozes included.
+- The Sleep screen has one Start sleep button, and shows which alarm smart wake will use tonight.
+- A bedtime reminder with a Start sleep button, and a Start sleep action for Shortcuts, Siri
+  and the Action button on iPhone. ([D28](decisions/README.md#d28))
+- If sleep can't start, the app says why, and you can try again. The alarms ring either way.
+- The Sleep tab stays, with past nights under Start sleep. ([D37](decisions/README.md#d37))
+- A job that files feedback sent through TestFlight next to the reports from Report back. It
+  isn't switched on yet. ([#22](https://github.com/will-harrison/zen-alarm/pull/22), [D38](decisions/README.md#d38))
+- The report service moves to Node 26, and the builds to current GitHub Actions. ([#20](https://github.com/will-harrison/zen-alarm/pull/20), [#21](https://github.com/will-harrison/zen-alarm/pull/21))
+
+## 1.0 (53), December 23, 2026
+
 - Report back on iPhone and iPad: a button on every screen sends a bug, crash, confusing
   spot or idea, with a screenshot if wanted. A small service in `report-service/` checks
   that each report comes from the app and files it as an issue in a private repo.

@@ -3,6 +3,7 @@ import AVFoundation
 import Foundation
 import Observation
 import SoundAnalysis
+import UIKit
 import ZenCore
 
 /// Collects per-second audio facts from the audio thread; drained once a minute.
@@ -68,12 +69,25 @@ final class SleepTracker {
     private let acc = Accumulator()
     private let analysisQueue = DispatchQueue(label: "zen.sleep.analysis")
     private var tick: Task<Void, Never>?
-    private var backstopID: UUID?
+    /// What smart wake is waiting for, and the early alarm once it's set. The alarms themselves
+    /// ring as they're set, whatever happens here.
+    private var planID: UUID?
+    private var earlyID: UUID?
 
-    func start(target: Date?, window: TimeInterval) async {
+    /// From the bedtime reminder or a shortcut: smart wake for the next alarm that has it on.
+    func startFromOutside() async {
+        AppModel.shared.tab = .sleep
+        // They open the app, and the microphone can start only once it's on screen.
+        for _ in 0..<50 where UIApplication.shared.applicationState != .active { try? await Task.sleep(for: .milliseconds(100)) }
+        await start(plan: AppModel.shared.smartWakePlans.first)
+    }
+
+    func start(plan: SmartWakePlan?) async {
         guard !isRunning else { return }
+        error = nil
         let granted = await AVAudioApplication.requestRecordPermission()
-        guard granted else { error = "Microphone access is off. Turn it on in Settings › ZenAlarm."; return }
+        guard granted else { error = "Sleep didn't start: microphone access is off. Turn it on in Settings › ZenAlarm. Your alarms still ring when they're set."; return }
+        guard !isRunning else { return }     // started twice while the question was up
 
         do {
             let audio = AVAudioSession.sharedInstance()
@@ -93,17 +107,16 @@ final class SleepTracker {
                                                  sampleRate: format.sampleRate))
             try engine.start()
         } catch {
-            self.error = "Couldn't start the microphone: \(error.localizedDescription)"
+            engine.inputNode.removeTap(onBus: 0)
+            self.error = "Sleep didn't start: \(error.localizedDescription) Your alarms still ring when they're set."
             return
         }
 
-        session = SleepSession(start: Date(), smartWakeTarget: target, smartWakeWindow: window)
+        session = SleepSession(start: Date(), smartWakeTarget: plan?.first, smartWakeWindow: plan?.window ?? 0)
+        planID = plan?.id
         smartWakeFired = false
         isRunning = true
 
-        if let target {
-            backstopID = try? await AlarmScheduler.shared.scheduleOneOff(at: target, label: "Wake up")
-        }
         await AppModel.shared.sync()   // hands Zen chimes to the in-app player
 
         tick = Task { @MainActor in
@@ -138,6 +151,12 @@ final class SleepTracker {
         let d = acc.drain()
         s.minutes.append(SleepMinute(start: Date().addingTimeInterval(-60), activity: d.activity,
                                      snoring: d.snoring, breathingHeard: d.breathing))
+        if !smartWakeFired, let target = s.smartWakeTarget, Date() < target {
+            // Follow alarms that were moved or turned off since. Once the first one rings, smart wake is over.
+            let plan = AppModel.shared.smartWakePlans.first { $0.id == planID }
+            s.smartWakeTarget = plan?.first
+            s.smartWakeWindow = plan?.window ?? 0
+        }
         session = s
 
         if !smartWakeFired, let target = s.smartWakeTarget,
@@ -147,19 +166,12 @@ final class SleepTracker {
         }
     }
 
-    /// Light sleep detected inside the window: a short Zen build-up, then a real alarm.
-    /// The alarm at the target is dropped only once an earlier one is really scheduled.
+    /// Light sleep detected inside the window: a short Zen build-up, then an early alarm.
     private func fireSmartWake(target: Date) async {
         let ring = SmartWake.ringTime(now: Date(), target: target)
         ZenPlayer.shared.buildUp(ending: ring)
-        if ring < target,
-           let id = try? await AlarmScheduler.shared.scheduleOneOff(at: ring, label: "Wake up · light sleep") {
-            if let old = backstopID { try? AlarmManager.shared.cancel(id: old) }
-            backstopID = id
-            session?.wokeAt = ring
-        } else {
-            session?.wokeAt = target
-        }
+        if ring < target { earlyID = try? await AlarmScheduler.shared.scheduleEarlyWake(at: ring) }
+        session?.wokeAt = earlyID == nil ? target : ring
     }
 
     func stop() async {
@@ -171,8 +183,9 @@ final class SleepTracker {
         observer = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         ZenPlayer.shared.cancelAll()
-        if let id = backstopID { try? AlarmManager.shared.cancel(id: id) }
-        backstopID = nil
+        if let id = earlyID { try? AlarmManager.shared.cancel(id: id) }
+        earlyID = nil
+        planID = nil
         isRunning = false
 
         if var s = session {

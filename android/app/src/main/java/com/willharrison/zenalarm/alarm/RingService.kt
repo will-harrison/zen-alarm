@@ -18,6 +18,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.willharrison.zenalarm.R
 import com.willharrison.zenalarm.ZenApp
+import com.willharrison.zenalarm.core.SmartWake
 import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.data.Repository
 import com.willharrison.zenalarm.data.Snooze
@@ -102,6 +103,8 @@ class RingService : Service() {
 
     private fun snooze(r: Ringing) {
         if (r.snoozeMinutes <= 0) return
+        // With smart wake, nothing rings after the set's last alarm, so a snooze that would ends here.
+        if (snoozeMinutesFor(r.key, r.kind) == 0) return finish()
         val until = Instant.now().plusSeconds(r.snoozeMinutes * 60L)
         Repository.update { s ->
             s.copy(snoozes = s.snoozes.filter { it.key != r.key } + Snooze(r.key, r.label, until))
@@ -153,10 +156,12 @@ class RingService : Service() {
 
     private fun snoozeMinutesFor(key: String, kind: RingKind): Int = when (kind) {
         RingKind.TIMER -> 1
-        RingKind.ZEN -> 5
+        RingKind.ZEN -> 0       // the early smart wake; the alarms themselves are still to come
         else -> {
             val id = runCatching { UUID.fromString(key.removePrefix("alarm|")) }.getOrNull()
-            Repository.state.value.alarms.firstOrNull { it.id == id }?.snoozeMinutes ?: 9
+            val alarms = Repository.state.value.alarms
+            val alarm = alarms.firstOrNull { it.id == id }
+            if (alarm == null) 9 else if (SmartWake.snoozeFits(alarm, Instant.now(), alarms, Repository.zone)) alarm.snoozeMinutes else 0
         }
     }
 

@@ -6,6 +6,13 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Smart wake is now a switch on an alarm. In a wake-up set it goes for the whole set, and can wake you before the first alarm.
+- With smart wake on, nothing rings after your last alarm, so that alarm can't be snoozed.
+- Turn on a bedtime reminder with smart wake. Its Start sleep button starts tracking.
+- Start sleep also works from Siri, Shortcuts and the Action button.
+
+## 1.0 (53), December 23, 2026
+
 - New: a Report back button at the top of every screen. Pick bug, crash, confusing or idea, say what happened, and add a screenshot if it helps. You see everything before it's sent.
 
 ## 1.0 (49), December 23, 2026

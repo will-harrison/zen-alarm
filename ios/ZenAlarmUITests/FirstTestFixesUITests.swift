@@ -204,4 +204,38 @@ final class FirstTestFixesUITests: XCTestCase {
         noError(within: 3)
         app.buttons["Cancel timer"].firstMatch.tap()
     }
+
+    /// 4.8: smart wake is turned on in an alarm, and Start sleep uses it.
+    func test7SmartWakeIsOnTheAlarmAndSleepUsesIt() {
+        open("Sleep")
+        XCTAssertTrue(app.buttons["Start sleep"].waitForExistence(timeout: 5))
+        XCTAssertTrue(text(containing: "turn on Smart wake in an alarm").exists)
+        open("Alarms")
+        app.buttons["New alarm"].tap()
+        app.buttons["AM"].firstMatch.tap()
+        let smart = app.switches["Smart wake"].firstMatch
+        for _ in 0..<6 where !smart.isHittable { app.swipeUp() }
+        XCTAssertEqual(smart.value as? String, "0")
+        smart.switches.firstMatch.tap()
+        app.swipeUp()
+        XCTAssertTrue(anything("Up to 30 min early").waitForExistence(timeout: 5))
+        let reminder = app.switches["Bedtime reminder"].firstMatch
+        for _ in 0..<3 where !reminder.isHittable { app.swipeUp() }
+        reminder.switches.firstMatch.tap()
+        let save = app.buttons["Save"].firstMatch
+        XCTAssertFalse(save.isEnabled, "saved a reminder with no AM or PM")
+        // The alarm's own AM and PM come first; the reminder's are the last ones.
+        var pm: XCUIElement { app.buttons.matching(identifier: "PM").allElementsBoundByIndex.last ?? app.buttons["PM"] }
+        for _ in 0..<3 where !pm.isHittable { app.swipeUp() }
+        pm.tap()
+        XCTAssertTrue(save.isEnabled)
+        shoot("Smart wake on an alarm")
+        save.tap()
+        noError(within: 4)
+        open("Sleep")
+        let plan = text(containing: "Wakes you in light sleep between 6:30")
+        XCTAssertTrue(plan.waitForExistence(timeout: 5))
+        XCTAssertFalse(plan.label.contains("PM"), plan.label)
+        shoot("Start sleep")
+    }
 }

@@ -13,6 +13,26 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D38
+**TestFlight's own feedback is collected by a job in the private reports repo** · 2026-12-23
+
+Every three hours a GitHub Actions job there files new TestFlight screenshots, notes and
+crash logs as issues, next to the ones from Report back.
+- **Why:** the job can write there with a token GitHub makes for each run, so only the App
+  Store Connect key has to be stored. Its logs are private too.
+- **Turned down:** a job in this repo, which would need a key to the private one and has
+  public logs. The report server, which would then hold an Apple key next to other apps.
+  Apple's webhooks, which need one more open address and still need the key to read the
+  feedback.
+
+### D37
+**The Sleep tab stays, for Start sleep and past nights** · 2026-12-23
+
+The wake time and smart wake moved into Alarms. Adjusts [D30](#d30).
+- **Why:** Start sleep has to be one tap from anywhere, and past nights and their graphs
+  need a home that isn't the crowded Alarms screen.
+- **Turned down:** putting both at the top of Alarms.
+
 ### D36
 **Reports go through a small service of our own to a private repo** · 2026-12-23
 

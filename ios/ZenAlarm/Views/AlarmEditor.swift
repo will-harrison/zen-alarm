@@ -58,6 +58,9 @@ struct AlarmEditor: View {
     @State private var wakeSetID: UUID?
     @State private var setName: String
     @State private var pinned: Bool
+    @State private var smartWake: Int?
+    @State private var reminds: Bool
+    @State private var bedtime: ClockTimeDraft
 
     init(original: AlarmSpec, isNew: Bool, setName: String, onSave: @escaping (AlarmSpec, String) -> Void) {
         self.original = original
@@ -82,6 +85,9 @@ struct AlarmEditor: View {
         _wakeSetID = State(initialValue: original.wakeSetID)
         _setName = State(initialValue: setName)
         _pinned = State(initialValue: original.pinned)
+        _smartWake = State(initialValue: original.smartWake)
+        _reminds = State(initialValue: original.bedtime != nil)
+        _bedtime = State(initialValue: original.bedtime.map { ClockTimeDraft($0) } ?? ClockTimeDraft(hour12: 10, minute: 30, meridiem: nil))
     }
 
     private var rule: RepeatRule {
@@ -109,6 +115,7 @@ struct AlarmEditor: View {
         guard let time = draft.resolved else { return nil }
         if case .weekly(let d) = rule, d.isEmpty { return nil }
         if wakeSetID != nil && WakeSet.cleanName(setName) == nil { return nil }
+        if smartWake != nil && reminds && bedtime.resolved == nil { return nil }
         var a = original
         a.time = time
         a.label = label
@@ -118,6 +125,8 @@ struct AlarmEditor: View {
         a.zen = zenOn ? ZenBuildUp(minutes: zenMinutes) : nil
         a.wakeSetID = wakeSetID
         a.pinned = pinned
+        a.smartWake = smartWake
+        a.bedtime = smartWake != nil && reminds ? bedtime.resolved : nil
         a.enabled = true
         a.silencedThrough = nil
         return a
@@ -192,7 +201,15 @@ struct AlarmEditor: View {
                         }
                         Text("New set").tag(UUID?.some(newSetID))
                     }
-                    .onChange(of: wakeSetID) { _, id in setName = id.flatMap { model.setNames[$0] } ?? "" }
+                    .onChange(of: wakeSetID) { _, id in
+                        setName = id.flatMap { model.setNames[$0] } ?? ""
+                        // Smart wake belongs to the set, so joining one takes over its setting.
+                        if let member = model.state.alarms.first(where: { $0.wakeSetID == id && id != nil && $0.id != original.id }) {
+                            smartWake = member.smartWake
+                            reminds = member.bedtime != nil
+                            if let saved = member.bedtime { bedtime = ClockTimeDraft(saved) }
+                        }
+                    }
                     if let id = wakeSetID {
                         TextField("Set name", text: $setName)
                         if WakeSet.cleanName(setName) == nil {
@@ -204,6 +221,23 @@ struct AlarmEditor: View {
                     }
                 } footer: {
                     Text("Stopping any alarm in a set silences the rest of the set for 4 hours. Snooze doesn't.")
+                }
+
+                Section {
+                    Toggle("Smart wake", isOn: Binding(get: { smartWake != nil }, set: { smartWake = $0 ? 30 : nil }))
+                    if let minutes = smartWake {
+                        Stepper(value: Binding(get: { minutes }, set: { smartWake = $0 }), in: 10...60, step: 5) {
+                            Text(monoNumbers: "Up to \(minutes) min early")
+                        }
+                        Toggle("Bedtime reminder", isOn: $reminds)
+                        if reminds { ExplicitTimePicker(draft: $bedtime) }
+                    }
+                } footer: {
+                    if smartWake != nil {
+                        Text((wakeSetID == nil ? "Rings early if you sleep lightly just before this alarm, once you've tapped Start sleep. The alarm can't be snoozed."
+                              : "Goes for the whole set. Rings early if you sleep lightly just before its first alarm, once you've tapped Start sleep. Nothing rings after its last alarm, snoozes included.")
+                             + (reminds ? " The reminder has a Start sleep button." : ""))
+                    }
                 }
 
                 Section {

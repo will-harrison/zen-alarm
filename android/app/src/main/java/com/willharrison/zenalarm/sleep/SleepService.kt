@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import com.willharrison.zenalarm.ZenApp
 import com.willharrison.zenalarm.core.SleepMinute
 import com.willharrison.zenalarm.core.SmartWake
+import com.willharrison.zenalarm.core.SmartWakePlan
 import com.willharrison.zenalarm.core.ZenCountdown
 import com.willharrison.zenalarm.data.Repository
 import com.willharrison.zenalarm.data.SleepNight
@@ -27,14 +28,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.time.Duration
 import java.time.Instant
 import kotlin.math.sqrt
 
 data class SleepLive(
     val start: Instant,
-    val target: Instant?,
-    val window: Duration,
+    val plan: SmartWakePlan?,       // what smart wake is waiting for
     val minutes: List<SleepMinute> = emptyList(),
     val smartWokeAt: Instant? = null,
 )
@@ -52,29 +51,23 @@ class SleepService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START -> start(
-                intent.getLongExtra(EXTRA_TARGET, 0L).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
-                Duration.ofMinutes(intent.getLongExtra(EXTRA_WINDOW_MIN, 30)),
-            )
+            ACTION_START -> start(planFor(intent.getStringExtra(EXTRA_PLAN)))
             ACTION_STOP -> stopTracking()
         }
         return START_STICKY
     }
 
     @SuppressLint("MissingPermission")   // checked by the UI before starting
-    private fun start(target: Instant?, window: Duration) {
+    private fun start(plan: SmartWakePlan?) {
         if (job != null) return
         val notification = NotificationCompat.Builder(this, ZenApp.CHANNEL_SLEEP)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("Sleep tracking")
-            .setContentText(target?.let { "Smart wake until " + java.time.LocalTime.ofInstant(it, Repository.zone) } ?: "Listening")
+            .setContentText(plan?.let { "Smart wake until " + java.time.LocalTime.ofInstant(it.first, Repository.zone) } ?: "Listening")
             .setOngoing(true)
             .build()
         ServiceCompat.startForeground(this, 7, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
-        _live.value = SleepLive(Instant.now(), target, window)
-
-        // Backstop: a real alarm at the target time.
-        if (target != null) addWakeCountdown(target, "Wake up")
+        _live.value = SleepLive(Instant.now(), plan)
 
         job = scope.launch {
             val rate = 16000
@@ -126,23 +119,22 @@ class SleepService : Service() {
 
     private fun onMinute(m: SleepMinute) {
         val s = _live.value ?: return
-        val updated = s.copy(minutes = s.minutes + m)
+        val now = Instant.now()
+        // Follow alarms that were moved or turned off since. Once the first one rings, smart wake is over.
+        val plan = s.plan?.let { if (now.isBefore(it.first)) planFor(it.id.toString()) else it }
+        val updated = s.copy(minutes = s.minutes + m, plan = plan)
         _live.value = updated
-        val target = s.target ?: return
-        if (s.smartWokeAt == null && SmartWake.shouldWake(updated.minutes, Instant.now(), target, s.window)) {
-            // Light sleep inside the window: a short Zen build-up, then the alarm.
-            val ring = SmartWake.ringTime(Instant.now(), target)
-            _live.value = updated.copy(smartWokeAt = ring)
-            Repository.update { st -> st.copy(countdowns = st.countdowns.filter { it.label != "Wake up" }) }
-            addWakeCountdown(ring, "Wake up · light sleep", buildUpFrom = Instant.now())
+        if (plan == null || s.smartWokeAt != null || !SmartWake.shouldWake(updated.minutes, now, plan.first, plan.window)) return
+        // Light sleep inside the window: a short Zen build-up, then an early alarm. The alarms themselves stay as they're set.
+        val ring = SmartWake.ringTime(now, plan.first)
+        _live.value = updated.copy(smartWokeAt = ring)
+        if (ring.isBefore(plan.first)) Repository.update { st ->
+            st.copy(countdowns = st.countdowns + ZenCountdown(label = "Wake up · light sleep", start = now, end = ring))
         }
     }
 
-    private fun addWakeCountdown(at: Instant, label: String, buildUpFrom: Instant = at.minusSeconds(1)) {
-        Repository.update { st ->
-            st.copy(countdowns = st.countdowns + ZenCountdown(label = label, start = buildUpFrom, end = at))
-        }
-    }
+    private fun planFor(id: String?) =
+        SmartWake.plans(Repository.state.value.alarms, Instant.now(), Repository.zone).firstOrNull { it.id.toString() == id }
 
     private fun stopTracking() {
         job?.cancel()
@@ -168,17 +160,15 @@ class SleepService : Service() {
     companion object {
         const val ACTION_START = "com.willharrison.zenalarm.SLEEP_START"
         const val ACTION_STOP = "com.willharrison.zenalarm.SLEEP_STOP"
-        const val EXTRA_TARGET = "target"
-        const val EXTRA_WINDOW_MIN = "window"
+        const val EXTRA_PLAN = "plan"
 
         private val _live = MutableStateFlow<SleepLive?>(null)
         val live: StateFlow<SleepLive?> get() = _live
 
-        fun start(context: Context, target: Instant?, windowMinutes: Long) {
+        fun start(context: Context, plan: SmartWakePlan?) {
             ContextCompat.startForegroundService(context, Intent(context, SleepService::class.java)
                 .setAction(ACTION_START)
-                .putExtra(EXTRA_TARGET, target?.toEpochMilli() ?: 0L)
-                .putExtra(EXTRA_WINDOW_MIN, windowMinutes))
+                .putExtra(EXTRA_PLAN, plan?.id?.toString()))
         }
 
         fun stop(context: Context) {
