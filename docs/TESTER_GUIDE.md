@@ -34,11 +34,20 @@ If you had alarms before an update, check they're all still there.
 
 Please keep a second alarm in another app while you test.
 
-Tell me anything that confused you, even small things.
+Tell me anything that confused you, even small things. Report back, at the top of every screen, is the quickest way.
 
 ## How to send feedback
 
-With a picture, from the screen where it happened:
+In ZenAlarm, which is the quickest:
+
+1. Tap Report back, the speech bubble at the top of any screen.
+2. Pick Bug, Crash, Confusing or Idea, and say what happened.
+3. To show a screen, tap Take a screenshot, go to that screen, tap Take picture, then Use. Tap Redo to try again.
+4. Check what will be sent, then tap Send.
+
+Your app version, iOS version and device model go along with it. Your name and email don't, unless you type them. If it can't be sent, it stays on your phone so you can try again.
+
+Through TestFlight, which also works when ZenAlarm won't open. With a picture, from the screen where it happened:
 
 1. Take a screenshot in ZenAlarm.
 2. Tap the small picture in the corner, then Done.

@@ -8,6 +8,14 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Report back on iPhone and iPad: a button on every screen sends a bug, crash, confusing
+  spot or idea, with a screenshot if wanted. A small service in `report-service/` checks
+  that each report comes from the app and files it as an issue in a private repo.
+  ([#15](https://github.com/will-harrison/zen-alarm/pull/15), [D35](decisions/README.md#d35),
+  [plan and threat model](report-back.md))
+
+## 1.0 (43), December 23, 2026
+
 - TestFlight shows what changed in each build, sent from the build notes after every
   upload. If sending fails, the build still goes out and the run shows the failure. ([D33](decisions/README.md#d33))
 - Added a [docs](README.md) folder with a tester guide, the build notes, this change log

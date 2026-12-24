@@ -23,12 +23,12 @@ ZenAlarm ──TLS──▶ Traefik ──▶ report-service ──GitHub API─
 
 | Question | Choice | Why, and what was turned down |
 |---|---|---|
-| Where do reports land? | Issues in a **separate private repo**, `zen-alarm-reports` | This repo is public, so issues here would publish testers' words and screenshots. Making this repo private would end its free cloud Mac minutes. |
+| Where do reports land? | Issues in a **separate private repo**, `zen-alarm-reports` | This repo is public, so issues here would publish testers' words and screenshots. Making this repo private would end its free build time. |
 | A gist instead of a server? | No | Writing a gist needs a GitHub key inside the app, where anyone can take it out. A "secret" gist opens for anyone with its link. |
 | Who writes to GitHub? | A **GitHub App** installed on `zen-alarm-reports` only: Issues and Contents, read and write | Its tokens last an hour and reach nothing else. A personal token would file reports under Will's own name, so they'd look like his words and wouldn't notify him. |
 | Where do screenshots live? | Files in the same private repo | GitHub's API can't attach files to issues. Nothing is kept on the server, so it needs no picture address, sign-in or cleanup. Removing one for good means removing it from the repo's history too. |
 | How is the app proven real? | One App Attest attestation **per report**, over the whole report | Apple suggests one key per device plus signed requests. That needs a stored device identifier and a second code path; this needs neither, and reports can't be linked to a device. Upgrade if one device ever has to be blocked. |
-| Post through what? | Its own container on the Hostinger server, behind the Traefik already there | Traefik runs on the host's network, so the container joins no network of the other apps. |
+| Post through what? | Its own container on a server that already runs Traefik | Traefik runs on the host's network, so the container joins no network of the other apps. |
 | Crash details? | The form asks what the tester was doing; the crash log comes from TestFlight | TestFlight already collects symbolicated crash logs, and the TestFlight import (next change) files them in the same repo. A log gathered in the app would arrive as bare addresses. |
 
 ## What is sent

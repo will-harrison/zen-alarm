@@ -6,6 +6,10 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New: a Report back button at the top of every screen. Pick bug, crash, confusing or idea, say what happened, and add a screenshot if it helps. You see everything before it's sent.
+
+## 1.0 (43), December 23, 2026
+
 - You can now read what changed in each build right here in TestFlight.
 
 Also new since build 27:
