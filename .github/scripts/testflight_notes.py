@@ -1,4 +1,5 @@
-"""Puts a build's notes from BUILD_NOTES.md into TestFlight's "What to Test".
+"""Puts a build's notes into TestFlight's "What to Test": its section of docs/BUILD_NOTES.md,
+then "What to try" from docs/TESTER_GUIDE.md.
 
 Usage: testflight_notes.py BUILD_NUMBER
 Needs ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_P8 or ASC_KEY_P8_BASE64.
@@ -19,22 +20,30 @@ import urllib.request
 API = "https://api.appstoreconnect.apple.com/v1/"
 BUNDLE_ID = "com.willharrison.zenalarm"
 LOCALE = "en-US"
-NOTES_FILE = os.path.join(os.path.dirname(__file__), "../../BUILD_NOTES.md")
+DOCS = os.path.join(os.path.dirname(__file__), "../../docs")
 BUILD_IN_HEADING = re.compile(r"\((\d+)\)")
 WAIT_MINUTES = 45
 
 
+def read_docs():
+    texts = []
+    for name in ("BUILD_NOTES.md", "TESTER_GUIDE.md"):  # build notes first: a new build takes the top section
+        with open(os.path.join(DOCS, name), encoding="utf-8") as f:
+            texts.append(f.read())
+    return "\n".join(texts)
+
+
 def sections(log):
     """(heading, text) for each "## " section, top first."""
-    parts = re.split(r"^## (.+)$", log, flags=re.M)[1:]
-    return [(h.strip(), t.strip()) for h, t in zip(parts[::2], parts[1::2])]
+    parts = re.split(r"^(##?) (.+)$", log, flags=re.M)[1:]
+    return [(h.strip(), t.strip()) for level, h, t in zip(parts[::3], parts[1::3], parts[2::3]) if level == "##"]
 
 
 def notes_for(log, build):
     """The section headed with this build number, or the top one for a new build, plus "What to try"."""
     found = sections(log)
     if not found:
-        raise ValueError("BUILD_NOTES.md has no sections")
+        raise ValueError("The build notes have no sections")
     heading, text = next((s for s in found if f"({build})" in s[0]), found[0])
     if not text:
         raise ValueError(f"The section '{heading}' is empty")
@@ -112,7 +121,6 @@ def send(build, text):
 
 if __name__ == "__main__":
     build_number = sys.argv[1]
-    with open(NOTES_FILE, encoding="utf-8") as notes_file:
-        notes = notes_for(notes_file.read(), build_number)
+    notes = notes_for(read_docs(), build_number)
     send(build_number, notes)
     print(f"What to Test for build {build_number}:\n\n{notes}")

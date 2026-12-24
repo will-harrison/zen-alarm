@@ -1,6 +1,6 @@
 # Decision log
 
-What was decided for ZenAlarm and why, newest first. The [change log](../../CHANGELOG.md)
+What was decided for ZenAlarm and why, newest first. The [change log](../CHANGELOG.md)
 points here by number. A decision can be listed before it's built: the change log says
 when it shipped. A new decision takes the next number and goes at the top. When one
 replaces another, the old entry stays and says so. A decision that needs more room gets
@@ -16,18 +16,18 @@ reached `main`.
 ### D34
 **What testers read is updated with every merge** · 2026-12-23
 
-`BUILD_NOTES.md` is the one source for the build notes, the things to try and the app's
-description. A check stops an app change that leaves it out. A change testers wouldn't
+The build notes and the tester guide are the one source for what testers read, in
+TestFlight too. A check stops an app change that leaves it out. A change testers wouldn't
 notice says so in its commit message.
 - **Why:** testers should never read about an app that has moved on.
 - **Turned down:** a line for every merge even when nothing changes, which would bury the
   notes that matter.
 
 ### D33
-**Three logs, and build notes that go to TestFlight by themselves** · 2026-12-23
+**Three logs and a tester guide in `docs/`, and build notes that go to TestFlight by themselves** · 2026-12-23
 
 Decisions live here, the full history in `CHANGELOG.md`, and short notes for users in
-`BUILD_NOTES.md`. Each upload puts its notes in TestFlight's "What to Test".
+`BUILD_NOTES.md`, next to a tester guide. Each upload puts its notes in TestFlight's "What to Test".
 - **Why:** testers need a few plain lines, and future work needs the reasons.
 - **Turned down:** one file for everyone, which is too long for testers. Letting the
   workflow write build numbers back into the logs, which needs write access to `main`.

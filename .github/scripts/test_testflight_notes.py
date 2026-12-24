@@ -49,6 +49,9 @@ class NotesFor(unittest.TestCase):
         self.assertEqual(tn.notes_for(log, "28"), "- New thing\n\nSet an alarm.")
         self.assertEqual(tn.notes_for(log, "27"), "- Same app\n\nSet an alarm.")
 
+    def test_the_next_files_introduction_is_left_out(self):
+        self.assertEqual(tn.notes_for("# Notes\n\n## Next build\n- New\n\n# Guide\n\nIntro\n", "1"), "- New")
+
     def test_the_limit_counts_what_to_try(self):
         with self.assertRaises(ValueError):
             tn.notes_for(f"## Next build\n{'a' * 3000}\n## What to try\n{'a' * 1000}\n", "1")
@@ -61,9 +64,9 @@ class NotesFor(unittest.TestCase):
         text = '$(touch /tmp/x); "quotes" \\ $HOME'
         self.assertEqual(tn.notes_for(f"## Next build\n{text}\n", "1"), text)
 
-    def test_every_section_in_the_real_file_can_be_sent(self):
-        with open(tn.NOTES_FILE, encoding="utf-8") as f:
-            log = f.read()
+    def test_every_section_in_the_real_files_can_be_sent(self):
+        log = tn.read_docs()
+        self.assertIn("What to try", dict(tn.sections(log)))
         for heading, _ in tn.sections(log):
             build = tn.BUILD_IN_HEADING.search(heading)
             with self.subTest(heading):

@@ -1,0 +1,51 @@
+# Tester guide
+
+For anyone testing ZenAlarm with TestFlight. What changed in each build is in the
+[build notes](BUILD_NOTES.md).
+
+## About the app
+
+ZenAlarm is an alarm clock, timer and sleep tracker for iPhone and iPad.
+
+Alarms: you always pick AM or PM yourself, and the app tells you exactly when the alarm will ring. Skip a holiday without turning the alarm off. Put several wake-up alarms in a set, and stopping one quiets the rest of the set.
+
+Timers: set a length, or an end time such as 10:00 AM.
+
+Zen: a chime that repeats sooner and sooner until your deadline, instead of one loud alarm.
+
+Sleep: listens overnight for snoring, breathing and movement, and can wake you at a lighter moment before your set time. Sound is analyzed on your device. It is never recorded or uploaded.
+
+World: clocks for any place you can name.
+
+This is an early test version, so please keep a second alarm set in another app for anything important. It needs iOS or iPadOS 26.1 or later.
+
+## What to try
+
+Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
+
+- Set an alarm a few minutes ahead, turn on silent mode and lock your phone. Did it ring on time?
+- Set a repeating alarm and skip one day. Is it clear when it will ring again?
+- Start a timer, pause it, then resume. Does the end time make sense?
+- Start a 10-minute Zen countdown. How does the build-up sound?
+- If you're up for it, track a night's sleep with your phone plugged in near the bed. Did smart wake ring at or before your set time?
+
+Please keep a second alarm in another app while you test.
+
+Tell me anything that confused you, even small things.
+
+## How to send feedback
+
+With a picture, from the screen where it happened:
+
+1. Take a screenshot in ZenAlarm.
+2. Tap the small picture in the corner, then Done.
+3. Tap Share Beta Feedback.
+4. Type what happened and what you expected, then tap Submit.
+
+Without a picture:
+
+1. Open the TestFlight app and choose ZenAlarm.
+2. Tap Send Beta Feedback, then Don't Include Screenshot.
+3. Type your feedback, then tap Submit.
+
+Apple passes it on with some details about your device.

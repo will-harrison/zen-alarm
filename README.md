@@ -3,9 +3,8 @@
 A replacement for Apple's Clock app: alarms, timers and a world clock, plus a
 Zen-style progressive alarm (chimes that speed up toward a deadline at any
 time scale) and overnight sleep tracking with smart wake. See [SPEC.md](SPEC.md)
-for every rule and the gripe it fixes, [CHANGELOG.md](CHANGELOG.md) for what changed,
-[BUILD_NOTES.md](BUILD_NOTES.md) for the short version testers see, and the
-[decision log](docs/decisions/README.md) for why.
+for every rule and the gripe it fixes, and [docs](docs/README.md) for the tester guide,
+build notes, change log and decision log.
 
 | | iOS (priority) | Android |
 |---|---|---|
@@ -43,7 +42,7 @@ step below works in Safari on an iPad or iPhone. Your device needs iOS or iPadOS
      (A base64 copy in `ASC_KEY_P8_BASE64` also works.)
 7. **Run it**: Actions → iOS → Run workflow (TestFlight checked). After that,
    every push to `main` that touches `ios/` uploads a new build by itself, then puts the
-   newest notes from `BUILD_NOTES.md` in TestFlight's "What to Test". If only that last job
+   newest notes from `docs/` in TestFlight's "What to Test". If only that last job
    fails, open the run and choose Re-run failed jobs. It won't upload again.
 8. **Add yourself as a tester**: App Store Connect → ZenAlarm → TestFlight →
    Internal Testing → + → new group, add yourself, and turn on automatic
@@ -56,7 +55,7 @@ failing. Every push also builds and tests the iOS app on a simulator, which need
 no Apple account.
 
 On the App Store, every version after the first needs "What's New" text, up to 4000
-characters. It can come from the same `BUILD_NOTES.md` sections, joined since the last
+characters. It can come from the same `docs/BUILD_NOTES.md` sections, joined since the last
 release. Nothing sends it yet.
 
 ## Android

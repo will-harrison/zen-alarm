@@ -116,7 +116,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Fill in "What to Test" from BUILD_NOTES.md
+      - name: Fill in "What to Test" from docs/
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
