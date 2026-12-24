@@ -1,0 +1,209 @@
+import Foundation
+
+public enum RepeatRule: Codable, Hashable, Sendable {
+    /// Rings once on a specific day (any date, not just the next 24 hours).
+    case once(DayKey)
+    /// Weekdays use Calendar numbering: 1 = Sunday ... 7 = Saturday.
+    case weekly(Set<Int>)
+
+    public static let weekdays: Set<Int> = [2, 3, 4, 5, 6]
+    public static let weekends: Set<Int> = [1, 7]
+    public static let everyDay: Set<Int> = Set(1...7)
+
+    public enum Preset: String, CaseIterable, Sendable {
+        case once = "Once", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day", custom = "Custom"
+    }
+
+    public var preset: Preset {
+        switch self {
+        case .once: return .once
+        case .weekly(let d) where d == Self.weekdays: return .weekdays
+        case .weekly(let d) where d == Self.weekends: return .weekends
+        case .weekly(let d) where d == Self.everyDay: return .everyDay
+        case .weekly: return .custom
+        }
+    }
+
+    public func summary(calendar: Calendar) -> String {
+        switch self {
+        case .once(let day):
+            return Format.dayLabel(day.startOfDay(calendar: calendar), calendar: calendar)
+        case .weekly(let days):
+            switch preset {
+            case .weekdays, .weekends, .everyDay: return preset.rawValue
+            default:
+                let names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+                // Show Monday first, the way people read a week.
+                return [2, 3, 4, 5, 6, 7, 1].filter(days.contains).map { names[$0 - 1] }.joined(separator: ", ")
+            }
+        }
+    }
+
+    public var isRepeating: Bool { if case .weekly = self { return true } else { return false } }
+}
+
+/// Optional Zen build-up before a regular alarm.
+public struct ZenBuildUp: Codable, Hashable, Sendable {
+    public var minutes: Int
+    public var steepness: Double
+    public init(minutes: Int = 10, steepness: Double = ZenCurve.golden) {
+        self.minutes = minutes
+        self.steepness = steepness
+    }
+}
+
+public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var label: String
+    public var time: ClockTime
+    public var rule: RepeatRule
+    public var enabled: Bool
+    /// 0 = no snooze.
+    public var snoozeMinutes: Int
+    public var skipDays: Set<DayKey>
+    /// Alarms sharing a wakeSetID form a wake-up set: stopping one silences the rest.
+    public var wakeSetID: UUID?
+    public var zen: ZenBuildUp?
+    public var sound: String
+    public var pinned: Bool
+    public var lastUsed: Date
+    /// Rings at or before this moment are silenced ("I'm up" in a wake-up set).
+    public var silencedThrough: Date?
+
+    public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule,
+                enabled: Bool = true, snoozeMinutes: Int = 10, skipDays: Set<DayKey> = [],
+                wakeSetID: UUID? = nil, zen: ZenBuildUp? = nil, sound: String = "zen-chime.wav",
+                pinned: Bool = false, lastUsed: Date = Date()) {
+        self.id = id; self.label = label; self.time = time; self.rule = rule
+        self.enabled = enabled; self.snoozeMinutes = snoozeMinutes; self.skipDays = skipDays
+        self.wakeSetID = wakeSetID; self.zen = zen; self.sound = sound
+        self.pinned = pinned; self.lastUsed = lastUsed
+        self.silencedThrough = nil
+    }
+
+    public var displayLabel: String { label.isEmpty ? "Alarm" : label }
+
+    /// Fingerprint of everything that changes what gets scheduled with the OS.
+    /// An edit produces a new fingerprint, so stale OS alarms get replaced.
+    public var scheduleFingerprint: String {
+        let rulePart: String
+        switch rule {
+        case .once(let d): rulePart = "once:\(d)"
+        case .weekly(let s): rulePart = "wk:" + s.sorted().map(String.init).joined(separator: ",")
+        }
+        return "\(id.uuidString)|\(time.hour24):\(time.minute)|\(rulePart)|snz\(snoozeMinutes)|\(label)|\(sound)"
+    }
+}
+
+/// What the OS should have scheduled for one alarm.
+public enum SchedulePlan: Equatable, Sendable {
+    case none
+    /// System weekly repeat. Robust even if the app is never opened.
+    case weekly(hour: Int, minute: Int, weekdays: [Int])
+    /// Individual dates (needed for skips and wake-up sets).
+    case dates([Date])
+}
+
+public enum Planner {
+    public static let horizonDays = 21
+
+    /// Ring times from `now` (exclusive) through `horizonDays`, skips removed.
+    public static func occurrences(of alarm: AlarmSpec, after now: Date, calendar: Calendar,
+                                   horizonDays: Int = horizonDays, includeSkipped: Bool = false) -> [Date] {
+        let cutoff = max(now, includeSkipped ? now : (alarm.silencedThrough ?? now))
+        let today = DayKey(now, calendar: calendar)
+        switch alarm.rule {
+        case .once(let day):
+            guard let d = day.date(at: alarm.time, calendar: calendar), d > cutoff else { return [] }
+            return [d]
+        case .weekly(let days):
+            guard !days.isEmpty else { return [] }
+            return (0...horizonDays).compactMap { offset -> Date? in
+                let day = today.adding(days: offset, calendar: calendar)
+                guard days.contains(day.weekday(calendar: calendar)) else { return nil }
+                if !includeSkipped && alarm.skipDays.contains(day) { return nil }
+                guard let d = day.date(at: alarm.time, calendar: calendar), d > cutoff else { return nil }
+                return d
+            }
+        }
+    }
+
+    public static func nextRing(of alarm: AlarmSpec, after now: Date, calendar: Calendar) -> Date? {
+        guard alarm.enabled else { return nil }
+        if case .once = alarm.rule { return occurrences(of: alarm, after: now, calendar: calendar).first }
+        // Look far enough ahead to get past long skip ranges.
+        return occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 400).first
+    }
+
+    public static func plan(for alarm: AlarmSpec, now: Date, calendar: Calendar) -> SchedulePlan {
+        guard alarm.enabled else { return .none }
+        switch alarm.rule {
+        case .once:
+            let o = occurrences(of: alarm, after: now, calendar: calendar)
+            return o.isEmpty ? .none : .dates(o)
+        case .weekly(let days):
+            let today = DayKey(now, calendar: calendar)
+            let horizonEnd = today.adding(days: horizonDays, calendar: calendar)
+            let skipsAhead = alarm.skipDays.contains { $0 >= today && $0 <= horizonEnd }
+            let silenced = (alarm.silencedThrough ?? .distantPast) > now
+            if alarm.wakeSetID == nil && !skipsAhead && !silenced {
+                return .weekly(hour: alarm.time.hour24, minute: alarm.time.minute, weekdays: days.sorted())
+            }
+            return .dates(occurrences(of: alarm, after: now, calendar: calendar))
+        }
+    }
+
+    /// "Skipping Thu, Dec 24 · resumes Mon, Dec 28", or nil when nothing is skipped soon.
+    public static func skipStatus(of alarm: AlarmSpec, now: Date, calendar: Calendar) -> String? {
+        guard alarm.enabled, alarm.rule.isRepeating else { return nil }
+        let all = occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 400, includeSkipped: true)
+        guard let first = all.first else { return nil }
+        let firstDay = DayKey(first, calendar: calendar)
+        guard alarm.skipDays.contains(firstDay) else { return nil }
+        let skipped = all.prefix { alarm.skipDays.contains(DayKey($0, calendar: calendar)) }
+        var text = "Skipping " + Format.dayLabel(first, calendar: calendar)
+        if skipped.count > 1 { text += " +\(skipped.count - 1) more" }
+        if let resume = all.dropFirst(skipped.count).first {
+            text += " · resumes " + Format.dayLabel(resume, calendar: calendar)
+        }
+        return text
+    }
+
+    /// Removes skip days that are already in the past.
+    public static func pruneSkips(_ alarm: inout AlarmSpec, now: Date, calendar: Calendar) {
+        let today = DayKey(now, calendar: calendar)
+        alarm.skipDays = alarm.skipDays.filter { $0 >= today }
+    }
+
+    /// The next ring day of a repeating alarm, for "Skip next".
+    public static func nextRingDay(of alarm: AlarmSpec, now: Date, calendar: Calendar) -> DayKey? {
+        nextRing(of: alarm, after: now, calendar: calendar).map { DayKey($0, calendar: calendar) }
+    }
+}
+
+public enum WakeSet {
+    public static let silenceWindow: TimeInterval = 4 * 3600
+
+    /// After an alarm in a wake-up set is stopped at `stoppedAt`, the ring times
+    /// of the other alarms in that set that should be silenced.
+    public static func ringsToSilence(stopped: AlarmSpec, stoppedAt: Date, all: [AlarmSpec],
+                                      calendar: Calendar) -> [(alarmID: UUID, ring: Date)] {
+        guard let set = stopped.wakeSetID else { return [] }
+        let end = stoppedAt.addingTimeInterval(silenceWindow)
+        return all.filter { $0.wakeSetID == set && $0.enabled && $0.id != stopped.id }
+            .flatMap { alarm in
+                Planner.occurrences(of: alarm, after: stoppedAt, calendar: calendar, horizonDays: 1)
+                    .filter { $0 <= end }
+                    .map { (alarm.id, $0) }
+            }
+    }
+}
+
+extension WakeSet {
+    /// "I'm up": silence every alarm in the set for the next 4 hours.
+    public static func imUp(setID: UUID, alarms: inout [AlarmSpec], now: Date) {
+        for i in alarms.indices where alarms[i].wakeSetID == setID {
+            alarms[i].silencedThrough = now.addingTimeInterval(silenceWindow)
+        }
+    }
+}

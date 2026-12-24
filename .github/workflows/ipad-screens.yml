@@ -1,0 +1,61 @@
+name: iPad preview screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ipad-preview]
+    paths: ["ipad/**", ".github/workflows/ipad-screens.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+      - name: Boot an iPad simulator
+        run: |
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS-26' in k for x in v if x['name'].startswith('iPad')))")
+          echo "SIM=$SIM" >> $GITHUB_ENV
+          xcrun simctl boot "$SIM"
+          xcrun simctl bootstatus "$SIM" -b
+      - name: Build the Playgrounds app for the simulator
+        working-directory: ipad/ZenAlarm.swiftpm
+        run: xcodebuild build -scheme ZenAlarm -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Launch and take screenshots (light and dark)
+        run: |
+          mkdir -p shots
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -name "*.app" -maxdepth 2 | head -1)
+          echo "App: $APP"
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          xcrun simctl install "$SIM" "$APP"
+          xcrun simctl privacy "$SIM" grant notifications "$BID" || true
+          for mode in light dark; do
+            xcrun simctl ui "$SIM" appearance $mode
+            xcrun simctl terminate "$SIM" "$BID" || true
+            xcrun simctl launch "$SIM" "$BID"
+            sleep 12
+            xcrun simctl io "$SIM" screenshot "shots/$mode.png"
+          done
+          xcrun simctl spawn "$SIM" launchctl list | grep -i zenalarm > shots/process.txt || echo "app process not running" > shots/process.txt
+          xcrun simctl spawn "$SIM" log show --last 3m --style compact --predicate 'process CONTAINS "ZenAlarm" OR eventMessage CONTAINS "ZenAlarm"' > shots/log.txt || true
+          cp -R ~/Library/Logs/DiagnosticReports shots/crashes 2>/dev/null || true
+      - name: Print app status and log tail
+        if: always()
+        run: cat shots/process.txt; tail -40 shots/log.txt || true; ls -R shots/crashes 2>/dev/null | head || true
+      - name: Publish screenshots to the ipad-screens-output branch
+        if: always()
+        run: |
+          cd shots
+          git init -q -b ipad-screens-output
+          git add .
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ipad-screens-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ipad-screens
+          path: shots
