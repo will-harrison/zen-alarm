@@ -64,7 +64,8 @@ testing. [Apple explains it here](https://www.apple.com/legal/privacy/data/en/te
 
 ## Contact
 
-CONTACT ADDRESS TO COME
+Email [zenalarm.app@gmail.com](mailto:zenalarm.app@gmail.com). I get your address and what you
+wrote, and use them only to help you. The mailbox is Google's, and Claude helps me read it.
 
 If ZenAlarm starts to handle your information differently, this page changes first. Its
 [history](https://github.com/will-harrison/zen-alarm/commits/main/docs/PRIVACY.md) shows
