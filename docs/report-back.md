@@ -29,7 +29,7 @@ ZenAlarm ──TLS──▶ Traefik ──▶ report-service ──GitHub API─
 | Where do screenshots live? | Files in the same private repo | GitHub's API can't attach files to issues. Nothing is kept on the server, so it needs no picture address, sign-in or cleanup. Removing one for good means removing it from the repo's history too. |
 | How is the app proven real? | One App Attest attestation **per report**, over the whole report | Apple suggests one key per device plus signed requests. That needs a stored device identifier and a second code path; this needs neither, and reports can't be linked to a device. Upgrade if one device ever has to be blocked. |
 | Post through what? | Its own container on a server that already runs Traefik | Traefik runs on the host's network, so the container joins no network of the other apps. |
-| Crash details? | The form asks what the tester was doing; the crash log comes from TestFlight | TestFlight already collects symbolicated crash logs, and the TestFlight import (next change) files them in the same repo. A log gathered in the app would arrive as bare addresses. |
+| Crash details? | The form asks what the tester was doing; the crash log comes from TestFlight | TestFlight already collects symbolicated crash logs, and the TestFlight import below files them in the same repo. A log gathered in the app would arrive as bare addresses. |
 
 ## What is sent
 
@@ -66,6 +66,32 @@ each has a test: a report with a used, old or missing challenge is accepted; one
 changed byte is accepted; an attestation for another app, from the development
 environment or under another root is accepted; a note escapes its block; location
 data survives in a picture; a failed send loses the draft.
+
+## TestFlight's own feedback
+
+Testers can also send feedback from TestFlight itself, and it offers to send a crash log
+after a crash. A job in `zen-alarm-reports` asks Apple for both every three hours and files
+what is new, labeled `testflight`, and `crash` too for crashes.
+
+- The code is in this repo, `report-service/src/testflight.ts`. The job downloads `main` and
+  runs that, so a change to it goes through review here.
+- The first line of each issue holds Apple's ID for the feedback. The job reads all issues,
+  open and closed, and files only IDs it doesn't find. Nothing else is stored.
+- One piece that fails is left for the next run, and the run is marked failed so GitHub
+  sends an email about it.
+
+| Threat | Answer | Left over |
+|---|---|---|
+| The Apple key leaks | It is a secret of the private repo, only the last step of the job gets it, and it's a separate key with the Developer role, the lowest that can read feedback | That role can also upload builds. Revoke it in App Store Connect |
+| The report server is broken into and its GitHub key used to steal the Apple key | That key can't change workflows, and the job runs no file from the repo it can write to | |
+| A tester's name or email ends up in an issue | The job never asks Apple for them | A tester can type them, or show them in a picture |
+| Text or pictures act inside GitHub | The same box, title rule and picture cleaning as Report back | |
+| A flood | 30 issues a run, oldest first | |
+
+*Claim: each piece of TestFlight feedback becomes exactly one issue, as inert as the ones from
+Report back.* Refuted if a second run files a piece again, if a tester can make the job skip
+someone's feedback, if one bad piece stops the rest, or if a failed read makes old feedback
+look new. Each has a test.
 
 ## Android, later
 

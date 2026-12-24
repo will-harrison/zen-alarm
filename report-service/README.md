@@ -23,3 +23,15 @@ and `./smoke.sh` try the real container behind a Traefik like the server's.
    the connection uses the post-quantum key exchange.
 
 To cut the service off, stop its project on the server, or delete the GitHub App's key.
+
+## TestFlight's own feedback
+
+`src/testflight.ts` files what testers send from TestFlight itself. It isn't part of the
+service: a GitHub Actions job in the reports repo runs it every three hours.
+
+1. In App Store Connect, make a Team API key with the **Developer** role, for this only.
+2. In the reports repo, add the secrets `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the
+   whole text of the `.p8` file).
+3. Copy `testflight-feedback.yml` to `.github/workflows/` there, and run it once by hand.
+
+To stop it, disable the workflow in the reports repo, or revoke the key.
