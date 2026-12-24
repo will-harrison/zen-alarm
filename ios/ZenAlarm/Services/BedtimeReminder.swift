@@ -8,7 +8,7 @@ enum BedtimeReminder {
     private static let category = "bedtime"
     private static let prefix = "bedtime|"
     /// Chimes may use 50 of the 64 notifications iOS keeps. The app refreshes these well before they run out.
-    private static let maxPending = 10
+    static let maxPending = 10
 
     static func registerButton() {
         // iOS lets the microphone start only while the app is on screen, so the button opens it.

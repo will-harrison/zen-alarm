@@ -35,12 +35,14 @@ struct PersistedState: Codable {
     var unreadable = false
     /// OS alarms the app can't read any more. They keep ringing until the user turns them off.
     var heldIDs: Set<UUID> = []
+    /// Whether to ask about alarms before a holiday. Nil until it's set: then it goes by the region.
+    var holidayReminder: Bool?
     /// This load dropped something. Not saved: it describes one load, not the data.
     var lostEntries = false
 
     enum CodingKeys: String, CodingKey {
         case alarms, timerRecents, activeTimers, countdowns, places, sleepSessions, snoozes, managedIDs
-        case wakeSetNames, unreadable, heldIDs
+        case wakeSetNames, unreadable, heldIDs, holidayReminder
     }
 }
 
@@ -120,6 +122,7 @@ final class AppModel {
         await AlarmScheduler.shared.sync(model: self, now: now)
         ChimeNotifications.sync(model: self, now: now)
         BedtimeReminder.sync(model: self, now: now)
+        HolidayReminder.sync(model: self, now: now)
         BackgroundRefresh.schedule()
     }
 
@@ -210,6 +213,28 @@ final class AppModel {
     func setSkips(_ id: UUID, _ days: Set<DayKey>) async {
         guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
         state.alarms[i].skipDays = days
+        await sync()
+    }
+
+    /// The day the skip screen is open for.
+    var skipping: DayKey?
+
+    func skip(_ skipped: Set<UUID>, of shown: [UUID], on day: DayKey) async {
+        DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms)
+        await sync()
+    }
+
+    /// From the holiday reminder. Tapped too late, there is nothing left to skip that day.
+    func openSkip(for day: DayKey) {
+        tab = .alarms
+        if !DaySkip.alarms(state.alarms, on: day, now: Date(), calendar: calendar).isEmpty { skipping = day }
+    }
+
+    /// The app only knows US holidays, so elsewhere it doesn't ask unless it's turned on.
+    var asksBeforeHolidays: Bool { state.holidayReminder ?? (Locale.current.region == .unitedStates) }
+
+    func askBeforeHolidays(_ on: Bool) async {
+        state.holidayReminder = on
         await sync()
     }
 

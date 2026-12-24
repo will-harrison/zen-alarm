@@ -48,7 +48,7 @@ struct SleepView: View {
                             }
                         }
                         if let plan {
-                            Text(monoNumbers: "Wakes you in light sleep between \(time(plan.first.addingTimeInterval(-plan.window))) and \(time(plan.first)). "
+                            Text(monoNumbers: "Wakes you in light sleep between \(time(plan.first.addingTimeInterval(-plan.window))) and \(Format.timeAndDay(plan.first, now: Date(), calendar: model.calendar)). "
                                  + (plan.last > plan.first ? "If not, your alarms ring as set, the last at \(time(plan.last))." : "If not, your alarm rings at \(time(plan.first))."),
                                  style: .footnote)
                                 .font(.zen(.footnote)).foregroundStyle(.secondary)

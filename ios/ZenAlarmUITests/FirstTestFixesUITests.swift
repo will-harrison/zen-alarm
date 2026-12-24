@@ -238,4 +238,61 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertFalse(plan.label.contains("PM"), plan.label)
         shoot("Start sleep")
     }
+
+    private func addDailyAlarm(set: String?) {
+        app.buttons["New alarm"].tap()
+        app.buttons["AM"].firstMatch.tap()
+        for _ in 0..<4 where !app.buttons["Every day"].isHittable { app.swipeUp() }
+        app.buttons["Every day"].tap()
+        if let set {
+            let picker = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Wake-up set'")).firstMatch
+            for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
+            picker.tap()
+            app.buttons[set].firstMatch.tap()
+        }
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["New alarm"].waitForExistence(timeout: 5))
+        noError(within: 2)
+    }
+
+    /// Section 4: one button skips the day, by set or alarm by alarm. After midnight it says "today".
+    func test8SkipTomorrow() {
+        addDailyAlarm(set: "Work")
+        addDailyAlarm(set: "Work")
+        addDailyAlarm(set: nil)
+        // The list opens at the top, where the button is.
+        let skip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Skip to'")).firstMatch
+        let skipping = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Skipping'")).firstMatch
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        shoot("Alarms with Skip tomorrow")
+        skip.tap()
+
+        // Everything starts ticked. Unticking the set leaves the others.
+        let set = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Whole set'")).firstMatch
+        XCTAssertTrue(set.waitForExistence(timeout: 5))
+        XCTAssertTrue(set.isSelected)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rings'")).firstMatch.exists)
+        shoot("Skip tomorrow, everything ticked")
+        set.tap()
+        XCTAssertFalse(set.isSelected)
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rings'")).count, 3)     // the set and its two alarms
+        shoot("Skip tomorrow, a set still rings")
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssertTrue(skipping.waitForExistence(timeout: 5))
+        XCTAssertTrue(skipping.label.contains(" of "), skipping.label)
+        noError(within: 4)          // its other days are scheduled one by one
+        XCTAssertTrue(text(containing: "· resumes ").exists)
+        shoot("Alarms with some skipped")
+
+        // Opened again it shows what was chosen, and unticking the rest undoes it.
+        skipping.tap()
+        XCTAssertTrue(set.waitForExistence(timeout: 5))
+        XCTAssertFalse(set.isSelected)
+        let ticked = app.buttons.matching(NSPredicate(format: "label CONTAINS ':' AND selected == true"))
+        for _ in 0..<5 where ticked.count > 0 { ticked.firstMatch.tap() }
+        XCTAssertTrue(app.staticTexts["Everything rings as usual."].exists)
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        noError(within: 4)
+    }
 }

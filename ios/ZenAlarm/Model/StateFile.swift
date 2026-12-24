@@ -68,6 +68,7 @@ extension PersistedState {
         wakeSetNames = read(.wakeSetNames, or: [:])
         unreadable = read(.unreadable, or: false)
         heldIDs = read(.heldIDs, or: [])
+        holidayReminder = read(.holidayReminder, or: nil)
         lostEntries = lost
     }
 }

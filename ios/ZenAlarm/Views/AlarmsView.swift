@@ -8,8 +8,11 @@ struct AlarmsView: View {
     @State private var skipping: AlarmSpec?
 
     var body: some View {
+        @Bindable var model = model
         let now = Date()
         let groups = AlarmList.groups(model.state.alarms, setNames: model.setNames, now: now, calendar: model.calendar)
+        let day = DaySkip.day(for: model.state.alarms, now: now, calendar: model.calendar)
+        let due = DaySkip.alarms(model.state.alarms, on: day, now: now, calendar: model.calendar)
         NavigationStack {
             List {
                 if model.state.unreadable {
@@ -30,6 +33,7 @@ struct AlarmsView: View {
                         Text(monoNumbers: "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .headline, semibold: true)
                             .font(.zen(.headline, semibold: true))
                             .foregroundStyle(ZenStyle.tint)
+                        if !due.isEmpty { DaySkipButton(day: day, alarms: due, now: now) }
                     }
                 }
 
@@ -89,6 +93,9 @@ struct AlarmsView: View {
             }
             .sheet(item: $skipping) { alarm in
                 SkipDaysSheet(alarm: alarm)
+            }
+            .sheet(item: $model.skipping) { day in
+                DaySkipSheet(day: day, alarms: DaySkip.alarms(model.state.alarms, on: day, now: Date(), calendar: model.calendar))
             }
         }
     }
