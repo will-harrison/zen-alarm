@@ -8,17 +8,21 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- On iPhone and iPad, anything that makes an alarm or timer quieter, later or gone takes a
+  1.5 second hold, and most of it can be undone. A full swipe no longer deletes or skips an alarm.
+  VoiceOver, Switch Control and a new Confirm with taps setting ask instead. ([#26](https://github.com/will-harrison/zen-alarm/pull/26), [D43](decisions/README.md#d43))
+- A silenced wake-up set has a Ring again button.
+- A new alarm always opens as one, with AM or PM left for you to choose.
+
+## 1.0 (77), December 24, 2026
+
 - Skip tomorrow on iPhone and iPad: one screen skips a day for every repeating alarm, by
   wake-up set or one by one. From midnight to 4 AM it offers the morning ahead. ([#25](https://github.com/will-harrison/zen-alarm/pull/25), [D40](decisions/README.md#d40))
 - A silent notification at 8:00 PM before a US holiday asks which alarms to skip. The dates
   are worked out on the device. ([D41](decisions/README.md#d41))
 - An alarm says tomorrow is skipped even when it rings once more today, and says when it
   rings next. Android too.
-- On iPhone and iPad, anything that makes an alarm or timer quieter, later or gone takes a
-  1.5 second hold, and most of it can be undone. A full swipe no longer deletes or skips an alarm.
-  VoiceOver, Switch Control and a new Confirm with taps setting ask instead. ([#26](https://github.com/will-harrison/zen-alarm/pull/26), [D43](decisions/README.md#d43))
-- A silenced wake-up set has a Ring again button.
-- A new alarm always opens as one, with AM or PM left for you to choose.
+- Swiping an alarm all the way right no longer skips it: tap Skip next.
 - Alarms are given to iOS soonest first, so if it takes no more, the furthest ones wait.
 - The Sleep screen says which day smart wake is for, when that isn't today.
 - A [privacy policy](PRIVACY.md), linked from the Sleep screen and from Report back.
