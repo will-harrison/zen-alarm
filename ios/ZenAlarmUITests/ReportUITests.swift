@@ -1,0 +1,102 @@
+import XCTest
+
+/// Report back, from the button to a send that can't work here: the simulator
+/// has no App Attest, so this also checks that a failed send keeps the draft.
+@MainActor
+final class ReportUITests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app.launch()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"]
+        for _ in 0..<2 where allow.waitForExistence(timeout: 4) { allow.tap() }
+    }
+
+    private func shoot(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private var report: XCUIElement { app.buttons["Report back"].firstMatch }
+    private var note: XCUIElement { app.descendants(matching: .any)["Report note"].firstMatch }
+
+    private func scroll(to element: XCUIElement) {
+        for _ in 0..<5 where !element.isHittable { app.swipeUp() }
+        XCTAssertTrue(element.isHittable, "\(element)")
+    }
+
+    func test1ButtonIsOnTheTitleRowOfEveryScreen() {
+        let tabs = app.tabBars.buttons.allElementsBoundByIndex.map(\.label)
+        XCTAssertGreaterThan(tabs.count, 1)
+        for tab in tabs {
+            app.tabBars.buttons[tab].firstMatch.tap()
+            let title = app.navigationBars.staticTexts[tab].firstMatch
+            XCTAssertTrue(title.waitForExistence(timeout: 5), tab)
+            XCTAssertTrue(report.isHittable, tab)
+            XCTAssertTrue((title.frame.minY...title.frame.maxY).contains(report.frame.midY), tab)
+        }
+        report.tap()
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        shoot("Report form")
+        app.buttons["Close"].tap()
+        XCTAssertTrue(report.waitForExistence(timeout: 5))
+        XCTAssertTrue(report.isHittable, "the app doesn't take touches after closing the form")
+    }
+
+    func test2ScreenshotOfAnotherScreenThenAFailedSendKeepsTheDraft() {
+        report.tap()
+        let send = app.buttons["Send"].firstMatch
+        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertFalse(send.isEnabled)
+        app.buttons["Confusing"].tap()
+        note.tap()
+        note.typeText("I can't find the timers")
+        XCTAssertTrue(send.isEnabled)
+
+        // The app under the panel still works, even with a sheet of its own open.
+        let take = app.buttons["Take a screenshot"].firstMatch
+        scroll(to: take)
+        take.tap()
+        let picture = app.buttons["Take picture"].firstMatch
+        XCTAssertTrue(picture.waitForExistence(timeout: 5))
+        app.tabBars.buttons["World"].firstMatch.tap()
+        app.buttons["Add place"].tap()
+        XCTAssertTrue(app.navigationBars.buttons["Cancel"].waitForExistence(timeout: 5))
+        shoot("Finding the screen")
+        picture.tap()
+
+        let use = app.buttons["Use"].firstMatch
+        XCTAssertTrue(use.waitForExistence(timeout: 5))
+        shoot("Use this screenshot")
+        app.buttons["Redo"].tap()
+        XCTAssertTrue(picture.waitForExistence(timeout: 5))
+        picture.tap()
+        XCTAssertTrue(use.waitForExistence(timeout: 5))
+        use.tap()
+        let chosen = app.images["The screenshot that will be sent"].firstMatch
+        for _ in 0..<5 where !chosen.exists { app.swipeUp() }
+        XCTAssertTrue(chosen.exists)
+        shoot("Report with a screenshot")
+
+        send.tap()
+        let kept = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'saved here'")).firstMatch
+        for _ in 0..<5 where !kept.waitForExistence(timeout: 5) { app.swipeDown() }
+        XCTAssertTrue(kept.exists)
+        shoot("Send failed")
+
+        // Still there after the app is closed and opened again.
+        app.terminate()
+        app.launch()
+        report.tap()
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        XCTAssertEqual(note.value as? String, "I can't find the timers")
+        let delete = app.buttons["Delete this draft"].firstMatch
+        scroll(to: delete)
+        delete.tap()
+        XCTAssertFalse(send.isEnabled)
+        app.buttons["Close"].tap()
+    }
+}

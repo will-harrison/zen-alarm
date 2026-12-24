@@ -15,7 +15,15 @@ Central. The Android app is in the same repo and isn't released yet.
 - A bedtime reminder with a Start sleep button, and a Start sleep action for Shortcuts, Siri
   and the Action button on iPhone. ([D28](decisions/README.md#d28))
 - If sleep can't start, the app says why, and you can try again. The alarms ring either way.
-- The Sleep tab stays, with past nights under Start sleep. ([D36](decisions/README.md#d36))
+- The Sleep tab stays, with past nights under Start sleep. ([D37](decisions/README.md#d37))
+
+## 1.0 (53), December 23, 2026
+
+- Report back on iPhone and iPad: a button on every screen sends a bug, crash, confusing
+  spot or idea, with a screenshot if wanted. A small service in `report-service/` checks
+  that each report comes from the app and files it as an issue in a private repo.
+  ([#15](https://github.com/will-harrison/zen-alarm/pull/15), [D36](decisions/README.md#d36),
+  [plan and threat model](report-back.md))
 
 ## 1.0 (49), December 23, 2026
 

@@ -13,13 +13,22 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
-### D36
+### D37
 **The Sleep tab stays, for Start sleep and past nights** · 2026-12-23
 
 The wake time and smart wake moved into Alarms. Adjusts [D30](#d30).
 - **Why:** Start sleep has to be one tap from anywhere, and past nights and their graphs
   need a home that isn't the crowded Alarms screen.
 - **Turned down:** putting both at the top of Alarms.
+
+### D36
+**Reports go through a small service of our own to a private repo** · 2026-12-23
+
+The app holds no key. Apple vouches for each report, and the service files it as an issue.
+The details are in [the plan and threat model](../report-back.md).
+- **Why:** this repo is public, and a key inside an app can be taken out.
+- **Turned down:** a gist, which needs a key in the app. Issues in this repo, which anyone
+  could read. Making this repo private, which ends its free build time.
 
 ### D35
 **A timer longer than a day rings as an alarm** · 2026-12-23

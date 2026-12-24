@@ -11,6 +11,10 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - Turn on a bedtime reminder with smart wake. Its Start sleep button starts tracking.
 - Start sleep also works from Siri, Shortcuts and the Action button.
 
+## 1.0 (53), December 23, 2026
+
+- New: a Report back button at the top of every screen. Pick bug, crash, confusing or idea, say what happened, and add a screenshot if it helps. You see everything before it's sent.
+
 ## 1.0 (49), December 23, 2026
 
 - Zen is now part of Timers. Turn on Zen build-up when you set a timer, and the chimes speed up until it rings. The Zen tab is gone.

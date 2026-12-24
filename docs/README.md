@@ -6,6 +6,7 @@
 | [Build notes](BUILD_NOTES.md) | Testers | What each TestFlight build changes, in a few lines |
 | [Change log](CHANGELOG.md) | Anyone working on the app | Every change, with its pull request and decision |
 | [Decision log](decisions/README.md) | Anyone working on the app | What was decided, why, and what was turned down |
+| [Report back](report-back.md) | Anyone working on the app | How testers' reports travel, and the threats it was built against |
 
 These are public. [AGENTS.md](../AGENTS.md) says when to update each one. Every product
 rule is in [SPEC.md](../SPEC.md).

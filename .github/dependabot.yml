@@ -26,3 +26,18 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  - package-ecosystem: npm
+    directory: /report-service
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      report-service:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /report-service
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

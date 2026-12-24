@@ -29,8 +29,7 @@ struct WorldClockView: View {
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
-            .zenScreenTitle("World")
-            .toolbar {
+            .zenScreenTitle("World") {
                 Button { adding = true } label: { Image(systemName: "plus") }
                     .accessibilityLabel("Add place")
             }
