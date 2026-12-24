@@ -11,6 +11,6 @@ RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /op
 COPY --from=packages /app/node_modules node_modules
 COPY package.json ./
 COPY src src
-RUN rm src/*.test.ts src/testing.ts src/testflight*.ts src/apple-example.json
+RUN rm src/*.test.ts src/testing.ts src/testflight.ts src/testflight-main.ts src/apple-example.json
 USER node
 CMD ["node", "src/main.ts"]
