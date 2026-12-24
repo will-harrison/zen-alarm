@@ -2,20 +2,24 @@
 
 For ZenAlarm on iPhone and iPad. Last updated December 24, 2026.
 
-ZenAlarm itself sends me nothing about you unless you press Send in Report back. It has no
-account, ads, analytics or tracking.
+ZenAlarm itself collects nothing about you except what you choose to send with Report back. It has
+no account, ads, analytics or tracking.
 
 ## What stays on your device
 
-Your alarms, timers, world clocks and last 30 nights of sleep are saved on your iPhone or
-iPad. I can't see them. If you back up your device, that backup can include them.
+I can't see any of this. If you back up your device, that backup can include it.
+
+- **Alarms, timers and world clocks:** saved so they can ring and show the time.
+- **Your last 30 nights of sleep:** when you started and stopped, when smart wake woke you, and
+  for each minute how much noise there was and whether ZenAlarm heard snoring or breathing.
+  The noise draws your graph and tells smart wake when you're sleeping lightly. The snoring is
+  counted and shown to you. Nothing uses the breathing yet.
 
 ## The microphone
 
 - ZenAlarm listens only after you allow it and start sleep, and stops when you stop it.
 - Sound is analyzed on your device as it's heard. It is never recorded or sent anywhere.
-- For each minute, ZenAlarm saves how much noise there was and whether it heard snoring or
-  breathing. It can't tell who made the sound.
+- It can't tell who made a sound, so other people in the room count too.
 - To take back permission, turn off the microphone for ZenAlarm in the Settings app. Your
   alarms still ring.
 
@@ -26,14 +30,16 @@ zone. ZenAlarm never asks for your location.
 
 ## Report back
 
-When you press Send, I get:
+When you press Send, I get only this:
 
-- the kind of report, what you wrote, and the screenshot if you added one
-- your ZenAlarm version, iOS version and device model, such as iPhone18,3
+- **The kind of report and what you wrote:** to know what happened or what you'd like.
+- **The screenshot, if you added one:** to see what you saw. It can show alarm names or sleep
+  data, so check it first.
+- **Your ZenAlarm version, iOS version and device model, such as iPhone18,3:** to find the
+  problem on the same setup.
 
-Your name and email aren't sent unless you type them or they show in the screenshot. A
-screenshot can show alarm names or sleep data, so check it first. I use reports only to fix
-and improve ZenAlarm.
+I use them only to fix and improve ZenAlarm. Your name and email aren't sent unless you type
+them or they show in the screenshot.
 
 These companies help carry or read a report:
 
@@ -52,7 +58,7 @@ Anthropic's terms, and may keep a copy for a while after I delete mine.
 If you test ZenAlarm through Apple's TestFlight, Apple collects crash logs, how the app is
 used and any feedback you send there, and shares them with me. If I invited you by email,
 that can include your name and email address. The only way to turn this off is to stop
-testing. [Apple explains it here](https://www.apple.com/legal/privacy/data/en/test-flight/).
+testing. I use it only to find and fix problems. [Apple explains it here](https://www.apple.com/legal/privacy/data/en/test-flight/).
 
 ## Keeping and deleting
 
