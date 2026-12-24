@@ -13,9 +13,6 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - If holding is hard, turn on Confirm with taps in Settings, under ZenAlarm.
 - If a wake-up set is silenced, tap Ring again to bring it back.
 - The Sleep screen says which day smart wake is for.
-
-## 1.0 (67), December 24, 2026
-
 - New: a privacy policy. It's on the Sleep screen, and in Report back under What gets sent.
 - Delete a night: swipe it left on the Sleep screen, then tap Delete.
 - Report back now says who gets your report before you send it.

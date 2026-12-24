@@ -206,6 +206,8 @@ struct AlarmRow: View {
             }
         }
         .opacity(alarm.enabled ? 1 : 0.6)
+        // The tap that opens the alarm would otherwise merge the switch into the row for VoiceOver.
+        .accessibilityElement(children: .contain)
     }
 }
 

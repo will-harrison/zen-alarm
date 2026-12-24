@@ -29,8 +29,10 @@ final class FumbleUITests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement) {
-        for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists, "\(element)")
+        _ = element.waitForExistence(timeout: 3)        // a change shows once it's saved
+        for _ in 0..<5 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
+        XCTAssertTrue(element.exists, "\(element) isn't in \(app.debugDescription)")
     }
 
     /// A daily alarm at an hour no other test uses, so its row is easy to find.
@@ -216,10 +218,13 @@ final class FumbleUITests: XCTestCase {
         app.pickerWheels.element(boundBy: 2).adjust(toPickerWheelValue: "5 s")
         for _ in 0..<3 where !start.isHittable { app.swipeUp() }
         start.tap()
-        let snooze = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Snooze"].firstMatch
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let snooze = springboard.buttons["Snooze"].firstMatch
         try XCTSkipUnless(snooze.waitForExistence(timeout: 30), "this simulator shows no ringing alarm")
         shoot("Timer ringing")
-        snooze.tap()
+        // By position: XCTest treats the alarm as an interruption, and loses the button when it's asked to tap it.
+        springboard.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: snooze.frame.midX, dy: snooze.frame.midY)).tap()
         app.activate()
         app.tabBars.buttons["Alarms"].firstMatch.tap()
         let banner = app.buttons["Cancel snooze"].firstMatch
