@@ -44,7 +44,8 @@ struct AlarmEditor: View {
 
     let original: AlarmSpec
     let isNew: Bool
-    let onSave: (AlarmSpec) -> Void
+    /// The alarm, and the name for its wake-up set.
+    let onSave: (AlarmSpec, String) -> Void
 
     @State private var draft: ClockTimeDraft
     @State private var label: String
@@ -55,9 +56,10 @@ struct AlarmEditor: View {
     @State private var zenOn: Bool
     @State private var zenMinutes: Int
     @State private var wakeSetID: UUID?
+    @State private var setName: String
     @State private var pinned: Bool
 
-    init(original: AlarmSpec, isNew: Bool, onSave: @escaping (AlarmSpec) -> Void) {
+    init(original: AlarmSpec, isNew: Bool, setName: String, onSave: @escaping (AlarmSpec, String) -> Void) {
         self.original = original
         self.isNew = isNew
         self.onSave = onSave
@@ -78,6 +80,7 @@ struct AlarmEditor: View {
         _zenOn = State(initialValue: original.zen != nil)
         _zenMinutes = State(initialValue: original.zen?.minutes ?? 10)
         _wakeSetID = State(initialValue: original.wakeSetID)
+        _setName = State(initialValue: setName)
         _pinned = State(initialValue: original.pinned)
     }
 
@@ -105,6 +108,7 @@ struct AlarmEditor: View {
     private var result: AlarmSpec? {
         guard let time = draft.resolved else { return nil }
         if case .weekly(let d) = rule, d.isEmpty { return nil }
+        if wakeSetID != nil && WakeSet.cleanName(setName) == nil { return nil }
         var a = original
         a.time = time
         a.label = label
@@ -183,10 +187,20 @@ struct AlarmEditor: View {
                 Section {
                     Picker("Wake-up set", selection: $wakeSetID) {
                         Text("None").tag(UUID?.none)
-                        ForEach(model.wakeSets, id: \.self) { id in
-                            Text(monoNumbers: model.wakeSetName(id)).tag(UUID?.some(id))
+                        ForEach(model.setNames.sorted { $0.value.lowercased() < $1.value.lowercased() }, id: \.key) { id, name in
+                            Text(monoNumbers: name).tag(UUID?.some(id))
                         }
                         Text("New set").tag(UUID?.some(newSetID))
+                    }
+                    .onChange(of: wakeSetID) { _, id in setName = id.flatMap { model.setNames[$0] } ?? "" }
+                    if let id = wakeSetID {
+                        TextField("Set name", text: $setName)
+                        if WakeSet.cleanName(setName) == nil {
+                            Label("Name this set", systemImage: "pencil")
+                                .font(.zen(.footnote, semibold: true)).foregroundStyle(.orange)
+                        } else if WakeSet.assign(name: setName, to: id, names: model.setNames).id != id {
+                            Text("You already have a set with this name, so this alarm joins it.").font(.zen(.footnote))
+                        }
                     }
                 } footer: {
                     Text("Stopping any alarm in a set silences the rest of the set for 4 hours. Snooze doesn't.")
@@ -204,7 +218,7 @@ struct AlarmEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        if let a = result { onSave(a); dismiss() }
+                        if let a = result { onSave(a, setName); dismiss() }
                     }
                     .disabled(result == nil)
                 }

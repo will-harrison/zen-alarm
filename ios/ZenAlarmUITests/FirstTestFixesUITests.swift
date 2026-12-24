@@ -13,7 +13,7 @@ final class FirstTestFixesUITests: XCTestCase {
         app.launch()
         // First launch asks for alarms, then notifications.
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"]
-        while allow.waitForExistence(timeout: 4) { allow.tap() }
+        for _ in 0..<2 where allow.waitForExistence(timeout: 4) { allow.tap() }
     }
 
     private func shoot(_ name: String) {
@@ -78,7 +78,28 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["None"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["None"].isSelected)
         app.buttons["Cancel"].firstMatch.tap()
-        shoot("Alarms with one alarm")
+
+
+        // 4.4: a new set needs a name, then groups its alarms under it.
+        app.buttons["New alarm"].tap()
+        app.buttons["AM"].tap()
+        let save = app.buttons["Save"].firstMatch
+        let picker = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Wake-up set'")).firstMatch
+        for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
+        picker.tap()
+        app.buttons["New set"].tap()
+        XCTAssertFalse(save.isEnabled, "saved a set with no name")
+        let name = app.textFields["Set name"]
+        name.tap()
+        name.typeText("Work")
+        XCTAssertTrue(save.isEnabled)
+        shoot("Naming a wake-up set")
+        save.tap()
+        XCTAssertTrue(app.staticTexts["WORK"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["I'm up"].exists)
+        XCTAssertTrue(text(containing: "Next: ").exists)
+        XCTAssertLessThan(app.staticTexts["WORK"].frame.minY, text(containing: "No repeat").frame.minY)
+        shoot("Alarms grouped")
     }
 
     /// 1 and 3

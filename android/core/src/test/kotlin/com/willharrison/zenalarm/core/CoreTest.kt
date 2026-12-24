@@ -78,8 +78,8 @@ class CoreTest {
         val active = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY))
         val aged = AlarmList.ageOut(listOf(old, pinned, recent, active), now, zone)
         assertEquals(setOf(pinned.id, recent.id, active.id), aged.map { it.id }.toSet())
-        val g = AlarmList.groups(aged, now, zone)
-        assertEquals(listOf(active.id), g.active.map { it.id })
+        val g = AlarmList.groups(aged, emptyMap(), now, zone)
+        assertEquals(listOf(active.id), g.other.map { it.id })
         assertEquals(listOf(pinned.id, recent.id), g.recent.map { it.id })
     }
 
@@ -174,5 +174,43 @@ class CoreTest {
         assertEquals("No repeat", none.repeatSummary())
         assertEquals(at(2026, 12, 24, 7), Planner.nextRing(none, start, zone)!!.toInstant())
         assertFalse(AlarmList.ageOut(listOf(none), at(2026, 12, 24, 7, 1), zone).single().enabled)
+    }
+
+    private val work = UUID.randomUUID()
+    private val gym = UUID.randomUUID()
+    private fun alarm(h: Int, m: Int = 0, days: Set<DayOfWeek> = RepeatRule.WEEKDAYS, set: UUID? = null, enabled: Boolean = true) =
+        AlarmSpec(time = ClockTime.of24(h, m), rule = RepeatRule.Weekly(days), wakeSetId = set, enabled = enabled, lastUsed = start)
+
+    @Test fun groupsBySetThenRepeatDaysThenTime() {
+        val now = at(2026, 12, 23, 20)
+        val late = alarm(7, set = work)
+        val early = alarm(6, 30, set = work)
+        val weekend = alarm(5, days = RepeatRule.WEEKENDS, set = work)
+        val run = alarm(5, 30, RepeatRule.EVERY_DAY, gym)
+        val once = alarm(4).copy(rule = RepeatRule.Once(LocalDate.of(2026, 12, 26)))
+        val loose = alarm(9)
+        val off = alarm(3, set = gym, enabled = false)
+        val g = AlarmList.groups(listOf(once, weekend, loose, late, off, run, early), mapOf(work to "Work", gym to "gym"), now, zone)
+        assertEquals(listOf("gym", "Work"), g.sets.map { it.name })
+        assertEquals(listOf(listOf(run.id), listOf(early.id, late.id, weekend.id)), g.sets.map { s -> s.alarms.map { it.id } })
+        assertEquals(listOf(loose.id, once.id), g.other.map { it.id })
+        assertEquals(listOf(off.id), g.recent.map { it.id })
+        assertEquals(at(2026, 12, 24, 5, 30), g.next)
+        assertEquals("5:30 AM tomorrow", Format.timeAndDay(g.next!!, now, zone))
+        assertNull(AlarmList.groups(emptyList(), emptyMap(), now, zone).next)
+    }
+
+    @Test fun wakeSetNames() {
+        val other = UUID.randomUUID()
+        val alarms = listOf(alarm(6, 40, set = work), alarm(6, 30, set = work), alarm(6, 30, set = other))
+        assertEquals(setOf("Set from 6:30 AM", "Set from 6:30 AM 2"), WakeSet.names(alarms, emptyMap()).values.toSet())
+        assertEquals(mapOf(work to "Work", other to "Gym"), WakeSet.names(alarms, mapOf(work to "Work", other to "Gym", gym to "Old")))
+
+        val names = mapOf(work to "Work")
+        assertEquals(work to names, WakeSet.assign("  wORK ", gym, names))
+        assertEquals(work to mapOf(work to "Early shift"), WakeSet.assign(" Early shift ", work, names))
+        assertEquals(gym to mapOf(work to "Work", gym to "Gym"), WakeSet.assign("Gym", gym, names))
+        assertNull(WakeSet.cleanName(" \n "))
+        assertEquals(WakeSet.MAX_NAME_LENGTH, WakeSet.cleanName("a".repeat(500))!!.length)
     }
 }

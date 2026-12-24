@@ -113,6 +113,19 @@ data class AlarmSpec(
 
 object Format {
     private val dayFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
+    private val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+
+    /** "10:42 AM" today, "1:15 AM tomorrow", or "6:30 AM Mon, Dec 28". */
+    fun timeAndDay(at: Instant, now: Instant, zone: ZoneId): String {
+        val t = at.atZone(zone)
+        val days = java.time.temporal.ChronoUnit.DAYS.between(now.atZone(zone).toLocalDate(), t.toLocalDate())
+        val suffix = when {
+            days == 1L -> " tomorrow"
+            days > 1L -> " " + dayLabel(t.toLocalDate())
+            else -> ""
+        }
+        return t.format(timeFmt) + suffix
+    }
 
     fun dayLabel(date: LocalDate): String = date.format(dayFmt)
 
@@ -188,6 +201,33 @@ object WakeSet {
         return all.map { if (it.wakeSetId == set && it.id != stopped.id) it.copy(silencedThrough = now + SILENCE) else it }
     }
 
+    const val MAX_NAME_LENGTH = 40
+
+    /** The name to save, or null when nothing usable was typed. */
+    fun cleanName(name: String): String? = name.trim().take(MAX_NAME_LENGTH).ifEmpty { null }
+
+    /** Names (or renames) a set. A name another set already has joins that set instead. */
+    fun assign(name: String, id: UUID, names: Map<UUID, String>): Pair<UUID, Map<UUID, String>> {
+        val clean = cleanName(name) ?: return id to names
+        val used = names.entries.firstOrNull { it.key != id && it.value.lowercase() == clean.lowercase() }
+        return if (used != null) used.key to names else id to names + (id to clean)
+    }
+
+    /**
+     * Names for the sets that still have alarms. A set saved before names existed
+     * gets "Set from 6:30 AM", after its first alarm.
+     */
+    fun names(alarms: List<AlarmSpec>, keeping: Map<UUID, String>): Map<UUID, String> {
+        val sets = alarms.filter { it.wakeSetId != null }.groupBy { it.wakeSetId!! }
+        val result = keeping.filterKeys { it in sets }.toMutableMap()
+        for ((id, members) in sets) {
+            if (id in result) continue
+            val base = "Set from " + members.minBy { it.time.localTime }.time.display
+            result[id] = generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base $it" }.first { it !in result.values }
+        }
+        return result
+    }
+
     fun imUp(setId: UUID, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> =
         all.map { if (it.wakeSetId == setId) it.copy(silencedThrough = now + SILENCE) else it }
 }
@@ -195,15 +235,29 @@ object WakeSet {
 object AlarmList {
     const val RECENT_DAYS = 30L
 
-    data class Groups(val active: List<AlarmSpec>, val recent: List<AlarmSpec>)
+    data class SetGroup(val id: UUID, val name: String, val alarms: List<AlarmSpec>)
 
-    fun groups(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): Groups {
-        val active = alarms.filter { it.enabled }
-            .sortedBy { Planner.nextRing(it, now, zone)?.toInstant() ?: Instant.MAX }
+    /** next = the soonest ring of any alarm; other = enabled alarms with no wake-up set. */
+    data class Groups(val next: Instant?, val sets: List<SetGroup>, val other: List<AlarmSpec>, val recent: List<AlarmSpec>)
+
+    /** Repeat days from Monday (weekdays before weekends), one-time alarms last by date, then time. */
+    private val order = compareBy<AlarmSpec>(
+        { a -> (a.rule as? RepeatRule.Weekly)?.days?.map { it.value }?.sorted()?.joinToString("") ?: "8" },
+        { a -> (a.rule as? RepeatRule.Once)?.date },
+        { a -> a.time.localTime },
+    )
+
+    /** Enabled alarms by wake-up set name, then repeat days, then time. */
+    fun groups(alarms: List<AlarmSpec>, setNames: Map<UUID, String>, now: Instant, zone: ZoneId): Groups {
+        val active = alarms.filter { it.enabled }.sortedWith(order)
+        val next = active.mapNotNull { Planner.nextRing(it, now, zone)?.toInstant() }.minOrNull()
+        val sets = active.filter { it.wakeSetId != null }.groupBy { it.wakeSetId!! }
+            .map { (id, members) -> SetGroup(id, setNames[id] ?: "Wake-up set", members) }
+            .sortedBy { it.name.lowercase() }
         val cutoff = now - Duration.ofDays(RECENT_DAYS)
         val recent = alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }
             .sortedWith(compareByDescending<AlarmSpec> { it.pinned }.thenByDescending { it.lastUsed })
-        return Groups(active, recent)
+        return Groups(next, sets, active.filter { it.wakeSetId == null }, recent)
     }
 
     fun ageOut(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<AlarmSpec> {
@@ -334,8 +388,6 @@ data class ActiveTimer(val id: UUID, val durationSec: Long, val label: String, v
 
 /** Timers can be set by length or by the clock time they should end. */
 object TimerEnd {
-    private val fmt = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
-
     /** The next time the clock shows [time]: today if still ahead, otherwise tomorrow. */
     fun endDate(time: ClockTime, now: Instant, zone: ZoneId): Instant {
         val today = ZonedDateTime.of(now.atZone(zone).toLocalDate(), time.localTime, zone)
@@ -344,13 +396,6 @@ object TimerEnd {
 
     /** "Ends at 10:42 AM", or "Ends at 1:15 AM tomorrow" when it crosses midnight. */
     fun endsText(end: Instant, now: Instant, zone: ZoneId): String {
-        val e = end.atZone(zone)
-        val days = java.time.temporal.ChronoUnit.DAYS.between(now.atZone(zone).toLocalDate(), e.toLocalDate())
-        val suffix = when {
-            days == 1L -> " tomorrow"
-            days > 1L -> " " + Format.dayLabel(e.toLocalDate())
-            else -> ""
-        }
-        return "Ends at " + e.format(fmt) + suffix
+        return "Ends at " + Format.timeAndDay(end, now, zone)
     }
 }

@@ -41,5 +41,6 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(state.alarms.first?.snoozeMinutes, 10)
         XCTAssertEqual(state.activeTimers.first?.pausedAt, Date(timeIntervalSinceReferenceDate: 820_000_060))
         XCTAssertEqual(state.countdowns.count, 1)
+        XCTAssertNil(state.wakeSetNames)
     }
 }

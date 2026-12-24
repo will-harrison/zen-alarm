@@ -29,6 +29,8 @@ struct PersistedState: Codable {
     var snoozes: [SnoozeInfo] = []
     /// OS alarm IDs this app created for alarms and Zen countdowns (not timers).
     var managedIDs: Set<UUID> = []
+    /// Names of wake-up sets. Optional, so files saved before sets had names still load.
+    var wakeSetNames: [UUID: String]?
 }
 
 @MainActor
@@ -81,6 +83,7 @@ final class AppModel {
         let now = Date()
         for action in ZenActionRouter.shared.takePending() { await apply(action, syncAfter: false) }
         state.alarms = AlarmList.ageOut(state.alarms, now: now, calendar: calendar)
+        state.wakeSetNames = WakeSet.names(for: state.alarms, keeping: setNames)
         state.timerRecents = TimerRecents.prune(state.timerRecents, now: now)
         state.countdowns.removeAll { $0.end < now.addingTimeInterval(-3600) }
         state.activeTimers.removeAll { $0.endDate(at: now) < now.addingTimeInterval(-3600) && osStates[$0.id] == nil }
@@ -128,8 +131,14 @@ final class AppModel {
 
     // MARK: Alarms
 
-    func upsert(_ alarm: AlarmSpec) async {
+    /// `setName` names the alarm's wake-up set; a name already in use joins that set.
+    func upsert(_ alarm: AlarmSpec, setName: String) async {
         var a = alarm
+        if let id = a.wakeSetID {
+            let set = WakeSet.assign(name: setName, to: id, names: setNames)
+            a.wakeSetID = set.id
+            state.wakeSetNames = set.names
+        }
         a.lastUsed = Date()
         if let i = state.alarms.firstIndex(where: { $0.id == a.id }) {
             state.alarms[i] = a
@@ -189,15 +198,7 @@ final class AppModel {
         return today.adding(days: 1, calendar: calendar)
     }
 
-    var wakeSets: [UUID] {
-        Array(Set(state.alarms.compactMap(\.wakeSetID))).sorted { $0.uuidString < $1.uuidString }
-    }
-
-    func wakeSetName(_ id: UUID) -> String {
-        let members = state.alarms.filter { $0.wakeSetID == id }.sorted { $0.time.hour24 * 60 + $0.time.minute < $1.time.hour24 * 60 + $1.time.minute }
-        guard let first = members.first else { return "Wake-up set" }
-        return "Set from \(first.time.display) (\(members.count))"
-    }
+    var setNames: [UUID: String] { state.wakeSetNames ?? [:] }
 
     // MARK: Snooze
 

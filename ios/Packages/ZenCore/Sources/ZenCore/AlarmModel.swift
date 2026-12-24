@@ -214,6 +214,40 @@ public enum WakeSet {
 }
 
 extension WakeSet {
+    public static let maxNameLength = 40
+
+    /// The name to save, or nil when nothing usable was typed.
+    public static func cleanName(_ name: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : String(trimmed.prefix(maxNameLength))
+    }
+
+    /// Names (or renames) a set. A name another set already has joins that set instead.
+    public static func assign(name: String, to id: UUID, names: [UUID: String]) -> (id: UUID, names: [UUID: String]) {
+        guard let clean = cleanName(name) else { return (id, names) }
+        if let used = names.first(where: { $0.key != id && $0.value.lowercased() == clean.lowercased() }) {
+            return (used.key, names)
+        }
+        var names = names
+        names[id] = clean
+        return (id, names)
+    }
+
+    /// Names for the sets that still have alarms. A set saved before names existed
+    /// gets the one the app used to show, "Set from 6:30 AM".
+    public static func names(for alarms: [AlarmSpec], keeping names: [UUID: String]) -> [UUID: String] {
+        let sets = Dictionary(grouping: alarms.filter { $0.wakeSetID != nil }, by: { $0.wakeSetID! })
+        var result = names.filter { sets[$0.key] != nil }
+        for (id, members) in sets where result[id] == nil {
+            guard let first = members.map(\.time).min(by: { ($0.hour24, $0.minute) < ($1.hour24, $1.minute) }) else { continue }
+            let base = "Set from \(first.display)"
+            var name = base, n = 2
+            while result.values.contains(name) { name = "\(base) \(n)"; n += 1 }
+            result[id] = name
+        }
+        return result
+    }
+
     /// "I'm up": silence every alarm in the set for the next 4 hours.
     public static func imUp(setID: UUID, alarms: inout [AlarmSpec], now: Date) {
         for i in alarms.indices where alarms[i].wakeSetID == setID {

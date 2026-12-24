@@ -26,6 +26,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -68,8 +69,7 @@ fun AlarmsScreen() {
     var editing by remember { mutableStateOf<Pair<AlarmSpec, Boolean>?>(null) }
     var skipping by remember { mutableStateOf<AlarmSpec?>(null) }
     val now = Instant.now()
-    val groups = AlarmList.groups(state.alarms, now, Repository.zone)
-    val sets = state.alarms.mapNotNull { it.wakeSetId }.distinct()
+    val groups = AlarmList.groups(state.alarms, state.wakeSetNames, now, Repository.zone)
 
     val newAlarm = { editing = Repository.newAlarmTemplate() to true }
 
@@ -93,21 +93,28 @@ fun AlarmsScreen() {
                     }
                 }
             }
-            items(sets, key = { "w$it" }) { set ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val first = state.alarms.filter { it.wakeSetId == set }.minByOrNull { it.time.hour24 * 60 + it.time.minute }
-                    Text("Wake-up set from ${first?.time?.display ?: ""}", Modifier.weight(1f))
-                    Button(
-                        onClick = { Repository.update { s -> s.copy(alarms = WakeSet.imUp(set, s.alarms, Instant.now())) } },
-                        colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
-                    ) {
-                        Text("I'm up")
+            groups.next?.let { next ->
+                item { Text(monoNumbers("Next: " + Format.timeAndDay(next, now, Repository.zone)), color = ZenColors.tint, fontWeight = FontWeight.SemiBold) }
+            }
+            groups.sets.forEach { set ->
+                item(key = "w${set.id}") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { SectionTitle(set.name) }
+                        Button(
+                            onClick = { Repository.update { s -> s.copy(alarms = WakeSet.imUp(set.id, s.alarms, Instant.now())) } },
+                            colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
+                        ) {
+                            Text("I'm up")
+                        }
                     }
                 }
+                items(set.alarms, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
             }
-            item { SectionTitle("Active") }
-            if (groups.active.isEmpty()) item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
-            items(groups.active, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+            // Under named sets, a line is enough to set the rest apart.
+            if (groups.sets.isEmpty()) item { SectionTitle("Active") }
+            else if (groups.other.isNotEmpty()) item { HorizontalDivider(Modifier.padding(vertical = 12.dp)) }
+            if (groups.sets.isEmpty() && groups.other.isEmpty()) item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
+            items(groups.other, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
             if (groups.recent.isNotEmpty()) {
                 item { SectionTitle("Recent") }
                 items(groups.recent, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
@@ -122,10 +129,12 @@ fun AlarmsScreen() {
     }
 
     editing?.let { (alarm, isNew) ->
-        AlarmEditor(alarm, isNew, onDismiss = { editing = null }) { saved ->
+        AlarmEditor(alarm, isNew, onDismiss = { editing = null }) { saved, setName ->
             Repository.update { s ->
-                val withUse = saved.copy(lastUsed = Instant.now())
-                s.copy(alarms = if (s.alarms.any { it.id == saved.id }) s.alarms.map { if (it.id == saved.id) withUse else it } else s.alarms + withUse)
+                // A name already in use joins that set.
+                val set = saved.wakeSetId?.let { WakeSet.assign(setName, it, s.wakeSetNames) }
+                val withUse = saved.copy(lastUsed = Instant.now(), wakeSetId = set?.first)
+                s.copy(wakeSetNames = set?.second ?: s.wakeSetNames, alarms = if (s.alarms.any { it.id == saved.id }) s.alarms.map { if (it.id == saved.id) withUse else it } else s.alarms + withUse)
             }
             editing = null
         }
@@ -154,7 +163,7 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                 }
                 Text(
                     listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" },
-                        a.wakeSetId?.let { "Wake-up set" }).joinToString(" · "),
+                        a.wakeSetId?.takeIf { !a.enabled }?.let { "Wake-up set" }).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val skip = Planner.skipStatus(a, now, zone)
@@ -237,7 +246,7 @@ private fun SkipDateDialog(a: AlarmSpec, onDone: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSave: (AlarmSpec) -> Unit) {
+fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSave: (AlarmSpec, String) -> Unit) {
     var draft by remember {
         mutableStateOf(
             if (isNew) ClockTimeDraft(original.time.hour12, original.time.minute, null)
@@ -254,7 +263,8 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
     var setId by remember { mutableStateOf(original.wakeSetId) }
     var pinned by remember { mutableStateOf(original.pinned) }
     var pickingDate by remember { mutableStateOf(false) }
-    val existingSets = Repository.state.value.alarms.mapNotNull { it.wakeSetId }.distinct()
+    val names = Repository.state.value.wakeSetNames
+    var setName by remember { mutableStateOf(names[original.wakeSetId] ?: "") }
     val newSet = remember { UUID.randomUUID() }
 
     val time = draft.resolved
@@ -266,7 +276,8 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
         RepeatRule.Preset.EVERY_DAY -> RepeatRule.Weekly(RepeatRule.EVERY_DAY)
         RepeatRule.Preset.CUSTOM -> custom.takeIf { it.isNotEmpty() }?.let { RepeatRule.Weekly(it) }
     }
-    val result = if (time != null && rule != null) original.copy(
+    val named = setId == null || WakeSet.cleanName(setName) != null
+    val result = if (time != null && rule != null && named) original.copy(
         time = time, rule = rule, ringsNextTime = preset == RepeatRule.Preset.NEXT, label = label, snoozeMinutes = snooze,
         zen = if (zenOn) ZenBuildUp(zenMinutes) else null, wakeSetId = setId, pinned = pinned,
         enabled = true, silencedThrough = null,
@@ -278,7 +289,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = onDismiss) { Text("Cancel") }
                     Text(if (isNew) "New Alarm" else "Edit Alarm", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    TextButton(onClick = { result?.let(onSave) }, enabled = result != null) { Text("Save") }
+                    TextButton(onClick = { result?.let { onSave(it, setName) } }, enabled = result != null) { Text("Save") }
                 }
                 ExplicitTimePicker(draft) { draft = it }
                 if (result != null) {
@@ -342,10 +353,17 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                 Text("Stopping any alarm in a set silences the rest for 4 hours. Snooze doesn't.", style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = setId == null, onClick = { setId = null }, label = { Text("None") })
-                    existingSets.forEachIndexed { i, s ->
-                        FilterChip(selected = setId == s, onClick = { setId = s }, label = { Text("Set ${i + 1}") })
+                    names.entries.sortedBy { it.value.lowercase() }.forEach { (id, name) ->
+                        FilterChip(selected = setId == id, onClick = { setId = id; setName = name }, label = { Text(name) })
                     }
-                    FilterChip(selected = setId == newSet, onClick = { setId = newSet }, label = { Text("New set") })
+                    FilterChip(selected = setId == newSet, onClick = { setId = newSet; setName = "" }, label = { Text("New set") })
+                }
+                setId?.let { id ->
+                    OutlinedTextField(setName, { setName = it }, placeholder = { Text("Set name") }, modifier = Modifier.fillMaxWidth())
+                    if (!named) Text("Name this set", color = ZenColors.snooze, style = MaterialTheme.typography.labelLarge)
+                    else if (WakeSet.assign(setName, id, names).first != id) {
+                        Text("You already have a set with this name, so this alarm joins it.", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
 
                 SectionTitle("Keep")

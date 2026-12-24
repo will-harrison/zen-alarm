@@ -9,7 +9,7 @@ struct AlarmsView: View {
 
     var body: some View {
         let now = Date()
-        let groups = AlarmList.groups(model.state.alarms, now: now, calendar: model.calendar)
+        let groups = AlarmList.groups(model.state.alarms, setNames: model.setNames, now: now, calendar: model.calendar)
         NavigationStack {
             List {
                 if !model.state.snoozes.isEmpty {
@@ -21,29 +21,43 @@ struct AlarmsView: View {
                     }
                 }
 
-                if !model.wakeSets.isEmpty {
-                    Section(header: ZenHeader("Wake-up sets")) {
-                        ForEach(model.wakeSets, id: \.self) { set in
-                            HStack {
-                                Text(monoNumbers: model.wakeSetName(set))
-                                Spacer()
-                                Button("I'm up") { Task { await model.imUp(wakeSetID: set) } }
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(ZenStyle.success)
-                            }
+                if let next = groups.next {
+                    Section {
+                        Text(monoNumbers: "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .headline, semibold: true)
+                            .font(.zen(.headline, semibold: true))
+                            .foregroundStyle(ZenStyle.tint)
+                    }
+                }
+
+                ForEach(groups.sets) { set in
+                    Section {
+                        ForEach(set.alarms) { alarm in
+                            row(alarm, now: now)
+                        }
+                    } header: {
+                        HStack {
+                            ZenHeader(set.name)
+                            Spacer()
+                            Button("I'm up") { Task { await model.imUp(wakeSetID: set.id) } }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .tint(ZenStyle.success)
                         }
                     }
                 }
 
-                Section {
-                    if groups.active.isEmpty {
-                        EmptyStateButton(text: "No active alarms. Tap to add one.", action: newAlarm)
+                if groups.sets.isEmpty || !groups.other.isEmpty {
+                    Section {
+                        if groups.other.isEmpty {
+                            EmptyStateButton(text: "No active alarms. Tap to add one.", action: newAlarm)
+                        }
+                        ForEach(groups.other) { alarm in
+                            row(alarm, now: now)
+                        }
+                    } header: {
+                        // Under named sets, a line is enough to set the rest apart.
+                        if groups.sets.isEmpty { ZenHeader("Active") } else { Divider().overlay(ZenStyle.icon) }
                     }
-                    ForEach(groups.active) { alarm in
-                        row(alarm, now: now)
-                    }
-                } header: {
-                    ZenHeader("Active")
                 }
 
                 if !groups.recent.isEmpty {
@@ -63,11 +77,11 @@ struct AlarmsView: View {
             .zenScreenTitle("Alarms")
             .toolbar {
                 Button(action: newAlarm) { Image(systemName: "plus") }
-                .accessibilityLabel("New alarm")
+                    .accessibilityLabel("New alarm")
             }
             .sheet(item: $editing) { alarm in
-                AlarmEditor(original: alarm, isNew: isNew) { saved in
-                    Task { await model.upsert(saved) }
+                AlarmEditor(original: alarm, isNew: isNew, setName: alarm.wakeSetID.flatMap { model.setNames[$0] } ?? "") { saved, setName in
+                    Task { await model.upsert(saved, setName: setName) }
                 }
             }
             .sheet(item: $skipping) { alarm in
@@ -131,7 +145,7 @@ struct AlarmRow: View {
                 Text([alarm.label.isEmpty ? nil : alarm.label,
                       alarm.repeatSummary(calendar: cal),
                       alarm.zen.map { "Zen \($0.minutes) min" },
-                      alarm.wakeSetID == nil ? nil : "Wake-up set"]
+                      alarm.enabled || alarm.wakeSetID == nil ? nil : "Wake-up set"]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.zen(.subheadline))
                     .foregroundStyle(.secondary)

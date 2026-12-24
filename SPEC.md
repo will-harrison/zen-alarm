@@ -41,7 +41,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 5. Alarm list
 
-- **Active**: enabled alarms, sorted by next ring time.
+- One line at the top says what rings next: `Next: 6:30 AM tomorrow`.
+- Enabled alarms are grouped by wake-up set, under the set's name with its
+  "I'm up" button. Alarms with no set come after a divider. Inside each group they
+  are sorted by repeat days (weekdays, then weekends, one-time alarms last), then time.
 - **Recent**: disabled alarms used in the last 30 days.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). Setting a new alarm is as fast as finding an old one.
@@ -68,7 +71,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 8. Wake-up sets ("I'm awake")
 
-- Alarms can be grouped into a wake-up set (e.g. 6:30, 6:40, 6:50).
+- Alarms can be grouped into a wake-up set (e.g. 6:30, 6:40, 6:50). A set must
+  have a name (up to 40 characters). Typing a name another set has joins that set.
+  Sets made before names existed are called `Set from 6:30 AM`, after their first
+  alarm; editing the name on any of its alarms renames the set.
 - **Stop** on any alarm in a set silences the rest of that set for the next
   4 hours. Snooze doesn't. An "I'm up" button in the app and in the Live
   Activity does the same thing before the first alarm rings.

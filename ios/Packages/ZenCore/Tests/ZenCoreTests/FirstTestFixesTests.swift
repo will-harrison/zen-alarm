@@ -140,3 +140,66 @@ struct RepeatChoiceTests {
         #expect(AlarmList.ageOut([none], now: ring + 60, calendar: cal).first?.enabled == false)
     }
 }
+
+struct WakeSetNameTests {
+    let work = UUID(), gym = UUID()
+    let cal: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "America/Chicago")!
+        return c
+    }()
+
+    func alarm(_ hour: Int, _ minute: Int = 0, _ rule: RepeatRule = .weekly(RepeatRule.weekdays),
+               set: UUID? = nil, enabled: Bool = true) -> AlarmSpec {
+        AlarmSpec(time: ClockTime(hour24: hour, minute: minute), rule: rule, enabled: enabled, wakeSetID: set)
+    }
+
+    /// Point 4.4: by set, then repeat days, then time.
+    @Test func groupsBySetThenRepeatDaysThenTime() throws {
+        let now = try #require(cal.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 20)))   // Wed
+        let late = alarm(7, set: work), early = alarm(6, 30, set: work)
+        let weekend = alarm(5, 0, .weekly(RepeatRule.weekends), set: work)
+        let run = alarm(5, 30, .weekly(RepeatRule.everyDay), set: gym)
+        let once = alarm(4, 0, .once(DayKey(year: 2026, month: 12, day: 26)))
+        let loose = alarm(9), off = alarm(3, set: gym, enabled: false)
+        let g = AlarmList.groups([once, weekend, loose, late, off, run, early],
+                                 setNames: [work: "Work", gym: "gym"], now: now, calendar: cal)
+        #expect(g.sets.map(\.name) == ["gym", "Work"])
+        #expect(g.sets.map { $0.alarms.map(\.id) } == [[run.id], [early.id, late.id, weekend.id]])
+        #expect(g.other.map(\.id) == [loose.id, once.id])
+        #expect(g.recent.map(\.id) == [off.id])
+        // The next ring is found wherever it sits, and an off alarm never counts.
+        #expect(g.next == cal.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 5, minute: 30)))
+        #expect(Format.timeAndDay(try #require(g.next), now: now, calendar: cal) == "5:30 AM tomorrow")
+    }
+
+    @Test func emptyListHasNothingNext() {
+        let g = AlarmList.groups([], setNames: [:], now: Date(), calendar: cal)
+        #expect(g.next == nil && g.sets.isEmpty && g.other.isEmpty)
+    }
+
+    @Test func setsFromEarlierBuildsGetTheNameTheAppShowed() {
+        let other = UUID()
+        let alarms = [alarm(6, 40, set: work), alarm(6, 30, set: work), alarm(6, 30, set: other)]
+        let names = WakeSet.names(for: alarms, keeping: [:])
+        #expect(Set(names.values) == ["Set from 6:30 AM", "Set from 6:30 AM 2"])
+        // Names already given stay; names of sets with no alarms left go.
+        #expect(WakeSet.names(for: alarms, keeping: [work: "Work", other: "Gym", gym: "Old"]) == [work: "Work", other: "Gym"])
+    }
+
+    @Test func aNameAlreadyUsedJoinsThatSet() {
+        let names = [work: "Work"]
+        let joined = WakeSet.assign(name: "  wORK ", to: gym, names: names)
+        #expect(joined.id == work && joined.names == names)
+        let renamed = WakeSet.assign(name: " Early shift ", to: work, names: names)
+        #expect(renamed.id == work && renamed.names == [work: "Early shift"])
+        let new = WakeSet.assign(name: "Gym", to: gym, names: names)
+        #expect(new.id == gym && new.names == [work: "Work", gym: "Gym"])
+    }
+
+    @Test func aNameIsRequiredAndBounded() {
+        #expect(WakeSet.cleanName("") == nil)
+        #expect(WakeSet.cleanName(" \n ") == nil)
+        #expect(WakeSet.cleanName(String(repeating: "a", count: 500))?.count == WakeSet.maxNameLength)
+    }
+}

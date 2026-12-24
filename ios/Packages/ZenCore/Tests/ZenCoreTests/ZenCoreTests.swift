@@ -114,8 +114,8 @@ final class ZenCoreTests: XCTestCase {
         let active = AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.everyDay))
         let aged = AlarmList.ageOut([old, oldPinned, recent, active], now: now, calendar: cal)
         XCTAssertEqual(Set(aged.map(\.id)), [oldPinned.id, recent.id, active.id])
-        let g = AlarmList.groups(aged, now: now, calendar: cal)
-        XCTAssertEqual(g.active.map(\.id), [active.id])
+        let g = AlarmList.groups(aged, setNames: [:], now: now, calendar: cal)
+        XCTAssertEqual(g.other.map(\.id), [active.id])
         XCTAssertEqual(g.recent.map(\.id), [oldPinned.id, recent.id])
     }
 

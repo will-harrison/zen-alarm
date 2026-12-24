@@ -11,6 +11,7 @@ import com.willharrison.zenalarm.core.RepeatRule
 import com.willharrison.zenalarm.core.SleepMinute
 import com.willharrison.zenalarm.core.TimerRecent
 import com.willharrison.zenalarm.core.TimerRecents
+import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.core.ZenCountdown
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +37,7 @@ data class AppState(
     val places: List<WorldPlace> = emptyList(),
     val snoozes: List<Snooze> = emptyList(),
     val nights: List<SleepNight> = emptyList(),
+    val wakeSetNames: Map<UUID, String> = emptyMap(),
 )
 
 /** Single source of truth, persisted as JSON. Every change reschedules alarms. */
@@ -50,6 +52,7 @@ object Repository {
         appContext = context.applicationContext
         file = File(appContext.filesDir, "zenalarm-state.json")
         _state.value = runCatching { decode(JSONObject(file.readText())) }.getOrDefault(AppState())
+            .let { it.copy(wakeSetNames = WakeSet.names(it.alarms, it.wakeSetNames)) }
     }
 
     @Synchronized
@@ -63,6 +66,7 @@ object Repository {
             snoozes = s.snoozes.filter { it.until.isAfter(now) },
             timers = s.timers.filter { it.pausedRemainingSec != null || it.endsAt.isAfter(now.minusSeconds(3600)) },
         )
+        s = s.copy(wakeSetNames = WakeSet.names(s.alarms, s.wakeSetNames))
         _state.value = s
         file.writeText(encode(s).toString())
         Scheduler.syncAll(appContext, s)
@@ -90,6 +94,7 @@ object Repository {
                 a.silencedThrough?.let { put("silenced", it.toEpochMilli()) }
             }
         }))
+        put("setNames", JSONObject(s.wakeSetNames.mapKeys { it.key.toString() }))
         put("recents", JSONArray(s.timerRecents.map {
             JSONObject().put("d", it.durationSec).put("l", it.label).put("u", it.lastUsed.toEpochMilli()).put("p", it.pinned)
         }))
@@ -131,6 +136,7 @@ object Repository {
                 ringsNextTime = j.optBoolean("next"),
             )
         } ?: emptyList(),
+        wakeSetNames = o.optJSONObject("setNames")?.let { j -> j.keys().asSequence().associate { UUID.fromString(it) to j.getString(it) } } ?: emptyMap(),
         timerRecents = o.optJSONArray("recents")?.objects()?.map {
             TimerRecent(it.getLong("d"), it.getString("l"), Instant.ofEpochMilli(it.getLong("u")), it.getBoolean("p"))
         } ?: emptyList(),
