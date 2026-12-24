@@ -16,6 +16,9 @@ Central. The Android app is in the same repo and isn't released yet.
   and the Action button on iPhone. ([D28](decisions/README.md#d28))
 - If sleep can't start, the app says why, and you can try again. The alarms ring either way.
 - The Sleep tab stays, with past nights under Start sleep. ([D37](decisions/README.md#d37))
+- A job that files feedback sent through TestFlight next to the reports from Report back. It
+  isn't switched on yet. ([#22](https://github.com/will-harrison/zen-alarm/pull/22), [D38](decisions/README.md#d38))
+- The report service moves to Node 26, and the builds to current GitHub Actions. ([#20](https://github.com/will-harrison/zen-alarm/pull/20), [#21](https://github.com/will-harrison/zen-alarm/pull/21))
 
 ## 1.0 (53), December 23, 2026
 
