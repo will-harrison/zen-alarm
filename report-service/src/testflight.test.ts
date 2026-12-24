@@ -1,6 +1,7 @@
 import { createPublicKey, createVerify, generateKeyPairSync } from "node:crypto";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { issueFor } from "./report.ts";
 import { importFeedback } from "./testflight.ts";
 
 const { privateKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
@@ -110,7 +111,8 @@ describe("importFeedback", () => {
     const { issues, run } = world({ screenshots: [item("s0", { comment: marker })] });
     await run();
     const again = world({ screenshots: [item("s1")] });
-    again.issues.push(...issues);
+    const app = { type: "bug", note: marker, app: "1.0 (53)", ios: "26.1", device: "iPhone18,3" };
+    again.issues.push(...issues, issueFor(app));
     expect(await again.run()).toEqual({ filed: 1, failed: 0 });
   });
 
