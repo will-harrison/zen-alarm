@@ -76,13 +76,16 @@ final class AlarmScheduler {
 
     // MARK: Configurations
 
-    static func alarmConfig(_ alarm: AlarmSpec, osID: UUID, schedule: Alarm.Schedule) -> ZenConfiguration {
+    /// Countdown and paused screens only when there is a snooze to count down: AlarmKit
+    /// refuses to schedule an alarm that has those screens but no countdown.
+    static func alarmPresentation(_ alarm: AlarmSpec) -> AlarmPresentation {
         let snooze = alarm.snoozeMinutes
         let alert = AlarmPresentation.Alert(
             title: LocalizedStringResource(stringLiteral: alarm.displayLabel),
             secondaryButton: snooze > 0 ? ZenStyle.snoozeButton : nil,
             secondaryButtonBehavior: snooze > 0 ? .countdown : nil)
-        let presentation = AlarmPresentation(
+        guard snooze > 0 else { return AlarmPresentation(alert: alert) }
+        return AlarmPresentation(
             alert: alert,
             countdown: AlarmPresentation.Countdown(
                 title: LocalizedStringResource(stringLiteral: "Snoozed · \(alarm.displayLabel)"),
@@ -90,8 +93,12 @@ final class AlarmScheduler {
             paused: AlarmPresentation.Paused(
                 title: LocalizedStringResource(stringLiteral: "Paused · \(alarm.displayLabel)"),
                 resumeButton: ZenStyle.resumeButton))
+    }
+
+    static func alarmConfig(_ alarm: AlarmSpec, osID: UUID, schedule: Alarm.Schedule) -> ZenConfiguration {
+        let snooze = alarm.snoozeMinutes
         let attributes = AlarmAttributes(
-            presentation: presentation,
+            presentation: alarmPresentation(alarm),
             metadata: ZenMetadata(kind: alarm.zen == nil ? .alarm : .zen, label: alarm.displayLabel,
                                   wakeSetID: alarm.wakeSetID?.uuidString),
             tintColor: ZenStyle.alertTint)

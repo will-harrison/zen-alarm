@@ -22,4 +22,13 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(AlarmScheduler.weekday(2), .monday)
         XCTAssertEqual(AlarmScheduler.weekday(7), .saturday)
     }
+
+    /// AlarmKit refuses an alarm that has a countdown screen but no countdown.
+    func testOnlyAlarmsWithSnoozeHaveACountdownScreen() {
+        var alarm = AlarmSpec(time: ClockTime(hour24: 7, minute: 0), rule: .weekly(RepeatRule.weekdays))
+        XCTAssertNil(AlarmScheduler.alarmPresentation(alarm).countdown)
+        XCTAssertNil(AlarmScheduler.alarmPresentation(alarm).paused)
+        alarm.snoozeMinutes = 10
+        XCTAssertNotNil(AlarmScheduler.alarmPresentation(alarm).countdown)
+    }
 }

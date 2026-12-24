@@ -14,8 +14,13 @@ final class FirstTestFixesUITests: XCTestCase {
         // First launch asks for alarms, then notifications.
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"]
         for _ in 0..<2 where allow.waitForExistence(timeout: 4) { allow.tap() }
+        noError()
+    }
+
+    /// The app shows this when iOS refuses to schedule an alarm.
+    private func noError(within seconds: TimeInterval = 0) {
         let problem = app.alerts["Something went wrong"]
-        XCTAssertFalse(problem.exists, "error at launch: \(problem.staticTexts.allElementsBoundByIndex.map(\.label))")
+        XCTAssertFalse(problem.waitForExistence(timeout: seconds), "\(problem.staticTexts.allElementsBoundByIndex.map(\.label))")
     }
 
     private func shoot(_ name: String) {
@@ -75,23 +80,27 @@ final class FirstTestFixesUITests: XCTestCase {
         let snooze = app.switches["Snooze"].firstMatch
         for _ in 0..<4 where !snooze.isHittable { app.swipeUp() }
         XCTAssertEqual(snooze.value as? String, "0")
-        shoot("New alarm snooze off")
         XCTAssertFalse(anything("Snooze 10 min").exists)
-        snooze.switches.firstMatch.tap()
-        XCTAssertEqual(snooze.value as? String, "1")
-        app.swipeUp()       // rows below the fold don't exist until they're on screen
-        XCTAssertTrue(anything("Snooze 10 min").waitForExistence(timeout: 5))
-        shoot("New alarm snooze on")
+        shoot("New alarm snooze off")
         app.buttons["Save"].firstMatch.tap()
-        // Reopened, it's still None.
+        noError(within: 4)      // an alarm with no snooze is really scheduled
+
+        // Reopened, it's still None. Then snooze can be turned on.
         app.staticTexts["7:00"].firstMatch.tap()
         XCTAssertTrue(app.buttons["None"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["None"].isSelected)
-        app.buttons["Cancel"].firstMatch.tap()
+        for _ in 0..<4 where !snooze.isHittable { app.swipeUp() }
+        snooze.switches.firstMatch.tap()
+        XCTAssertEqual(snooze.value as? String, "1")
+        app.swipeUp()           // rows below the fold don't exist until they're on screen
+        XCTAssertTrue(anything("Snooze 10 min").waitForExistence(timeout: 5))
+        shoot("Snooze on")
+        app.buttons["Save"].firstMatch.tap()
+        noError(within: 4)
     }
 
     /// 4.4: a new set needs a name, then groups its alarms under it.
-    func test2bNamedSetGroupsItsAlarms() {
+    func test3NamedSetGroupsItsAlarms() {
         app.buttons["New alarm"].tap()
         app.buttons["AM"].tap()
         let save = app.buttons["Save"].firstMatch
@@ -111,11 +120,12 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["I'm up"].exists)
         XCTAssertTrue(text(containing: "Next: ").exists)
         XCTAssertLessThan(app.staticTexts["WORK"].frame.minY, text(containing: "No repeat").frame.minY)
+        noError(within: 4)
         shoot("Alarms grouped")
     }
 
     /// 1 and 3
-    func test3NewTimerStandsOutAndPauseMovesItsEnd() {
+    func test4NewTimerStandsOutAndPauseMovesItsEnd() {
         open("Timers")
         let start = app.buttons["Start"].firstMatch
         for _ in 0..<3 where !start.isHittable { app.swipeUp() }
@@ -141,7 +151,7 @@ final class FirstTestFixesUITests: XCTestCase {
     }
 
     /// 2
-    func test4ZenBuildUpCanStartRightAway() {
+    func test5ZenBuildUpCanStartRightAway() {
         open("Zen")
         app.buttons["New Zen countdown"].tap()
         // The next 5 o'clock is always ahead when the other half of the day is picked.
