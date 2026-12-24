@@ -10,6 +10,7 @@ struct ZenAlarmApp: App {
 
     init() {
         UNUserNotificationCenter.current().delegate = notificationDelegate
+        BedtimeReminder.registerButton()
         // Screen titles in Montserrat, like the original Title component.
         if let large = UIFont(name: "Montserrat-Regular", size: 32), let small = UIFont(name: "Montserrat-Regular", size: 17) {
             UINavigationBar.appearance().largeTitleTextAttributes = [.font: large]
@@ -43,16 +44,26 @@ final class ForegroundNotificationDelegate: NSObject, UNUserNotificationCenterDe
         -> UNNotificationPresentationOptions {
         [.sound, .banner]
     }
+
+    /// The bedtime reminder: its button starts sleep, a tap only opens the Sleep screen.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard BedtimeReminder.isReminder(response) else { return }
+        if response.actionIdentifier == BedtimeReminder.startAction {
+            await SleepTracker.shared.startFromOutside()
+        } else if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+            await MainActor.run { AppModel.shared.tab = .sleep }
+        }
+    }
 }
 
 enum Tab: Hashable { case alarms, timers, sleep, world }
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @State private var tab: Tab = .alarms     // Alarms is always the landing screen
 
     var body: some View {
-        TabView(selection: $tab) {
+        @Bindable var model = model
+        TabView(selection: $model.tab) {
             AlarmsView()
                 .tabItem { Label("Alarms", systemImage: "alarm") }
                 .tag(Tab.alarms)

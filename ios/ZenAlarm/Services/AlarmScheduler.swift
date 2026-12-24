@@ -25,20 +25,23 @@ final class AlarmScheduler {
         let cal = model.calendar
         var desired: [UUID: Desired] = [:]
 
-        for alarm in model.state.alarms {
+        for spec in model.state.alarms {
+            var alarm = spec
             switch Planner.plan(for: alarm, now: now, calendar: cal) {
             case .none:
                 break
             case .weekly(let hour, let minute, let days):
+                if alarm.smartWake != nil { alarm.snoozeMinutes = 0 }     // alone, it is the last alarm
                 let id = Self.stableID(alarm.scheduleFingerprint + "|weekly")
                 let schedule = Alarm.Schedule.relative(.init(
                     time: .init(hour: hour, minute: minute),
                     repeats: .weekly(days.map(Self.weekday))))
-                desired[id] = Desired { Self.alarmConfig(alarm, osID: id, schedule: schedule) }
+                desired[id] = Desired { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: schedule) }
             case .dates(let dates):
                 for date in dates {
+                    alarm.snoozeMinutes = SmartWake.snoozeFits(spec, at: date, alarms: model.state.alarms, calendar: cal) ? spec.snoozeMinutes : 0
                     let id = Self.stableID(alarm.scheduleFingerprint + "|\(Int(date.timeIntervalSince1970))")
-                    desired[id] = Desired { Self.alarmConfig(alarm, osID: id, schedule: .fixed(date)) }
+                    desired[id] = Desired { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: .fixed(date)) }
                 }
             }
         }
@@ -168,25 +171,20 @@ final class AlarmScheduler {
         return id
     }
 
-    /// A one-off alarm at a specific moment (smart wake). Returns its OS ID.
-    func scheduleOneOff(at date: Date, label: String) async throws -> UUID {
+    /// Rings once, early, when smart wake finds light sleep. The alarms themselves stay as they
+    /// are, so it needs no snooze. Returns its OS ID.
+    func scheduleEarlyWake(at date: Date) async throws -> UUID {
         let id = UUID()
-        let presentation = AlarmPresentation(
-            alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: label),
-                                           secondaryButton: ZenStyle.snoozeButton,
-                                           secondaryButtonBehavior: .countdown),
-            countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: "Snoozed · \(label)"),
-                                                   pauseButton: ZenStyle.pauseButton),
-            paused: AlarmPresentation.Paused(title: LocalizedStringResource(stringLiteral: "Paused · \(label)"),
-                                             resumeButton: ZenStyle.resumeButton))
+        let label = "Wake up · light sleep"
         let config = ZenConfiguration(
-            countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: 9 * 60),
+            countdownDuration: nil,
             schedule: .fixed(date),
-            attributes: AlarmAttributes(presentation: presentation,
+            attributes: AlarmAttributes(presentation: AlarmPresentation(alert: AlarmPresentation.Alert(
+                                            title: LocalizedStringResource(stringLiteral: label), secondaryButton: nil, secondaryButtonBehavior: nil)),
                                         metadata: ZenMetadata(kind: .zen, label: label, wakeSetID: nil),
                                         tintColor: ZenStyle.alertTint),
             stopIntent: AlarmStopIntent(osID: id.uuidString, specID: ""),
-            secondaryIntent: AlarmSnoozeIntent(osID: id.uuidString, specID: "", label: label, minutes: 9),
+            secondaryIntent: nil as AlarmSnoozeIntent?,
             sound: .named("zen-chime.wav"))
         _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
         return id

@@ -78,7 +78,6 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
@@ -299,21 +298,27 @@ private fun ChimeStrip(chimes: List<Instant>, end: Instant, now: Instant) {
 // ---------------- Sleep ----------------
 
 @Composable
-fun SleepScreen() {
+fun SleepScreen(startNow: Boolean, onStarted: () -> Unit) {
     val context = LocalContext.current
     val state by Repository.state.collectAsState()
     val live by SleepService.live.collectAsState()
-    var smart by remember { mutableStateOf(true) }
-    var draft by remember { mutableStateOf(ClockTimeDraft(7, 0, null)) }
-    var window by remember { mutableStateOf(30) }
-    var pendingStart by remember { mutableStateOf(false) }
+    val plans = SmartWake.plans(state.alarms, Instant.now(), Repository.zone)
+    // The alarm or set to wake for: the next to ring, until another is picked.
+    var picked by remember { mutableStateOf<UUID?>(null) }
+    var offTonight by remember { mutableStateOf(false) }
+    val plan = if (offTonight) null else plans.firstOrNull { it.id == picked } ?: plans.firstOrNull()
+    var refused by remember { mutableStateOf(false) }
 
-    val target = draft.resolved?.takeIf { smart }?.let { t ->
-        ZonedDateTime.of(nextDay(t.localTime), t.localTime, Repository.zone).toInstant()
-    }
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok && pendingStart) SleepService.start(context, target, window.toLong())
-        pendingStart = false
+        refused = !ok
+        if (ok) SleepService.start(context, plan)
+    }
+    val start = {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) SleepService.start(context, plan)
+        else mic.launch(Manifest.permission.RECORD_AUDIO)
+    }
+    LaunchedEffect(startNow) {      // the bedtime reminder's button
+        if (startNow) { if (live == null) start(); onStarted() }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -321,41 +326,33 @@ fun SleepScreen() {
         val l = live
         if (l != null) {
             Text(monoNumbers("Tracking since ${timeText(l.start)}"), fontWeight = FontWeight.SemiBold)
-            l.target?.let { Text("Smart wake between ${timeText(it.minus(l.window))} and ${timeText(it)}") }
+            l.plan?.let { Text("Smart wake between ${timeText(it.first - it.window)} and ${timeText(it.first)}") }
             ActivityBars(l.minutes)
             Text("${SmartWake.snoreEpisodes(l.minutes)} snoring episodes so far", style = MaterialTheme.typography.bodySmall)
             Button(onClick = { SleepService.stop(context) }, colors = ButtonDefaults.buttonColors(containerColor = ZenColors.stop),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text("I'm awake: stop tracking") }
             Text("Keep the phone plugged in near the bed.", style = MaterialTheme.typography.bodySmall)
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Smart wake", Modifier.weight(1f))
-                Switch(checked = smart, onCheckedChange = { smart = it })
-            }
-            if (smart) {
-                ExplicitTimePicker(draft) { draft = it }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Window: $window min", Modifier.weight(1f))
-                    TextButton(onClick = { window = (window - 5).coerceAtLeast(10) }) { Text("−") }
-                    TextButton(onClick = { window = (window + 5).coerceAtMost(60) }) { Text("+") }
-                }
-                target?.let {
-                    Text("Wakes you in light sleep between ${timeText(it.minusSeconds(window * 60L))} and ${timeText(it)}. A real alarm at ${timeText(it)} is the backstop.",
-                        style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            Button(
-                onClick = {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                        SleepService.start(context, target, window.toLong())
-                    } else {
-                        pendingStart = true
-                        mic.launch(Manifest.permission.RECORD_AUDIO)
+            if (plans.isEmpty()) {
+                Text("To be woken in light sleep, turn on Smart wake in an alarm.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                Text("Smart wake")
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    plans.forEach { p ->
+                        val name = p.wakeSetId?.let { state.wakeSetNames[it] } ?: state.alarms.first { it.id == p.alarmId }.displayLabel
+                        FilterChip(selected = plan?.id == p.id, onClick = { picked = p.id; offTonight = false },
+                            label = { Text(monoNumbers("$name, ${timeText(p.first)}")) })
                     }
-                },
-                enabled = !smart || target != null,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            ) { Text("Start sleep tracking") }
+                    FilterChip(selected = offTonight, onClick = { offTonight = true }, label = { Text("Off tonight") })
+                }
+            }
+            plan?.let {
+                Text("Wakes you in light sleep between ${timeText(it.first - it.window)} and ${timeText(it.first)}. " +
+                    if (it.last.isAfter(it.first)) "If not, your alarms ring as set, the last at ${timeText(it.last)}." else "If not, your alarm rings at ${timeText(it.first)}.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Button(onClick = start, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text("Start sleep") }
+            if (refused) Text("Sleep didn't start: microphone access is off. Turn it on in Settings. Your alarms still ring when they're set.", color = ZenColors.stop)
         }
         if (state.nights.isNotEmpty()) SectionTitle("Past nights")
         state.nights.forEach { n ->

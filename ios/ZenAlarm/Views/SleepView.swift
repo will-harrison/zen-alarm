@@ -4,14 +4,10 @@ import ZenCore
 struct SleepView: View {
     @Environment(AppModel.self) private var model
     @Environment(SleepTracker.self) private var tracker
-    @State private var useSmartWake = true
-    @State private var draft = ClockTimeDraft(hour12: 7, minute: 0, meridiem: nil)
-    @State private var windowMinutes = 30
+    /// The alarm or set to wake for. Not picked yet means the next one to ring.
+    @State private var picked: UUID??
 
-    private var target: Date? {
-        guard useSmartWake, let t = draft.resolved else { return nil }
-        return model.nextDay(for: t).date(at: t, calendar: model.calendar)
-    }
+    private func time(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
 
     var body: some View {
         NavigationStack {
@@ -37,24 +33,32 @@ struct SleepView: View {
                     }
                 } else {
                     Section(header: ZenHeader("Tonight")) {
-                        Toggle("Smart wake", isOn: $useSmartWake)
-                        if useSmartWake {
-                            ExplicitTimePicker(draft: $draft)
-                            Stepper(value: $windowMinutes, in: 10...60, step: 5) {
-                                Text(monoNumbers: "Window: \(windowMinutes) min")
+                        let plans = model.smartWakePlans
+                        let choice = picked ?? plans.first?.id
+                        let plan = plans.first { $0.id == choice }
+                        if plans.isEmpty {
+                            Text("To be woken in light sleep, turn on Smart wake in an alarm.")
+                                .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                        } else {
+                            Picker("Smart wake", selection: Binding(get: { plan?.id }, set: { picked = .some($0) })) {
+                                ForEach(plans) { p in
+                                    Text(monoNumbers: "\(model.name(of: p)), \(time(p.first))").tag(UUID?.some(p.id))
+                                }
+                                Text("Off tonight").tag(UUID?.none)
                             }
-                            if let t = target {
-                                Text(monoNumbers: "Wakes you in light sleep between \(t.addingTimeInterval(-Double(windowMinutes) * 60).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened)). A real alarm at \(t.formatted(date: .omitted, time: .shortened)) is the backstop.", style: .footnote)
-                                    .font(.zen(.footnote)).foregroundStyle(.secondary)
-                            }
+                        }
+                        if let plan {
+                            Text(monoNumbers: "Wakes you in light sleep between \(time(plan.first.addingTimeInterval(-plan.window))) and \(time(plan.first)). "
+                                 + (plan.last > plan.first ? "If not, your alarms ring as set, the last at \(time(plan.last))." : "If not, your alarm rings at \(time(plan.first))."),
+                                 style: .footnote)
+                                .font(.zen(.footnote)).foregroundStyle(.secondary)
                         }
                         Button {
-                            Task { await tracker.start(target: target, window: Double(windowMinutes) * 60) }
+                            Task { await tracker.start(plan: plan) }
                         } label: {
-                            Text("Start sleep tracking").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
+                            Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
-                        .disabled(useSmartWake && target == nil)
                     }
                 }
 

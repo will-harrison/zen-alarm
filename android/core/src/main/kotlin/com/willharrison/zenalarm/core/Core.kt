@@ -105,6 +105,10 @@ data class AlarmSpec(
     val lastUsed: Instant = Instant.now(),
     val silencedThrough: Instant? = null,  // "I'm up" in a wake-up set
     val ringsNextTime: Boolean = false,    // repeat "None": rule is a Once whose day the app chose, not the user
+    /** Minutes before the first alarm of its set (or before this one) that smart wake may ring. Null is off. Shared by a whole set. */
+    val smartWake: Int? = null,
+    /** When to remind the user to start sleep the night before. Goes with [smartWake]: null is no reminder. */
+    val bedtime: ClockTime? = null,
 ) {
     val preset: RepeatRule.Preset get() = if (ringsNextTime) RepeatRule.Preset.NEXT else rule.preset
     fun repeatSummary(): String = if (ringsNextTime) "No repeat" else rule.summary()
@@ -228,6 +232,10 @@ object WakeSet {
         return result
     }
 
+    /** Smart wake is a setting of the whole set: what was just chosen on one alarm goes for the others. */
+    fun shareSmartWake(from: AlarmSpec, all: List<AlarmSpec>): List<AlarmSpec> =
+        if (from.wakeSetId == null) all else all.map { if (it.wakeSetId == from.wakeSetId) it.copy(smartWake = from.smartWake, bedtime = from.bedtime) else it }
+
     fun imUp(setId: UUID, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> =
         all.map { if (it.wakeSetId == setId) it.copy(silencedThrough = now + SILENCE) else it }
 }
@@ -345,7 +353,51 @@ data class ZenCountdown(
 
 data class SleepMinute(val start: Instant, val activity: Double, val snoring: Boolean)
 
+/** When smart wake may ring: in the [window] before the first alarm of a set, or of one alarm by itself. */
+data class SmartWakePlan(
+    val alarmId: UUID,        // the alarm that rings first
+    val wakeSetId: UUID?,
+    val first: Instant,
+    val last: Instant,        // nothing rings after this, snoozes included
+    val window: Duration,
+) {
+    val id: UUID get() = wakeSetId ?: alarmId
+}
+
 object SmartWake {
+    /** Every alarm or set with smart wake on, the next to ring first. */
+    fun plans(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<SmartWakePlan> =
+        alarms.filter { it.enabled && it.smartWake != null }.groupBy { it.wakeSetId ?: it.id }.values.mapNotNull { members ->
+            val rings = members.mapNotNull { a -> Planner.nextRing(a, now, zone)?.let { a to it.toInstant() } }
+            val (alarm, first) = rings.minByOrNull { it.second } ?: return@mapNotNull null
+            // The same reach as stopping one alarm of a set: later ones are another wake-up.
+            val last = rings.map { it.second }.filter { it <= first + WakeSet.SILENCE }.max()
+            SmartWakePlan(alarm.id, alarm.wakeSetId, first, last, Duration.ofMinutes(alarm.smartWake!!.toLong()))
+        }.sortedBy { it.first }
+
+    /** When to remind someone to start sleep: at each alarm's bedtime, the last one before it rings. */
+    fun bedtimeReminders(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<Instant> =
+        alarms.filter { it.enabled && it.smartWake != null }.flatMap { alarm ->
+            val bedtime = alarm.bedtime?.localTime ?: return@flatMap emptyList()
+            Planner.occurrences(alarm, now, zone, horizonDays = 14).map { ring ->
+                val same = ZonedDateTime.of(ring.toLocalDate(), bedtime, zone)
+                (if (same.isBefore(ring)) same else ZonedDateTime.of(ring.toLocalDate().minusDays(1), bedtime, zone)).toInstant()
+            }
+        }.filter { it.isAfter(now) }.distinct().sorted()
+
+    /**
+     * Whether [alarm], snoozed at [now], would ring again no later than the last alarm of its set.
+     * Without smart wake there is no last moment, so it always does.
+     */
+    fun snoozeFits(alarm: AlarmSpec, now: Instant, alarms: List<AlarmSpec>, zone: ZoneId): Boolean {
+        if (alarm.smartWake == null) return true
+        val set = alarm.wakeSetId ?: return false
+        val again = now.plusSeconds(alarm.snoozeMinutes * 60L)
+        return alarms.filter { it.wakeSetId == set && it.enabled }.any { other ->
+            Planner.occurrences(other, now, zone, horizonDays = 1).any { it.toInstant() in again..(now + WakeSet.SILENCE) }
+        }
+    }
+
     /** When to ring once light sleep is found: after a 3-minute build-up, but never past the target. */
     fun ringTime(now: Instant, target: Instant): Instant = minOf(now.plusSeconds(180), target)
 

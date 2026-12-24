@@ -18,6 +18,9 @@ class ZenApp : Application() {
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_SLEEP, "Sleep tracking", NotificationManager.IMPORTANCE_LOW),
         )
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_BEDTIME, "Bedtime reminder", NotificationManager.IMPORTANCE_HIGH),
+        )
         Repository.init(this)
         Repository.update { it }   // age out old alarms and reschedule on every launch
     }
@@ -25,5 +28,6 @@ class ZenApp : Application() {
     companion object {
         const val CHANNEL_RING = "ring"
         const val CHANNEL_SLEEP = "sleep"
+        const val CHANNEL_BEDTIME = "bedtime"
     }
 }
