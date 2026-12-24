@@ -14,6 +14,8 @@ final class FirstTestFixesUITests: XCTestCase {
         // First launch asks for alarms, then notifications.
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"]
         for _ in 0..<2 where allow.waitForExistence(timeout: 4) { allow.tap() }
+        let problem = app.alerts["Something went wrong"]
+        XCTAssertFalse(problem.exists, "error at launch: \(problem.staticTexts.allElementsBoundByIndex.map(\.label))")
     }
 
     private func shoot(_ name: String) {
@@ -24,6 +26,11 @@ final class FirstTestFixesUITests: XCTestCase {
     }
 
     private func open(_ tab: String) { app.tabBars.buttons[tab].firstMatch.tap() }
+
+    /// A stepper's label isn't a plain text element, so look at every kind.
+    private func anything(_ label: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+    }
 
     private func text(containing part: String) -> XCUIElement {
         app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
@@ -69,8 +76,10 @@ final class FirstTestFixesUITests: XCTestCase {
         for _ in 0..<4 where !snooze.isHittable { app.swipeUp() }
         XCTAssertEqual(snooze.value as? String, "0")
         shoot("New alarm snooze off")
+        XCTAssertFalse(anything("Snooze 10 min").exists)
         snooze.switches.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Snooze 10 min"].waitForExistence(timeout: 5))
+        XCTAssertEqual(snooze.value as? String, "1")
+        XCTAssertTrue(anything("Snooze 10 min").waitForExistence(timeout: 5))
         shoot("New alarm snooze on")
         app.buttons["Save"].firstMatch.tap()
         // Reopened, it's still None.
@@ -137,8 +146,9 @@ final class FirstTestFixesUITests: XCTestCase {
         app.buttons[hour < 17 ? "PM" : "AM"].tap()
         let toggle = app.switches["Right away"].firstMatch
         for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+        XCTAssertTrue(anything("1 hours before").exists)
         toggle.switches.firstMatch.tap()
-        XCTAssertFalse(app.staticTexts["1 hours before"].exists)
+        XCTAssertFalse(anything("1 hours before").exists)
         shoot("Zen starts right away")
         if hour < 17 {
             for _ in 0..<4 where !text(containing: "first right away").exists { app.swipeUp() }
