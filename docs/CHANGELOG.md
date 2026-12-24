@@ -9,7 +9,7 @@ Central. The Android app is in the same repo and isn't released yet.
 ## Unreleased
 
 - Smart wake is a setting of an alarm or its whole wake-up set, not of the Sleep screen. It
-  can ring up to an hour before the set's first alarm. The alarms themselves stay as they're set. ([D27](decisions/README.md#d27), [D30](decisions/README.md#d30))
+  can ring up to an hour before the set's first alarm. The alarms themselves stay as they're set. ([#19](https://github.com/will-harrison/zen-alarm/pull/19), [D27](decisions/README.md#d27), [D30](decisions/README.md#d30))
 - With smart wake on, nothing rings after the set's last alarm, snoozes included.
 - The Sleep screen has one Start sleep button, and shows which alarm smart wake will use tonight.
 - A bedtime reminder with a Start sleep button, and a Start sleep action for Shortcuts, Siri
