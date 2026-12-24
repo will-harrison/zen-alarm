@@ -7,7 +7,8 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 ## Next build
 
 - You can now read what changed in each build right here in TestFlight.
-- The app works the same as build 38, which made these changes:
+
+Also new since build 27:
 - Your alarms are safe when the app updates.
 - Fixed: an alarm with snooze off now rings, and smart wake never wakes you after your set time.
 - Snooze is now a switch, and it's off for new alarms. Alarms you already have keep theirs.
