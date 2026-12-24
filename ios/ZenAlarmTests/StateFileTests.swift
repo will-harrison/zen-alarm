@@ -99,6 +99,16 @@ final class StateFileTests {
         #expect(throws: (any Error).self) { try self.file.load() }
     }
 
+    /// Files from before the holiday question have no answer for it, and "off" has to stick.
+    @Test func turningTheHolidayQuestionOffIsKept() throws {
+        try Data(contentsOf: try #require(try samples().first { $0.lastPathComponent == "build-58.json" })).write(to: file.url)
+        var state = try file.load(now: before)
+        #expect(state.holidayReminder == nil)
+        state.holidayReminder = false
+        try file.save(state)
+        #expect(try file.load(now: before).holidayReminder == false)
+    }
+
     @Test func firstLaunchHasNothingToSay() throws {
         let state = try file.load()
         #expect(state.alarms.isEmpty && !state.lostEntries && !state.unreadable)

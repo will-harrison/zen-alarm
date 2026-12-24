@@ -6,6 +6,10 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New: Skip tomorrow, at the top of Alarms. Everything due that day starts ticked. Untick a wake-up set or an alarm to let it ring. They all come back by themselves the day after, or tap Undo.
+- New: the evening before a US holiday, ZenAlarm asks if you want to skip your alarms. It makes no sound. You can turn it off at the bottom of the skip screen.
+- Swiping an alarm right shows Skip next, and now needs a tap, so a stray swipe can't skip it.
+- The Sleep screen says which day smart wake is for.
 - New: a privacy policy. It's on the Sleep screen, and in Report back under What gets sent.
 - Delete a night: swipe it left on the Sleep screen, then tap Delete.
 - Report back now says who gets your report before you send it.

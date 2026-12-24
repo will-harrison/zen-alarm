@@ -13,6 +13,27 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D41
+**The holiday question comes at 8 PM, for US holidays worked out on the device** · 2026-12-24
+
+It has no sound, and comes only when an alarm would ring. It covers the federal holidays, their
+Friday or Monday off, the day after Thanksgiving, Christmas Eve and New Year's Eve.
+- **Why:** a wrong question costs a glance, a missing one costs a lie-in, so days many people
+  get off count too. Working the dates out needs no permission and collects nothing.
+- **Turned down:** reading holidays from the calendar, which needs access to everything in it.
+  A list from the internet. A button that skips everything straight from the notification,
+  because it would also skip an alarm that isn't for waking up.
+- **Limit:** other countries have no list yet, so there the question starts switched off.
+
+### D40
+**Skip tomorrow is one screen for the whole day, with everything ticked** · 2026-12-24
+
+It fills in the same skip dates as skipping one alarm. Adds to [D8](#d8).
+- **Why:** a day off is about the day, not one alarm, and skipping was hidden behind a swipe.
+  After midnight "tomorrow" means the morning ahead, and the screen names the date either way.
+- **Turned down:** a switch that pauses all alarms, which has to be switched back. Starting
+  with nothing ticked, which adds steps to the usual case.
+
 ### D39
 **The privacy policy is a file in this repo, shown by GitHub** · 2026-12-24
 

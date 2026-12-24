@@ -10,6 +10,8 @@ no account, ads, analytics or tracking.
 I can't see any of this. If you back up your device, that backup can include it.
 
 - **Alarms, timers and world clocks:** saved so they can ring and show the time.
+- **Whether to ask before holidays:** saved if you change that switch. Until then it goes by
+  the region your device is set to, which isn't saved or sent.
 - **Your last 30 nights of sleep:** when you started and stopped, when smart wake woke you, and
   for each minute how much noise there was and whether ZenAlarm heard snoring or breathing.
   The noise draws your graph and tells smart wake when you're sleeping lightly. The snoring is

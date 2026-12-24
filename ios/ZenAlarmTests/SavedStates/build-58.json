@@ -1,0 +1,14 @@
+{"alarms":[
+  {"id":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A02","label":"Work","time":{"hour12":7,"minute":0,"meridiem":"am"},"rule":{"weekly":{"_0":[2]}},"enabled":true,"snoozeMinutes":10,"skipDays":[{"year":2026,"month":12,"day":28}],"wakeSetID":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A09","zen":{"minutes":10,"steepness":0.5},"sound":"zen-chime.wav","pinned":true,"lastUsed":820000000,"silencedThrough":820014400,"smartWake":30,"bedtime":{"hour12":10,"minute":30,"meridiem":"pm"}},
+  {"id":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A03","label":"","ringsNextTime":true,"time":{"hour12":9,"minute":30,"meridiem":"pm"},"rule":{"once":{"_0":{"year":2026,"month":12,"day":31}}},"enabled":false,"snoozeMinutes":0,"skipDays":[],"sound":"zen-chime.wav","pinned":false,"lastUsed":820000000}],
+ "timerRecents":[{"duration":300,"label":"Tea","lastUsed":820000000,"pinned":false},{"duration":3600,"label":"Leave","lastUsed":820000000,"pinned":true,"buildUp":{"length":3600,"steepness":0.5}}],
+ "activeTimers":[{"id":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A01","duration":600,"label":"Tea","startedAt":820000000,"pausedAt":820000060,"pausedTotal":0},
+  {"id":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A04","duration":3600,"label":"Leave","startedAt":820000000,"pausedTotal":0,"buildUp":{"length":3600,"steepness":0.5},"ringsAtDate":true}],
+ "countdowns":[],
+ "places":[{"id":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A05","name":"Sandpoint, ID","timeZoneID":"America/Los_Angeles"}],
+ "sleepSessions":[],
+ "snoozes":[{"osID":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A06","specID":"6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A02","label":"Work","until":820000600}],
+ "managedIDs":["6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A07"],
+ "wakeSetNames":["6F1D3A53-0B0E-4C58-9C0C-2B1E6E1B7A09","Work"],
+ "unreadable":false,
+ "heldIDs":[]}

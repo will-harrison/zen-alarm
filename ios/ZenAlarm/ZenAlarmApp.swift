@@ -45,8 +45,12 @@ final class ForegroundNotificationDelegate: NSObject, UNUserNotificationCenterDe
         [.sound, .banner]
     }
 
-    /// The bedtime reminder: its button starts sleep, a tap only opens the Sleep screen.
+    /// The holiday reminder opens the skip screen. The bedtime reminder: its button starts sleep, a tap only opens the Sleep screen.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           let day = HolidayReminder.day(from: response.notification.request.identifier) {
+            await MainActor.run { AppModel.shared.openSkip(for: day) }
+        }
         guard BedtimeReminder.isReminder(response) else { return }
         if response.actionIdentifier == BedtimeReminder.startAction {
             await SleepTracker.shared.startFromOutside()

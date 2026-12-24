@@ -17,6 +17,7 @@ final class AlarmScheduler {
     static let shared = AlarmScheduler()
 
     private struct Desired {
+        var at: Date
         var config: () -> ZenConfiguration
     }
 
@@ -36,12 +37,12 @@ final class AlarmScheduler {
                 let schedule = Alarm.Schedule.relative(.init(
                     time: .init(hour: hour, minute: minute),
                     repeats: .weekly(days.map(Self.weekday))))
-                desired[id] = Desired { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: schedule) }
+                desired[id] = Desired(at: now) { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: schedule) }
             case .dates(let dates):
                 for date in dates {
                     alarm.snoozeMinutes = SmartWake.snoozeFits(spec, at: date, alarms: model.state.alarms, calendar: cal) ? spec.snoozeMinutes : 0
                     let id = Self.stableID(alarm.scheduleFingerprint + "|\(Int(date.timeIntervalSince1970))")
-                    desired[id] = Desired { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: .fixed(date)) }
+                    desired[id] = Desired(at: date) { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: .fixed(date)) }
                 }
             }
         }
@@ -49,7 +50,7 @@ final class AlarmScheduler {
         // Other timers are iOS countdowns, started and paused as they are.
         for timer in model.state.activeTimers where timer.ringsAtDate == true && timer.pausedAt == nil && timer.endDate(at: now) > now {
             let id = Self.osID(timer)
-            desired[id] = Desired { Self.dateTimerConfig(timer, osID: id) }
+            desired[id] = Desired(at: timer.endDate(at: now)) { Self.dateTimerConfig(timer, osID: id) }
         }
 
         let existing = Dictionary(((try? AlarmManager.shared.alarms) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -66,7 +67,9 @@ final class AlarmScheduler {
             try? AlarmManager.shared.cancel(id: id)
         }
 
-        for (id, want) in desired where existing[id] == nil {
+        // Soonest first: iOS takes only so many alarms, and a skipped day turns one weekly alarm into
+        // several dates. If it runs out, the furthest wait for the next refresh.
+        for (id, want) in desired.sorted(by: { $0.value.at < $1.value.at }) where existing[id] == nil {
             do {
                 _ = try await AlarmManager.shared.schedule(id: id, configuration: want.config())
             } catch {

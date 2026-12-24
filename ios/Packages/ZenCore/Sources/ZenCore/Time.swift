@@ -63,8 +63,9 @@ public struct ClockTimeDraft: Hashable, Sendable {
 }
 
 /// A calendar day independent of time zone.
-public struct DayKey: Codable, Hashable, Comparable, Sendable, CustomStringConvertible {
+public struct DayKey: Codable, Hashable, Comparable, Identifiable, Sendable, CustomStringConvertible {
     public var year: Int, month: Int, day: Int
+    public var id: DayKey { self }
 
     public init(year: Int, month: Int, day: Int) {
         self.year = year; self.month = month; self.day = day

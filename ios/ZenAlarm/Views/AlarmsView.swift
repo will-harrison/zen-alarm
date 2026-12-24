@@ -8,8 +8,11 @@ struct AlarmsView: View {
     @State private var skipping: AlarmSpec?
 
     var body: some View {
+        @Bindable var model = model
         let now = Date()
         let groups = AlarmList.groups(model.state.alarms, setNames: model.setNames, now: now, calendar: model.calendar)
+        let day = DaySkip.day(for: model.state.alarms, now: now, calendar: model.calendar)
+        let due = DaySkip.alarms(model.state.alarms, on: day, now: now, calendar: model.calendar)
         NavigationStack {
             List {
                 if model.state.unreadable {
@@ -30,6 +33,7 @@ struct AlarmsView: View {
                         Text(monoNumbers: "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .headline, semibold: true)
                             .font(.zen(.headline, semibold: true))
                             .foregroundStyle(ZenStyle.tint)
+                        if !due.isEmpty { DaySkipButton(day: day, alarms: due, now: now) }
                     }
                 }
 
@@ -90,6 +94,9 @@ struct AlarmsView: View {
             .sheet(item: $skipping) { alarm in
                 SkipDaysSheet(alarm: alarm)
             }
+            .sheet(item: $model.skipping) { day in
+                DaySkipSheet(day: day, alarms: DaySkip.alarms(model.state.alarms, on: day, now: Date(), calendar: model.calendar))
+            }
         }
     }
 
@@ -114,7 +121,7 @@ struct AlarmsView: View {
                 }
                 .tint(.yellow)
             }
-            .swipeActions(edge: .leading) {
+            .swipeActions(edge: .leading, allowsFullSwipe: false) {      // a long swipe alone must not skip an alarm
                 if alarm.rule.isRepeating && alarm.enabled {
                     Button { Task { await model.skipNext(alarm.id) } } label: {
                         Label("Skip next", systemImage: "forward.end")
@@ -157,7 +164,8 @@ struct AlarmRow: View {
                     Label { Text(monoNumbers: skip, style: .footnote, semibold: true) } icon: { Image(systemName: "calendar.badge.minus") }
                         .font(.zen(.footnote, semibold: true))
                         .foregroundStyle(.indigo)
-                } else if let silenced = alarm.silencedThrough, silenced > now {
+                }
+                if let silenced = alarm.silencedThrough, silenced > now {
                     Label { Text(monoNumbers: "Silenced until \(silenced.formatted(date: .omitted, time: .shortened))", style: .footnote) } icon: { Image(systemName: "bell.slash") }
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)

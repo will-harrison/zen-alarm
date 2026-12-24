@@ -36,8 +36,25 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 - "Skip next" or "Skip dates…" on any repeating alarm.
 - The alarm row always says when it comes back: `Skipping Thu Dec 24 · resumes Mon Dec 28`.
+  It says so as soon as the next ring or tomorrow is skipped, and still says when it rings next.
 - The alarm itself stays on. Only those dates are skipped, and past skip dates
   are deleted automatically.
+- **Skip tomorrow** (iOS only for now) sits under the Next line on Alarms whenever a
+  repeating alarm is due that day. It lists that day's repeating alarms by wake-up set, all
+  ticked. Untick a set or an alarm to let it ring. Save changes that day only.
+  - The button and the screen always name the day. From midnight to 4 AM, while something
+    still rings that morning, it says **Skip today**: "tomorrow" is the morning ahead.
+  - Afterwards the button says `Skipping 3 of 4 tomorrow`. Tap it to change it, or tap **Undo**.
+  - No single tap, long swipe or notification skips an alarm by itself.
+  - An alarm set for that one date isn't in the list. The screen says it still rings.
+  - Smart wake and its bedtime reminder follow the alarms that are left (section 11).
+- **Before a US holiday** (iOS only for now), a notification at 8:00 PM the evening before
+  asks whether to skip. Tapping it opens the same screen for that day.
+  - It has no sound, and comes only if an alarm would ring and none is skipped yet.
+  - The 11 federal holidays count, with the Friday or Monday off when one falls on a
+    weekend. So do the day after Thanksgiving, Christmas Eve and New Year's Eve.
+  - The dates are worked out on the phone: no calendar access, no network.
+  - A switch on the skip screen turns it off. It starts on where the region is the US.
 
 ## 5. Alarm list
 

@@ -179,8 +179,8 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                 )
                 val skip = Planner.skipStatus(a, now, zone)
                 val silenced = a.silencedThrough?.takeIf { it.isAfter(now) }
+                if (skip != null) Text(monoNumbers(skip), color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
                 when {
-                    skip != null -> Text(monoNumbers(skip), color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
                     silenced != null -> Text(monoNumbers("Silenced until ${timeText(silenced)}"), style = MaterialTheme.typography.bodySmall)
                     a.enabled -> Planner.nextRing(a, now, zone)?.let {
                         Text(monoNumbers("Rings " + Format.relative(now, it.toInstant())), style = MaterialTheme.typography.bodySmall)
