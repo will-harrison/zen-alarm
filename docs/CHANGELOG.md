@@ -17,9 +17,6 @@ Central. The Android app is in the same repo and isn't released yet.
 - Swiping an alarm all the way right no longer skips it: tap Skip next.
 - Alarms are given to iOS soonest first, so if it takes no more, the furthest ones wait.
 - The Sleep screen says which day smart wake is for, when that isn't today.
-
-## 1.0 (67), December 24, 2026
-
 - A [privacy policy](PRIVACY.md), linked from the Sleep screen and from Report back.
   ([#24](https://github.com/will-harrison/zen-alarm/pull/24), [D39](decisions/README.md#d39))
 - A past night can be deleted by itself on iPhone and iPad.
