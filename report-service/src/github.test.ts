@@ -1,10 +1,13 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fileIssue, readKey } from "./github.ts";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const pem = privateKey.export({ type: "pkcs1", format: "pem" }).toString();
-const github = { repo: "owner/reports", appId: "42", key: readKey(pem) };
+const github = { repo: "owner/reports", appId: "42", key: privateKey };
 const issue = { title: "Bug: x", body: "x", labels: ["bug"] };
 
 /** A stand-in for GitHub that records each call and answers `failAt` with an error. */
@@ -29,20 +32,22 @@ function fakeGitHub(failAt?: string) {
 }
 
 describe("readKey", () => {
-  it.each([
-    ["as downloaded", pem],
-    ["on one line with spaces", pem.replaceAll("\n", " ")],
-    ["with written-out line breaks", pem.replaceAll("\n", "\\n")],
-    ["with no line breaks", pem.replaceAll("\n", "")],
-  ])("reads a key pasted %s", (_, pasted) =>
-    expect(readKey(pasted).export({ type: "pkcs1", format: "pem" })).toBe(pem),
-  );
-  it("refuses anything else without repeating it", () => {
-    expect(() => readKey("hunter2")).toThrow(/^GITHUB_APP_KEY isn't a private key$/);
-    expect(() => readKey("-----BEGIN RSA PRIVATE KEY----- hunter2 -----END RSA PRIVATE KEY-----")).toThrow(
-      /^GITHUB_APP_KEY isn't a private key$/,
-    );
+  const file = join(mkdtempSync(join(tmpdir(), "key-")), "app.pem");
+  it("reads the file GitHub gives", () => {
+    writeFileSync(file, pem);
+    expect(readKey(file).export({ type: "pkcs1", format: "pem" })).toBe(pem);
   });
+  it.each(["hunter2", "-----BEGIN RSA PRIVATE KEY-----\nhunter2\n-----END RSA PRIVATE KEY-----"])(
+    "refuses anything else without repeating it",
+    (content) => {
+      writeFileSync(file, content);
+      expect(() => readKey(file)).toThrow(/^The GitHub App's key is missing or isn't a private key$/);
+    },
+  );
+  it("says so when there is no file", () =>
+    expect(() => readKey(`${file}-none`)).toThrow(
+      /^The GitHub App's key is missing or isn't a private key$/,
+    ));
 });
 
 describe("fileIssue", () => {

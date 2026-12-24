@@ -8,8 +8,10 @@ services:
     environment:
       REPORTS_REPO: ${REPORTS_REPO}
       GITHUB_APP_ID: ${GITHUB_APP_ID}
-      GITHUB_APP_KEY: ${GITHUB_APP_KEY}
+      GITHUB_APP_KEY_FILE: /run/secrets/github-app-key
       APPLE_APP_ID: ${APPLE_APP_ID}
+    # A file, not a setting: the server's control panel and its API show every setting.
+    secrets: [github-app-key]
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -33,3 +35,6 @@ services:
       # At most 3 requests at once from one address, so one sender can't hold every place.
       traefik.http.middlewares.zenalarm-reports-few.inflightreq.amount: "3"
       traefik.http.middlewares.zenalarm-reports-few.inflightreq.sourcecriterion.ipstrategy.depth: "0"
+secrets:
+  github-app-key:
+    file: ${GITHUB_APP_KEY_FILE}

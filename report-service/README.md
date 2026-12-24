@@ -16,9 +16,9 @@ and `./smoke.sh` try the real container behind a Traefik like the server's.
 ## Deploy
 
 1. A push to `main` publishes the image.
-2. The first time, create the project on the server from `compose.yaml` with the four
-   settings. After that, update the project so it pulls the new image. Creating it again
-   would replace the settings.
+2. The first time, put the GitHub App's key in its file on the server, then create the
+   project from `compose.yaml` with the four settings. The settings hold nothing secret.
+   After that, update the project so it pulls the new image.
 3. Run the **Report service** workflow by hand. It checks the live address, including that
    the connection uses the post-quantum key exchange.
 

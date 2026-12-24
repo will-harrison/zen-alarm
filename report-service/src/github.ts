@@ -1,4 +1,5 @@
 import { createPrivateKey, createSign, type KeyObject, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 export type GitHub = {
   /** owner/name of the private repo that holds the reports. */
@@ -8,14 +9,13 @@ export type GitHub = {
   fetch?: typeof fetch;
 };
 
-/** The GitHub App's private key, however its line breaks survived being pasted into a settings box. */
-export function readKey(pasted: string): KeyObject {
-  const body = /-----BEGIN RSA PRIVATE KEY-----(.*)-----END RSA PRIVATE KEY-----/s.exec(pasted)?.[1];
+/** The GitHub App's private key, from a file so it never shows among the container's settings. */
+export function readKey(path: string): KeyObject {
   try {
-    const der = Buffer.from((body ?? "").replace(/\\n|\s/g, ""), "base64");
-    return createPrivateKey({ key: der, format: "der", type: "pkcs1" });
+    return createPrivateKey(readFileSync(path));
   } catch {
-    throw new Error("GITHUB_APP_KEY isn't a private key");
+    // The error itself can hold part of the file.
+    throw new Error("The GitHub App's key is missing or isn't a private key");
   }
 }
 

@@ -50,7 +50,7 @@ service logs outcomes only: never notes, pictures or addresses.
 | A hostile picture | JPEG only, pixel limit, decoded and re-encoded without metadata; the container has no write access, no extra rights and a memory limit | A new flaw in the image library, contained in the container |
 | Note text acts inside GitHub (mentions, links, HTML) | It sits in a code block longer than any run of backticks in it; hidden and direction-changing characters are removed; the title keeps plain characters only | |
 | Note text tries to steer an AI that reads the issue | The issue says the text is a tester's words and never instructions, and is filed by the app's bot, not by Will. `AGENTS.md` repeats the rule | An agent that ignores both |
-| The server is broken into through this service | Own container and network, read-only, no root, no shared secrets, no other app's data | The GitHub App key: write access to the reports repo only |
+| The server is broken into through this service | Own container and network, read-only, no root, no shared secrets, no other app's data | The GitHub App key, a file only this container is given: write access to the reports repo only |
 | The server is broken into through another app | Docker on one machine is a wall, not a vault | Same key. Revoke it on GitHub's page for the app |
 | Reading traffic now to decrypt later | iOS 26 and Traefik both offer X25519MLKEM768; the workflow checks the live address picks it | |
 

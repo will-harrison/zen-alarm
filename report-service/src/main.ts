@@ -11,7 +11,7 @@ function setting(name: string, shape: RegExp): string {
 const github: GitHub = {
   repo: setting("REPORTS_REPO", /^[\w.-]+\/[\w.-]+$/),
   appId: setting("GITHUB_APP_ID", /^\w{1,40}$/),
-  key: readKey(setting("GITHUB_APP_KEY", /PRIVATE KEY/)),
+  key: readKey(setting("GITHUB_APP_KEY_FILE", /^\//)),
 };
 const server = createService({
   appId: setting("APPLE_APP_ID", /^[A-Z0-9]{10}\.[\w.-]+$/),
