@@ -13,7 +13,7 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
-### D42
+### D43
 **Whatever takes a ring away needs a hold of 1.5 seconds, then offers Undo** · 2026-12-24
 
 One rule for every screen, in [the spec](../../SPEC.md), section 17. Adding or bringing back stays one tap.
@@ -26,6 +26,15 @@ One rule for every screen, in [the spec](../../SPEC.md), section 17. Adding or b
   They're only for people who can't hold. A slider, which a sleepy swipe also does. Undo alone,
   which helps only someone awake enough to notice.
 - **Limit:** iOS allows no hold on a ringing alarm or on the Lock Screen.
+
+### D42
+**TestFlight builds are signed at the upload, not when they're built** · 2026-12-24
+
+Replaces the archive half of [D21](#d21). Signing is still automatic, and no certificate is stored.
+- **Why:** a signed archive made a new development certificate on every run, until Apple's
+  limit refused the next build. The upload signs with Apple's own App Store certificate.
+- **Turned down:** revoking old certificates, which has to be repeated every few builds. Storing
+  one certificate as a secret, which is one more secret to guard and renew.
 
 ### D41
 **The holiday question comes at 8 PM, for US holidays worked out on the device** · 2026-12-24
@@ -207,6 +216,7 @@ Alarms already saved keep their snooze. Changes the default in [D10](#d10).
 - **Turned down:** forcing the distribution certificate, which Xcode rejects with automatic
   signing. Signing only at export worked once and was dropped as no longer needed. Manual
   signing, which means storing certificates.
+- **Since then:** signing only at export is back, see [D42](#d42).
 
 ### D20
 **The working rules live in the repo** · 2026-12-23
