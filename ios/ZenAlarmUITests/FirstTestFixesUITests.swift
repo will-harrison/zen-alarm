@@ -271,20 +271,25 @@ final class FirstTestFixesUITests: XCTestCase {
         noError(within: 2)
     }
 
+    private func button(_ predicate: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: predicate)).firstMatch }
+    private var skip: XCUIElement { button("label BEGINSWITH 'Skip to'") }
+    private var skipping: XCUIElement { button("label BEGINSWITH 'Skipping'") }
+    private var wholeSet: XCUIElement { button("label CONTAINS 'Whole set'") }
+    /// The button on the skip screen that takes a hold: "Skip Fri, Dec 25".
+    private var hold: XCUIElement { button("label MATCHES 'Skip [A-Z][a-z]{2}, .*'") }
+
     /// Section 4: one button skips the day, by set or alarm by alarm. After midnight it says "today".
     func test8SkipTomorrow() {
         addDailyAlarm(set: "Work")
         addDailyAlarm(set: "Work")
         addDailyAlarm(set: nil)
         // The list opens at the top, where the button is.
-        let skip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Skip to'")).firstMatch
-        let skipping = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Skipping'")).firstMatch
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
         shoot("Alarms with Skip tomorrow")
         skip.tap()
 
         // Everything starts ticked. Unticking the set leaves the others.
-        let set = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Whole set'")).firstMatch
+        let set = wholeSet
         XCTAssertTrue(set.waitForExistence(timeout: 5))
         XCTAssertTrue(set.isSelected)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rings'")).firstMatch.exists)
@@ -296,7 +301,6 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS ':' AND selected == true")).count, 1)
         shoot("Skip tomorrow, a set still rings")
         // Skipping takes a hold (section 17), so there is no Save to tap.
-        let hold = app.buttons.matching(NSPredicate(format: "label MATCHES 'Skip [A-Z][a-z]{2}, .*'")).firstMatch
         XCTAssertFalse(app.buttons["Save"].exists)
         hold.tap()
         XCTAssertTrue(set.exists, "a tap skipped the day")
@@ -320,9 +324,12 @@ final class FirstTestFixesUITests: XCTestCase {
         app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
         noError(within: 4)
+    }
 
-        // Skipping everything can be undone from Alarms with one tap.
-        skip.tap(toShow: set)
+    /// Skipping everything, with the alarms from the test before, can be undone from Alarms with one tap.
+    func test9SkipEverythingAndUndo() {
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        skip.tap(toShow: wholeSet)
         hold.press(forDuration: 2)
         let undo = app.buttons["Undo"].firstMatch
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
