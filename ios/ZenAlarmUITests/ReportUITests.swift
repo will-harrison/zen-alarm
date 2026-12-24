@@ -70,9 +70,9 @@ final class ReportUITests: XCTestCase {
         // The app under the panel still works, even with a sheet of its own open.
         let take = app.buttons["Take a screenshot"].firstMatch
         scroll(to: take)
-        take.tap()
         let picture = app.buttons["Take picture"].firstMatch
-        XCTAssertTrue(picture.waitForExistence(timeout: 5))
+        take.tap(toShow: picture)
+        XCTAssertTrue(picture.exists)
         app.tabBars.buttons["World"].firstMatch.tap()
         app.buttons["Add place"].tap()
         XCTAssertTrue(app.navigationBars.buttons["Cancel"].waitForExistence(timeout: 5))
