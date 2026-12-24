@@ -213,4 +213,11 @@ class CoreTest {
         assertNull(WakeSet.cleanName(" \n "))
         assertEquals(WakeSet.MAX_NAME_LENGTH, WakeSet.cleanName("a".repeat(500))!!.length)
     }
+
+    /** Light sleep found late in the window must not ring after the set time. */
+    @Test fun smartWakeNeverRingsAfterTheTarget() {
+        val target = at(2026, 12, 24, 7)
+        assertEquals(target.minusSeconds(1620), SmartWake.ringTime(target.minusSeconds(1800), target))
+        for (left in 0L..180L) assertEquals(target, SmartWake.ringTime(target.minusSeconds(left), target))
+    }
 }

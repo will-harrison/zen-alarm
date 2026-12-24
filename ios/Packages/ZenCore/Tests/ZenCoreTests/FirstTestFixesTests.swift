@@ -203,3 +203,15 @@ struct WakeSetNameTests {
         #expect(WakeSet.cleanName(String(repeating: "a", count: 500))?.count == WakeSet.maxNameLength)
     }
 }
+
+struct SmartWakeLimitTests {
+    /// Light sleep found late in the window must not ring after the set time.
+    @Test func neverRingsAfterTheTarget() {
+        let target = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(SmartWake.ringTime(now: target - 1800, target: target) == target - 1620)
+        #expect(SmartWake.ringTime(now: target - 180, target: target) == target)
+        for secondsLeft in 0...180 {
+            #expect(SmartWake.ringTime(now: target - Double(secondsLeft), target: target) == target)
+        }
+    }
+}

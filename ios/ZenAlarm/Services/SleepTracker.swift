@@ -143,17 +143,23 @@ final class SleepTracker {
         if !smartWakeFired, let target = s.smartWakeTarget,
            SmartWake.shouldWake(minutes: s.minutes, now: Date(), target: target, window: s.smartWakeWindow) {
             smartWakeFired = true
-            Task { await self.fireSmartWake() }
+            Task { await self.fireSmartWake(target: target) }
         }
     }
 
-    /// Light sleep detected inside the window: 3-minute Zen build-up, then a real alarm.
-    private func fireSmartWake() async {
-        let ring = Date().addingTimeInterval(180)
+    /// Light sleep detected inside the window: a short Zen build-up, then a real alarm.
+    /// The alarm at the target is dropped only once an earlier one is really scheduled.
+    private func fireSmartWake(target: Date) async {
+        let ring = SmartWake.ringTime(now: Date(), target: target)
         ZenPlayer.shared.buildUp(ending: ring)
-        if let old = backstopID { try? AlarmManager.shared.cancel(id: old) }
-        backstopID = try? await AlarmScheduler.shared.scheduleOneOff(at: ring, label: "Wake up · light sleep")
-        session?.wokeAt = ring
+        if ring < target,
+           let id = try? await AlarmScheduler.shared.scheduleOneOff(at: ring, label: "Wake up · light sleep") {
+            if let old = backstopID { try? AlarmManager.shared.cancel(id: old) }
+            backstopID = id
+            session?.wokeAt = ring
+        } else {
+            session?.wokeAt = target
+        }
     }
 
     func stop() async {

@@ -349,6 +349,9 @@ data class ZenCountdown(
 data class SleepMinute(val start: Instant, val activity: Double, val snoring: Boolean)
 
 object SmartWake {
+    /** When to ring once light sleep is found: after a 3-minute build-up, but never past the target. */
+    fun ringTime(now: Instant, target: Instant): Instant = minOf(now.plusSeconds(180), target)
+
     fun shouldWake(minutes: List<SleepMinute>, now: Instant, target: Instant, window: Duration): Boolean {
         if (now.isBefore(target - window) || !now.isBefore(target)) return false
         val recent = minutes.filter { it.start.isAfter(now.minusSeconds(180)) && !it.start.isAfter(now) }

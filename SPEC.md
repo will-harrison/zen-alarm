@@ -124,8 +124,10 @@ spacing) until it rings continuously at the end time.
   coughing) plus loudness-based activity. Android: loudness and snoring
   heuristics (less accurate, no built-in classifier).
 - Smart wake: pick a target time and a window (e.g. 30 min). During the window,
-  rising activity (a proxy for light sleep) starts a 3-minute Zen build-up.
-  A real alarm at the target time is always scheduled as a backstop.
+  rising activity (a proxy for light sleep) starts a 3-minute Zen build-up, cut
+  short if needed so it never rings after the target time. A real alarm at the
+  target time is always scheduled as a backstop, and is only replaced once an
+  earlier alarm is really set.
 - Morning summary: time in bed, snoring episodes, activity graph.
 
 ## 12. World clock
