@@ -13,7 +13,7 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
-### D35
+### D36
 **Reports go through a small service of our own to a private repo** · 2026-12-23
 
 The app holds no key. Apple vouches for each report, and the service files it as an issue.
@@ -21,6 +21,15 @@ The details are in [the plan and threat model](../report-back.md).
 - **Why:** this repo is public, and a key inside an app can be taken out.
 - **Turned down:** a gist, which needs a key in the app. Issues in this repo, which anyone
   could read. Making this repo private, which ends its free build time.
+
+### D35
+**A timer longer than a day rings as an alarm** · 2026-12-23
+
+Its end is set as a date, so it can be weeks away. Shorter timers stay system countdowns.
+- **Why:** Zen countdowns could run for weeks, and moving them into Timers must not lose that.
+  A system countdown is made for hours and fills the Lock Screen the whole time.
+- **Turned down:** setting every timer as an alarm, which would take the countdown off the
+  Lock Screen.
 
 ### D34
 **What testers read is updated with every merge** · 2026-12-23

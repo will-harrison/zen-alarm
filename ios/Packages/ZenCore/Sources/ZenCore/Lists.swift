@@ -65,12 +65,17 @@ public struct TimerRecent: Codable, Hashable, Identifiable, Sendable {
     public var label: String
     public var lastUsed: Date
     public var pinned: Bool
+    public var buildUp: TimerBuildUp?
 
-    public init(duration: TimeInterval, label: String, lastUsed: Date, pinned: Bool = false) {
+    public init(duration: TimeInterval, label: String, lastUsed: Date, pinned: Bool = false, buildUp: TimerBuildUp? = nil) {
         self.duration = duration; self.label = label; self.lastUsed = lastUsed; self.pinned = pinned
+        self.buildUp = buildUp
     }
 
-    public var key: String { "\(Int(duration))|\(label.trimmingCharacters(in: .whitespaces).lowercased())" }
+    public var key: String {
+        "\(Int(duration))|\(label.trimmingCharacters(in: .whitespaces).lowercased())"
+            + (buildUp.map { "|zen \(Int($0.length)) \($0.steepness)" } ?? "")
+    }
     public var id: String { key }
 
     public var durationText: String { TimerRecents.format(duration) }
@@ -81,9 +86,10 @@ public enum TimerRecents {
     public static let ageOutDays = 14
 
     /// Starting a timer updates its existing row instead of adding a duplicate.
-    public static func record(_ recents: [TimerRecent], duration: TimeInterval, label: String, now: Date) -> [TimerRecent] {
+    public static func record(_ recents: [TimerRecent], duration: TimeInterval, label: String,
+                              buildUp: TimerBuildUp? = nil, now: Date) -> [TimerRecent] {
         var list = recents
-        let new = TimerRecent(duration: duration, label: label, lastUsed: now)
+        let new = TimerRecent(duration: duration, label: label, lastUsed: now, buildUp: buildUp)
         if let i = list.firstIndex(where: { $0.key == new.key }) {
             list[i].lastUsed = now
         } else {
@@ -108,10 +114,26 @@ public enum TimerRecents {
 
     public static func format(_ t: TimeInterval) -> String {
         let s = Int(t.rounded())
+        if s >= 86400 {
+            let h = (s % 86400) / 3600
+            return h > 0 ? "\(s / 86400) d \(h) h" : "\(s / 86400) d"
+        }
         let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
         if h > 0 { return sec > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : (m > 0 ? "\(h) h \(m) m" : "\(h) h") }
         if m > 0 { return sec > 0 ? String(format: "%d:%02d", m, sec) : "\(m) min" }
         return "\(sec) s"
+    }
+}
+
+/// Zen on a timer: chimes that speed up over the last `length` seconds before it rings.
+public struct TimerBuildUp: Codable, Hashable, Sendable {
+    public var length: TimeInterval
+    public var steepness: Double
+
+    /// `lead` before the end, but never before the timer starts. Nil starts with the timer.
+    public init(lead: TimeInterval?, of duration: TimeInterval, steepness: Double) {
+        self.length = min(lead ?? duration, duration)
+        self.steepness = steepness
     }
 }
 
@@ -123,9 +145,34 @@ public struct ActiveTimer: Codable, Hashable, Identifiable, Sendable {
     public var startedAt: Date
     public var pausedAt: Date?
     public var pausedTotal: TimeInterval = 0
+    public var buildUp: TimerBuildUp?
+    /// Rings as an alarm set for its end date instead of an iOS countdown.
+    /// Optional, like `buildUp`, so timers saved before it existed still load.
+    public var ringsAtDate: Bool?
 
-    public init(id: UUID, duration: TimeInterval, label: String, startedAt: Date) {
+    public init(id: UUID, duration: TimeInterval, label: String, startedAt: Date,
+                buildUp: TimerBuildUp? = nil, ringsAtDate: Bool? = nil) {
         self.id = id; self.duration = duration; self.label = label; self.startedAt = startedAt
+        self.buildUp = buildUp; self.ringsAtDate = ringsAtDate
+    }
+
+    /// A Zen countdown saved when those had their own screen: same end, same chimes.
+    public init(_ c: ZenCountdown, now: Date) {
+        let started = min(c.start, now)
+        let duration = c.end.timeIntervalSince(started)
+        self.init(id: c.id, duration: duration, label: c.label, startedAt: started,
+                  buildUp: TimerBuildUp(lead: c.end.timeIntervalSince(c.start), of: duration, steepness: c.steepness),
+                  ringsAtDate: true)
+    }
+
+    /// An iOS countdown is made for hours, not days, so longer timers ring at a date.
+    public static func needsDate(duration: TimeInterval) -> Bool { duration > 86400 }
+
+    /// Every chime of the build-up, past ones included. They hang off the end, so a pause moves them with it.
+    public func chimes(at now: Date) -> [Date] {
+        guard let buildUp else { return [] }
+        let end = endDate(at: now)
+        return ZenCurve.chimeTimes(start: end.addingTimeInterval(-buildUp.length), end: end, steepness: buildUp.steepness)
     }
 
     /// When it will ring; for a paused timer, when it would ring if resumed at `now`.
@@ -157,9 +204,10 @@ public struct ActiveTimer: Codable, Hashable, Identifiable, Sendable {
 
 /// Timers can be set by length or by the clock time they should end.
 public enum TimerEnd {
-    /// The next time the clock shows `time`: today if it's still ahead, otherwise tomorrow.
-    public static func endDate(for time: ClockTime, now: Date, calendar: Calendar) -> Date {
+    /// `time` on `day`. For today (or no day), the next time the clock shows `time`: tomorrow if it has passed.
+    public static func endDate(for time: ClockTime, on day: DayKey? = nil, now: Date, calendar: Calendar) -> Date {
         let today = DayKey(now, calendar: calendar)
+        if let day, day > today, let d = day.date(at: time, calendar: calendar) { return d }
         if let d = today.date(at: time, calendar: calendar), d > now { return d }
         return today.adding(days: 1, calendar: calendar).date(at: time, calendar: calendar)!
     }

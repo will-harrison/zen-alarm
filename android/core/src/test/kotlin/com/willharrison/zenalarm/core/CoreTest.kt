@@ -151,14 +151,6 @@ class CoreTest {
         assertFalse(timer().paused(start.plusSeconds(10)).isNew(start.plusSeconds(11)))
     }
 
-    @Test fun zenBuildUpStart() {
-        val end = start.plusSeconds(7200)
-        assertEquals(start, ZenCountdown.buildUpStart(null, end, start))
-        assertEquals(start.plusSeconds(3600), ZenCountdown.buildUpStart(Duration.ofHours(1), end, start))
-        assertEquals(start, ZenCountdown.buildUpStart(Duration.ofDays(1), end, start))
-        assertEquals(start, ZenCurve.chimeTimes(start, end).first())
-    }
-
     @Test fun newAlarmsHaveSnoozeOff() {
         assertEquals(0, AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS)).snoozeMinutes)
     }
@@ -219,5 +211,58 @@ class CoreTest {
         val target = at(2026, 12, 24, 7)
         assertEquals(target.minusSeconds(1620), SmartWake.ringTime(target.minusSeconds(1800), target))
         for (left in 0L..180L) assertEquals(target, SmartWake.ringTime(target.minusSeconds(left), target))
+    }
+
+    // ---- Zen is a build-up on a timer. Same cases as ios ZenTimerTests. ----
+
+    private fun zen(sec: Long, lead: Duration?) = timer(sec).copy(buildUp = TimerBuildUp.of(lead, sec, ZenCurve.GOLDEN))
+
+    @Test fun zenTimerChimesBackFromItsEnd() {
+        assertTrue(timer().chimes(start).isEmpty())
+        for (sec in listOf(60L, 3600L, 7 * 86400L)) assertEquals(start, zen(sec, null).chimes(start).first())
+        assertEquals(start.plusSeconds(3600), zen(7200, Duration.ofHours(1)).chimes(start).first())
+        assertEquals(start, zen(7200, Duration.ofDays(1)).chimes(start).first())
+    }
+
+    @Test fun pausingMovesTheChimes() {
+        val t = zen(600, null)
+        val before = t.chimes(start)
+        val after = t.paused(start.plusSeconds(100)).resumed(start.plusSeconds(400)).chimes(start.plusSeconds(500))
+        assertEquals(before.map { it.plusSeconds(300) }, after)
+    }
+
+    @Test fun savedCountdownBecomesATimerWithTheSameEndAndChimes() {
+        for (offset in listOf(-1000L, 0L, 5000L)) {
+            val c = ZenCountdown(label = "Flight", start = start.plusSeconds(offset), end = start.plusSeconds(90_000), steepness = 0.5)
+            val t = ActiveTimer.from(c, start)
+            assertEquals(c.id, t.id)
+            assertEquals(c.end, t.endsAt(start))
+            assertEquals(c.chimes, t.chimes(start))
+        }
+    }
+
+    @Test fun recentsKeepZenAndPlainTimersApart() {
+        val b = TimerBuildUp.of(null, 300, 0.5)
+        var r = TimerRecents.record(emptyList(), 300, "Tea", start)
+        r = TimerRecents.record(r, 300, "Tea", start.plusSeconds(1), b)
+        r = TimerRecents.record(r, 300, "tea", start.plusSeconds(2), b)
+        assertEquals(listOf(null, b), r.map { it.buildUp })
+    }
+
+    @Test fun longTimersReadInDays() {
+        assertEquals("23:59:59", TimerRecents.format(86399))
+        assertEquals("1 d", TimerRecents.format(86400))
+        assertEquals("7 d 9 h", TimerRecents.format(7 * 86400L + 9 * 3600 + 59))
+    }
+
+    @Test fun endTimeOnAChosenDay() {
+        val now = at(2027, 3, 10, 9)
+        val six = ClockTime(6, 0, Meridiem.AM)
+        val ten = ClockTime(10, 0, Meridiem.AM)
+        val today = LocalDate.of(2027, 3, 10)
+        assertEquals(at(2027, 3, 10, 10), TimerEnd.endDate(ten, now, zone, today))
+        assertEquals(at(2027, 3, 11, 6), TimerEnd.endDate(six, now, zone, today))
+        assertEquals(at(2027, 3, 10, 10), TimerEnd.endDate(ten, now, zone, LocalDate.of(2027, 3, 1)))
+        assertEquals(at(2027, 3, 17, 6), TimerEnd.endDate(six, now, zone, LocalDate.of(2027, 3, 17)))
     }
 }

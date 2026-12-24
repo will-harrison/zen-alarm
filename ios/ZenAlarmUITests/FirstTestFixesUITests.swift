@@ -44,7 +44,6 @@ final class FirstTestFixesUITests: XCTestCase {
     /// 4.6 and 4.9
     func test1EmptyBoxAndPlusOnTheTitleRowBothStartANewEntry() {
         for (tab, plus, box) in [("Alarms", "New alarm", "No active alarms. Tap to add one."),
-                                 ("Zen", "New Zen countdown", "No Zen countdowns. Tap to add one."),
                                  ("World", "Add place", "Add any place: a city, a small town, an address.")] {
             open(tab)
             let add = app.buttons[plus], title = app.navigationBars.staticTexts[tab].firstMatch
@@ -150,25 +149,59 @@ final class FirstTestFixesUITests: XCTestCase {
         app.buttons["Cancel timer"].tap()
     }
 
-    /// 2
-    func test5ZenBuildUpCanStartRightAway() {
-        open("Zen")
-        app.buttons["New Zen countdown"].tap()
-        // The next 5 o'clock is always ahead when the other half of the day is picked.
-        let hour = Calendar.current.component(.hour, from: Date())
-        app.buttons[hour < 17 ? "PM" : "AM"].tap()
-        let toggle = app.switches["Right away"].firstMatch
-        for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
-        XCTAssertTrue(anything("1 hours before").exists)
-        toggle.switches.firstMatch.tap()
-        XCTAssertFalse(anything("1 hours before").exists)
-        shoot("Zen starts right away")
-        if hour < 17 {
-            for _ in 0..<4 where !text(containing: "first right away").exists { app.swipeUp() }
-            XCTAssertTrue(text(containing: "first right away").exists)
-            app.buttons["Start"].firstMatch.tap()
-            XCTAssertTrue(text(containing: "next chime").waitForExistence(timeout: 10))
-            shoot("Zen running")
+    /// 2 and 4.7: Zen is a switch on a timer, off until it's turned on.
+    func test5ZenIsAnOptionOnATimer() {
+        XCTAssertFalse(app.tabBars.buttons["Zen"].exists)
+        open("Timers")
+        let zen = app.switches["Zen build-up"].firstMatch
+        for _ in 0..<3 where !zen.isHittable { app.swipeUp() }
+        XCTAssertEqual(zen.value as? String, "0")
+        XCTAssertFalse(app.switches["Start right away"].exists)
+        zen.switches.firstMatch.tap()
+        let start = app.buttons["Start"].firstMatch
+        for _ in 0..<3 where !start.isHittable { app.swipeUp() }
+        XCTAssertTrue(text(containing: "the first right away").exists)
+        shoot("Timer with Zen")
+        start.tap()
+        XCTAssertTrue(app.staticTexts["New · running"].waitForExistence(timeout: 10))
+        let next = text(containing: "Next chime at ")
+        XCTAssertTrue(next.exists)
+        shoot("Zen timer running")
+        app.buttons["Pause"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
+        XCTAssertFalse(next.exists, "a paused timer still promises a chime")
+        app.buttons["Cancel timer"].firstMatch.tap()
+        noError(within: 2)
+    }
+
+    /// 4.7: a timer can end on a later day, and still be paused.
+    func test6TimerCanEndDaysAhead() {
+        open("Timers")
+        app.buttons["End time"].tap()
+        app.datePickers.firstMatch.buttons.firstMatch.tap()
+        // The next month's 15th is always more than a day ahead.
+        app.buttons["Next Month"].tap()
+        app.collectionViews.buttons.containing(NSPredicate(format: "label CONTAINS ' 15'")).firstMatch.tap()
+        shoot("Picking the day a timer ends")
+        // A tap outside the calendar closes it. The status bar doesn't count.
+        let am = app.buttons["AM"].firstMatch
+        for y in [0.12, 0.92] where !am.isHittable {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).tap()
+            sleep(1)
         }
+        am.tap()
+        let start = app.buttons["Start"].firstMatch
+        for _ in 0..<3 where !start.isHittable { app.swipeUp() }
+        start.tap()
+        XCTAssertTrue(app.staticTexts["New · running"].waitForExistence(timeout: 10))
+        XCTAssertTrue(text(containing: " d").exists)
+        noError(within: 3)
+        shoot("Timer that ends days ahead")
+        app.buttons["Pause"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
+        app.buttons["Resume"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
+        noError(within: 3)
+        app.buttons["Cancel timer"].firstMatch.tap()
     }
 }

@@ -32,7 +32,8 @@ public enum ZenCurve {
     }
 }
 
-/// A Zen countdown to any deadline, at any time scale.
+/// A Zen countdown as earlier versions saved it. Zen is now a build-up on a timer
+/// (`ActiveTimer.buildUp`); this stays so those files still load.
 public struct ZenCountdown: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var label: String
@@ -42,22 +43,5 @@ public struct ZenCountdown: Codable, Hashable, Identifiable, Sendable {
 
     public init(id: UUID = UUID(), label: String, start: Date, end: Date, steepness: Double = ZenCurve.golden) {
         self.id = id; self.label = label; self.start = start; self.end = end; self.steepness = steepness
-    }
-
-    /// When the build-up starts: `lead` before the deadline but never in the past, or right away when nil.
-    public static func buildUpStart(lead: TimeInterval?, end: Date, now: Date) -> Date {
-        guard let lead else { return now }
-        return max(now, end.addingTimeInterval(-lead))
-    }
-
-    public var chimes: [Date] { ZenCurve.chimeTimes(start: start, end: end, steepness: steepness) }
-
-    public func isFinished(now: Date) -> Bool { now >= end }
-
-    /// 0...1 progress through the build-up.
-    public func progress(now: Date) -> Double {
-        let d = end.timeIntervalSince(start)
-        guard d > 0 else { return 1 }
-        return min(max(now.timeIntervalSince(start) / d, 0), 1)
     }
 }

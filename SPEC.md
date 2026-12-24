@@ -9,10 +9,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 1. Navigation
 
-- The app opens on **Alarms**. Tab order: Alarms, Timers, Zen, Sleep, World.
+- The app opens on **Alarms**. Tab order: Alarms, Timers, Sleep, World.
 - The world clock is a working feature, but it is never the screen you land on.
 - The screen title sits on the far left, with the `+` that adds a new entry on
-  the same row at the far right (Alarms, Zen and World).
+  the same row at the far right (Alarms and World).
 - An empty list shows a box that says so. Tapping the box starts a new entry,
   the same as `+`.
 
@@ -83,6 +83,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 - Set a timer by **length** or by **end time** ("ends at 10:00 AM"; AM/PM must be
   chosen, same as alarms). An end time that already passed today means tomorrow.
+  An end time can also be on any later day.
 - While setting a timer, the end time shows live under the picker:
   `Ends at 10:42 AM · 35 min`. Running timers show their end time in the list.
 - Pausing a timer moves its end time: while paused, `Ends at` keeps showing when
@@ -90,10 +91,12 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 - A timer just started stands out: it goes to the top of Running, the screen
   moves to it, and for its first minute it's highlighted and says
   `New · running`. Every timer shows a bar of the time left.
+- iOS: a timer over 24 hours long rings as an alarm set for its end date, because
+  an iOS countdown is made for hours. It has no Lock Screen countdown, and
+  pausing it takes the alarm off until you resume.
 - End-time timers aren't added to Recent (their lengths are one-offs).
-
-- Recent timers are deduplicated by duration + label: one row per distinct
-  timer, most recently used first, at most 6 shown.
+- Recent timers are deduplicated by duration, label and Zen settings: one row per
+  distinct timer, most recently used first, at most 6 shown.
 - Recents unused for 14 days drop off unless pinned.
 - Timers use the same alert buttons as alarms (section 7). Timer snooze is 1 min.
 
@@ -104,11 +107,14 @@ strikes once, then again at shorter and shorter intervals (golden-ratio
 spacing) until it rings continuously at the end time.
 
 - **Build-up on a regular alarm**: e.g. ring at 7:00 with a 10-minute build-up.
-- **Zen countdown** to any deadline, at any time scale: 10 minutes, an hour
-  ("leave at 5:00"), a day or a week ("flight Friday 6 AM"). Settings: end
-  time, start of build-up (a chosen time before the end, or **right away**),
-  steepness (default 1/φ ≈ 0.618). Starting right away strikes the first chime
-  at once.
+- **Build-up on a timer**, at any time scale: 10 minutes, an hour ("leave at
+  5:00"), a day or a week ("flight Friday 6 AM"). One switch on the timer form,
+  off until you turn it on. Settings: start of build-up (**right away**, or a
+  chosen time before the end) and steepness (default 1/φ ≈ 0.618). Starting
+  right away strikes the first chime at once.
+- Pausing a timer stops its chimes, and resuming moves them with the end time.
+- Zen used to be its own screen. Countdowns saved then are now timers with the
+  same end and the same chimes.
 - Chime k rings at `end − D·rᵏ` (D = build-up length, r = steepness).
   It stops adding chimes once the gap gets shorter than max(2 s, 0.3% of D),
   then the real alarm rings at the end. This gives about 11 chimes at any scale.

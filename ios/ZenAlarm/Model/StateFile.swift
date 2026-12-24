@@ -1,4 +1,5 @@
 import Foundation
+import ZenCore
 
 /// The app's one saved file. An update must never cost anyone their alarms, so
 /// whatever can't be read is kept in a copy beside it, never saved over.
@@ -7,7 +8,7 @@ struct StateFile {
 
     /// Throws when the file is there but can't be opened or copied just now (it is
     /// locked until the first unlock after a restart). Nothing may be saved until this succeeds.
-    func load() throws -> PersistedState {
+    func load(now: Date = Date()) throws -> PersistedState {
         guard FileManager.default.fileExists(atPath: url.path) else { return PersistedState() }
         let data = try Data(contentsOf: url)
         var state: PersistedState
@@ -21,6 +22,9 @@ struct StateFile {
             try data.write(to: url.appendingPathExtension("unreadable-\(UUID().uuidString)"), options: .atomic)
             state.unreadable = true
         }
+        // Zen countdowns had their own screen once. Now they're timers with a build-up.
+        state.activeTimers += state.countdowns.filter { $0.end > now }.map { ActiveTimer($0, now: now) }
+        state.countdowns = []
         return state
     }
 

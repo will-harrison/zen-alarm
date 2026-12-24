@@ -66,9 +66,9 @@ import com.willharrison.zenalarm.core.ClockTimeDraft
 import com.willharrison.zenalarm.core.Format
 import com.willharrison.zenalarm.core.SleepMinute
 import com.willharrison.zenalarm.core.SmartWake
+import com.willharrison.zenalarm.core.TimerBuildUp
 import com.willharrison.zenalarm.core.TimerEnd
 import com.willharrison.zenalarm.core.TimerRecents
-import com.willharrison.zenalarm.core.ZenCountdown
 import com.willharrison.zenalarm.core.ZenCurve
 import com.willharrison.zenalarm.data.Repository
 import com.willharrison.zenalarm.data.WorldPlace
@@ -76,6 +76,7 @@ import com.willharrison.zenalarm.sleep.SleepService
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -101,18 +102,28 @@ fun TimersScreen() {
     var label by remember { mutableStateOf("") }
     var byEndTime by remember { mutableStateOf(false) }
     var endDraft by remember { mutableStateOf(ClockTimeDraft(10, 0, null)) }
+    var endDaysAhead by remember { mutableStateOf(0L) }
+    var zen by remember { mutableStateOf(ZenOptions()) }
+    val context = LocalContext.current
+    val endDay = LocalDate.now(Repository.zone).plusDays(endDaysAhead)
 
     /** When the timer being set would end; null if not fully set (zero length, or no AM/PM). */
     fun plannedEnd(at: Instant): Instant? =
-        if (byEndTime) endDraft.resolved?.let { TimerEnd.endDate(it, at, Repository.zone) }
+        if (byEndTime) endDraft.resolved?.let { TimerEnd.endDate(it, at, Repository.zone, endDay) }
         else (h * 3600L + m * 60L + s).takeIf { it > 0 }?.let { at.plusSeconds(it) }
 
     // End-time timers aren't added to Recent: "1:17:03" isn't worth reusing.
-    fun start(sec: Long, lbl: String, record: Boolean = true) = Repository.update { st ->
-        st.copy(
-            timers = st.timers + ActiveTimer(UUID.randomUUID(), sec, lbl, Instant.now().plusSeconds(sec)),
-            timerRecents = if (record) TimerRecents.record(st.timerRecents, sec, lbl, Instant.now()) else st.timerRecents,
-        )
+    fun start(sec: Long, lbl: String, buildUp: TimerBuildUp?, record: Boolean = true) {
+        val at = Instant.now()
+        val timer = ActiveTimer(UUID.randomUUID(), sec, lbl, at.plusSeconds(sec), buildUp = buildUp)
+        Repository.update { st ->
+            st.copy(
+                timers = st.timers + timer,
+                timerRecents = if (record) TimerRecents.record(st.timerRecents, sec, lbl, at, buildUp) else st.timerRecents,
+            )
+        }
+        // Only later chimes are scheduled, so a build-up that starts now strikes its first one here.
+        if (timer.chimes(at).firstOrNull()?.isAfter(at) == false) context.sendBroadcast(Intent(context, ChimeReceiver::class.java))
     }
 
     // Started from further down the screen: bring the new timer into view.
@@ -141,6 +152,9 @@ fun TimersScreen() {
                         monoNumbers(t.label.ifBlank { TimerRecents.format(t.durationSec) } + " · " + TimerEnd.endsText(t.endsAt(now), now, Repository.zone)),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    if (t.pausedRemainingSec == null) t.chimes(now).firstOrNull { it.isAfter(now) }?.let {
+                        Text(monoNumbers("Next chime at " + Format.timeAndDay(it, now, Repository.zone)), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 IconButton(onClick = {
                     Repository.update { st ->
@@ -154,7 +168,9 @@ fun TimersScreen() {
                     Icon(Icons.Default.Close, "Cancel", tint = ZenColors.stop)
                 }
               }
-              LinearProgressIndicator(progress = { remaining.toFloat() / t.durationSec }, modifier = Modifier.fillMaxWidth().padding(12.dp))
+              val chimes = t.chimes(now)
+              if (chimes.isNotEmpty()) ChimeStrip(chimes, t.endsAt(now), now)
+              else LinearProgressIndicator(progress = { remaining.toFloat() / t.durationSec }, modifier = Modifier.fillMaxWidth().padding(12.dp))
             }
         }
         item {
@@ -164,6 +180,11 @@ fun TimersScreen() {
                 FilterChip(selected = byEndTime, onClick = { byEndTime = true }, label = { Text("End time") })
             }
             if (byEndTime) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { endDaysAhead = (endDaysAhead - 1).coerceAtLeast(0) }) { Text("−") }
+                    Text(Format.dayLabel(endDay), Modifier.weight(1f))
+                    TextButton(onClick = { endDaysAhead += 1 }) { Text("+") }
+                }
                 ExplicitTimePicker(endDraft) { endDraft = it }
             } else {
                 Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
@@ -180,11 +201,15 @@ fun TimersScreen() {
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 )
             }
+            ZenFields(zen) { zen = it }
             OutlinedTextField(label, { label = it }, placeholder = { Text("Label (optional)") }, modifier = Modifier.fillMaxWidth())
             Button(
                 onClick = {
                     val n = Instant.now()
-                    plannedEnd(n)?.let { end -> start(Duration.between(n, end).seconds, label, record = !byEndTime) }
+                    plannedEnd(n)?.let { end ->
+                        val sec = Duration.between(n, end).seconds
+                        start(sec, label, zen.buildUp(sec), record = !byEndTime)
+                    }
                 },
                 enabled = plannedEnd(now) != null,
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -199,12 +224,13 @@ fun TimersScreen() {
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(TimerRecents.format(r.durationSec), fontSize = 20.sp, fontFamily = Inconsolata)
-                        if (r.label.isNotBlank()) Text(r.label, style = MaterialTheme.typography.bodySmall)
+                        val detail = listOfNotNull(r.label.ifBlank { null }, r.buildUp?.let { "Zen" }).joinToString(" · ")
+                        if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall)
                     }
                     IconButton(onClick = {
                         Repository.update { st -> st.copy(timerRecents = st.timerRecents.map { if (it.key == r.key) it.copy(pinned = !it.pinned) else it }) }
                     }) { Icon(Icons.Default.Star, "Pin", tint = if (r.pinned) ZenColors.snooze else Color.Gray) }
-                    IconButton(onClick = { start(r.durationSec, r.label) }) { Icon(Icons.Default.PlayArrow, "Start", tint = ZenColors.tint) }
+                    IconButton(onClick = { start(r.durationSec, r.label, r.buildUp) }) { Icon(Icons.Default.PlayArrow, "Start", tint = ZenColors.tint) }
                 }
             }
             item { Text("One row per timer, no duplicates. Unpinned timers drop off after 14 days unused.", style = MaterialTheme.typography.bodySmall) }
@@ -212,118 +238,62 @@ fun TimersScreen() {
     }
 }
 
-// ---------------- Zen ----------------
+// ---------------- Zen, as part of a timer ----------------
 
+private val ZEN_UNITS = mapOf("minutes" to 60L, "hours" to 3600L, "days" to 86400L, "weeks" to 604800L)
+
+/** The Zen settings of a timer being set. */
+private data class ZenOptions(
+    val on: Boolean = false, val rightAway: Boolean = true, val amount: Long = 10, val unit: String = "minutes",
+    val steepness: Double = ZenCurve.GOLDEN,
+) {
+    fun buildUp(durationSec: Long): TimerBuildUp? =
+        if (!on) null else TimerBuildUp.of(if (rightAway) null else Duration.ofSeconds(amount * ZEN_UNITS.getValue(unit)), durationSec, steepness)
+}
+
+/** The Zen part of the timer form: one switch until it's turned on. */
 @Composable
-fun ZenScreen() {
-    val context = LocalContext.current
-    val state by Repository.state.collectAsState()
-    val now = rememberNow(30_000)
-    var creating by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        ScreenTitle("Zen", "New Zen countdown") { creating = true }
-        Text(
-            "A chime, then another a little sooner, then sooner again, until it rings at the deadline. Any scale, from minutes to weeks. On Android the chimes use the alarm volume, so they sound in silent mode.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-        val active = state.countdowns.filter { it.end.isAfter(now) && !it.label.startsWith("Wake up") }.sortedBy { it.end }
-        if (active.isEmpty()) EmptyStateBox("No Zen countdowns. Tap to add one.") { creating = true }
-        active.forEach { c ->
-            Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Column(Modifier.padding(12.dp)) {
-                    Row {
-                        Text(c.label.ifBlank { "Zen countdown" }, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                        Text(monoNumbers(Format.relative(now, c.end)))
-                    }
-                    ChimeStrip(c, now)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(monoNumbers("Rings " + c.end.atZone(Repository.zone).format(DateTimeFormatter.ofPattern("EEE MMM d, h:mm a"))),
-                            Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = { Repository.update { st -> st.copy(countdowns = st.countdowns.filter { it.id != c.id }) } }) {
-                            Text("Delete", color = ZenColors.stop)
-                        }
-                    }
-                }
-            }
+private fun ZenFields(o: ZenOptions, onChange: (ZenOptions) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Zen build-up", Modifier.weight(1f))
+        Switch(checked = o.on, onCheckedChange = { onChange(o.copy(on = it)) })
+    }
+    if (!o.on) return
+    Text(
+        "A chime, then another a little sooner, then sooner again, until the timer rings. The chimes use the alarm volume, so they sound in silent mode.",
+        style = MaterialTheme.typography.bodySmall,
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Start right away", Modifier.weight(1f))
+        Switch(checked = o.rightAway, onCheckedChange = { onChange(o.copy(rightAway = it)) })
+    }
+    if (!o.rightAway) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(monoNumbers("${o.amount} ${o.unit} before the end"), Modifier.weight(1f))
+            TextButton(onClick = { onChange(o.copy(amount = (o.amount - 1).coerceAtLeast(1))) }) { Text("−") }
+            TextButton(onClick = { onChange(o.copy(amount = (o.amount + 1).coerceAtMost(120))) }) { Text("+") }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ZEN_UNITS.keys.forEach { u -> FilterChip(selected = o.unit == u, onClick = { onChange(o.copy(unit = u)) }, label = { Text(u) }) }
         }
     }
-    if (creating) CountdownDialog { c ->
-        c?.let { new ->
-            Repository.update { st -> st.copy(countdowns = st.countdowns + new) }
-            // Only later chimes are scheduled, so a build-up that starts now strikes its first one here.
-            if (!new.start.isAfter(Instant.now())) context.sendBroadcast(Intent(context, ChimeReceiver::class.java))
-        }
-        creating = false
-    }
+    Text("Steepness: lower = chimes bunch up near the end.", style = MaterialTheme.typography.bodySmall)
+    Slider(o.steepness.toFloat(), { onChange(o.copy(steepness = it.toDouble())) },
+        valueRange = ZenCurve.STEEPNESS_RANGE.start.toFloat()..ZenCurve.STEEPNESS_RANGE.endInclusive.toFloat())
 }
 
 @Composable
-private fun ChimeStrip(c: ZenCountdown, now: Instant) {
-    val span = Duration.between(c.start, c.end).toMillis().coerceAtLeast(1).toFloat()
+private fun ChimeStrip(chimes: List<Instant>, end: Instant, now: Instant) {
+    val start = chimes.first()
+    val span = Duration.between(start, end).toMillis().coerceAtLeast(1).toFloat()
     val tint = ZenColors.tint
-    Canvas(Modifier.fillMaxWidth().height(20.dp).padding(vertical = 6.dp)) {
+    Canvas(Modifier.fillMaxWidth().padding(12.dp).height(8.dp)) {
         drawRect(Color.Gray.copy(alpha = 0.2f), size = Size(size.width, 4f), topLeft = Offset(0f, size.height / 2 - 2))
-        c.chimes.forEach { t ->
-            val x = size.width * Duration.between(c.start, t).toMillis() / span
+        chimes.forEach { t ->
+            val x = size.width * Duration.between(start, t).toMillis() / span
             drawCircle(if (t.isAfter(now)) Color.Gray else tint, radius = 8f, center = Offset(x, size.height / 2))
         }
     }
-}
-
-@Composable
-private fun CountdownDialog(onDone: (ZenCountdown?) -> Unit) {
-    var label by remember { mutableStateOf("") }
-    var daysAhead by remember { mutableStateOf(0) }
-    var draft by remember { mutableStateOf(ClockTimeDraft(5, 0, null)) }
-    var startNow by remember { mutableStateOf(false) }
-    var amount by remember { mutableStateOf(1) }
-    var unit by remember { mutableStateOf("hours") }
-    var steep by remember { mutableStateOf(ZenCurve.GOLDEN.toFloat()) }
-    val unitSec = mapOf("minutes" to 60L, "hours" to 3600L, "days" to 86400L, "weeks" to 604800L)
-
-    val end = draft.resolved?.let { t ->
-        ZonedDateTime.of(java.time.LocalDate.now(Repository.zone).plusDays(daysAhead.toLong()), t.localTime, Repository.zone).toInstant()
-    }
-    val countdown = end?.takeIf { it.isAfter(Instant.now()) }?.let {
-        val lead = if (startNow) null else Duration.ofSeconds(amount * unitSec.getValue(unit))
-        ZenCountdown(label = label, start = ZenCountdown.buildUpStart(lead, it, Instant.now()), end = it, steepness = steep.toDouble())
-    }
-
-    AlertDialog(
-        onDismissRequest = { onDone(null) },
-        confirmButton = { TextButton(onClick = { onDone(countdown) }, enabled = countdown != null) { Text("Start") } },
-        dismissButton = { TextButton(onClick = { onDone(null) }) { Text("Cancel") } },
-        title = { Text("Zen countdown") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                SectionTitle("Deadline day")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { daysAhead = (daysAhead - 1).coerceAtLeast(0) }) { Text("−") }
-                    Text(Format.dayLabel(java.time.LocalDate.now(Repository.zone).plusDays(daysAhead.toLong())), Modifier.weight(1f))
-                    TextButton(onClick = { daysAhead += 1 }) { Text("+") }
-                }
-                ExplicitTimePicker(draft) { draft = it }
-                SectionTitle(if (startNow) "Build-up starts" else "Build-up starts $amount $unit before")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Right away", Modifier.weight(1f))
-                    Switch(checked = startNow, onCheckedChange = { startNow = it })
-                }
-                if (!startNow) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { amount = (amount - 1).coerceAtLeast(1) }) { Text("−") }
-                        TextButton(onClick = { amount += 1 }) { Text("+") }
-                    }
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        unitSec.keys.forEach { u -> FilterChip(selected = unit == u, onClick = { unit = u }, label = { Text(u) }) }
-                    }
-                }
-                SectionTitle("Steepness %.2f".format(steep))
-                Slider(steep, { steep = it }, valueRange = ZenCurve.STEEPNESS_RANGE.start.toFloat()..ZenCurve.STEEPNESS_RANGE.endInclusive.toFloat())
-                OutlinedTextField(label, { label = it }, placeholder = { Text("Leave for the airport") })
-                countdown?.let { Text("${it.chimes.size} chimes, then the alarm.", style = MaterialTheme.typography.bodySmall) }
-            }
-        },
-    )
 }
 
 // ---------------- Sleep ----------------

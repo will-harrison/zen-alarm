@@ -9,9 +9,7 @@ ZenAlarm is an alarm clock, timer and sleep tracker for iPhone and iPad.
 
 Alarms: you always pick AM or PM yourself, and the app tells you exactly when the alarm will ring. Skip a holiday without turning the alarm off. Put several wake-up alarms in a set, and stopping one quiets the rest of the set.
 
-Timers: set a length, or an end time such as 10:00 AM.
-
-Zen: a chime that repeats sooner and sooner until your deadline, instead of one loud alarm.
+Timers: set a length, or an end time such as 10:00 AM, today or on a later day. Turn on Zen build-up and a chime repeats sooner and sooner until the timer rings.
 
 Sleep: listens overnight for snoring, breathing and movement, and can wake you at a lighter moment before your set time. Sound is analyzed on your device. It is never recorded or uploaded.
 
@@ -27,7 +25,8 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - Set a repeating alarm and skip one day. Is it clear when it will ring again?
 - Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear?
 - Start a timer, pause it, then resume. Does the end time make sense?
-- Start a 10-minute Zen countdown. How does the build-up sound?
+- Start a 10-minute timer with Zen build-up on. How does the build-up sound? Pause it for a minute: do the chimes wait too?
+- Set a timer that ends tomorrow or later. Does it show the right day?
 - If you're up for it, track a night's sleep with your phone plugged in near the bed. Did smart wake ring at or before your set time?
 
 If you had alarms before an update, check they're all still there.
