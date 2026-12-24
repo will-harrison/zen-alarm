@@ -12,6 +12,10 @@ struct AlarmsView: View {
         let groups = AlarmList.groups(model.state.alarms, setNames: model.setNames, now: now, calendar: model.calendar)
         NavigationStack {
             List {
+                if model.state.unreadable {
+                    Section { UnreadableNotice().listRowBackground(ZenStyle.highlight) }
+                }
+
                 if !model.state.snoozes.isEmpty {
                     Section {
                         ForEach(model.state.snoozes, id: \.osID) { snooze in
@@ -169,6 +173,24 @@ struct AlarmRow: View {
                 .labelsHidden()
         }
         .opacity(alarm.enabled ? 1 : 0.6)
+    }
+}
+
+/// Shown after an update that couldn't read part of the saved file.
+struct UnreadableNotice: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let held = model.state.heldIDs.count
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Some saved alarms or timers couldn't be read").font(.zen(.headline, semibold: true))
+            Text(monoNumbers: held == 0 ? "Check the list below. A copy of the old file is kept."
+                 : "\(held) not in the list below will still ring. Set them again, then turn the old ones off. A copy of the old file is kept.",
+                 style: .subheadline)
+                .font(.zen(.subheadline))
+            Button(held == 0 ? "OK" : "Turn off the old ones") { model.dismissUnreadable() }
+                .buttonStyle(.borderedProminent)
+        }
     }
 }
 

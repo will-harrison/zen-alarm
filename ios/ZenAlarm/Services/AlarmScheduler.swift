@@ -50,8 +50,11 @@ final class AlarmScheduler {
 
         let existing = Dictionary(((try? AlarmManager.shared.alarms) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var kept: Set<UUID> = []
+        let held = Self.stillHeld(model.state.heldIDs, scheduled: Set(existing.keys),
+                                  known: Set(desired.keys).union(model.state.activeTimers.map(\.id)))
+        model.state.heldIDs = held
 
-        for id in model.state.managedIDs where desired[id] == nil {
+        for id in model.state.managedIDs where desired[id] == nil && !held.contains(id) {
             if let alarm = existing[id], alarm.state == .alerting || alarm.state == .countdown {
                 kept.insert(id)     // ringing or snoozed right now: leave it alone
                 continue
@@ -175,6 +178,11 @@ final class AlarmScheduler {
     }
 
     // MARK: Helpers
+
+    /// Of the OS alarms held after an unreadable load, those still scheduled that the app doesn't know.
+    static func stillHeld(_ held: Set<UUID>, scheduled: Set<UUID>, known: Set<UUID>) -> Set<UUID> {
+        held.intersection(scheduled).subtracting(known)
+    }
 
     static func weekday(_ n: Int) -> Locale.Weekday {
         switch n {

@@ -166,6 +166,17 @@ Carried over from the original Expo version of this repo.
 - System alerts and the Live Activity use `#2a6fb0`, which reads on the light
   and dark Lock Screen.
 
+## 14. Updates never cost you your alarms
+
+- A file saved by any earlier version loads whole.
+- If one entry can't be read, the rest still load.
+- Whatever can't be read is kept in a copy of the old file. The app never saves
+  an empty list over it.
+- Alarms says so in a notice at the top. An alarm the app can't read keeps ringing:
+  on iOS until you turn it off in that notice, on Android the next time it's due.
+- If the saved file can't be opened yet (iPhones lock it until the first unlock
+  after a restart), nothing is saved or rescheduled until it can.
+
 ## Platform limits (cannot be fixed by an app)
 
 - "Hey Siri, set an alarm" and the Health app's sleep schedule still use Apple's

@@ -76,6 +76,16 @@ fun AlarmsScreen() {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         ScreenTitle("Alarms", "New alarm", newAlarm)
         LazyColumn(Modifier.fillMaxSize()) {
+            if (state.unreadable) item {
+                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("Some saved alarms or timers couldn't be read", fontWeight = FontWeight.SemiBold)
+                        Text("Check the list below. A missing alarm still rings the next time it was due, then stops. A copy of the old file is kept.",
+                            style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { Repository.update { it.copy(unreadable = false) } }) { Text("OK") }
+                    }
+                }
+            }
             items(state.snoozes, key = { "s" + it.key }) { sn ->
                 Card(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
