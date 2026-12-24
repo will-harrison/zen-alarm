@@ -33,25 +33,51 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.willharrison.zenalarm.alarm.BedtimeReceiver
 
 enum class Tab(val title: String) { ALARMS("Alarms"), TIMERS("Timers"), SLEEP("Sleep"), WORLD("World") }
 
 class MainActivity : ComponentActivity() {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
+    private var tab by mutableStateOf(Tab.ALARMS)   // Alarms is always the landing screen
+    private var startSleep by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        savedInstanceState?.getString("tab")?.let { tab = Tab.valueOf(it) } ?: fromReminder(intent)
         if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         setContent { ZenTheme { Root() } }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        fromReminder(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("tab", tab.name)
+    }
+
+    /** The bedtime reminder opens the Sleep screen; its button starts sleep there. */
+    private fun fromReminder(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_SLEEP, false) != true) return
+        tab = Tab.SLEEP
+        startSleep = intent.getBooleanExtra(EXTRA_START_SLEEP, false)
+        getSystemService(NotificationManager::class.java).cancel(BedtimeReceiver.NOTIFICATION_ID)
+    }
+
+    companion object {
+        const val EXTRA_SLEEP = "sleep"
+        const val EXTRA_START_SLEEP = "startSleep"
+    }
+
     @Composable
     private fun Root() {
-        var tab by rememberSaveable { mutableStateOf(Tab.ALARMS) }   // Alarms is always the landing screen
         Scaffold(
             bottomBar = {
                 NavigationBar {
@@ -79,7 +105,7 @@ class MainActivity : ComponentActivity() {
                 when (tab) {
                     Tab.ALARMS -> AlarmsScreen()
                     Tab.TIMERS -> TimersScreen()
-                    Tab.SLEEP -> SleepScreen()
+                    Tab.SLEEP -> SleepScreen(startNow = startSleep, onStarted = { startSleep = false })
                     Tab.WORLD -> WorldScreen()
                 }
             }

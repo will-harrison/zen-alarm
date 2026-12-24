@@ -129,11 +129,24 @@ spacing) until it rings continuously at the end time.
 - iOS: microphone + Apple's built-in sound classifier (snoring, breathing,
   coughing) plus loudness-based activity. Android: loudness and snoring
   heuristics (less accurate, no built-in classifier).
-- Smart wake: pick a target time and a window (e.g. 30 min). During the window,
-  rising activity (a proxy for light sleep) starts a 3-minute Zen build-up, cut
-  short if needed so it never rings after the target time. A real alarm at the
-  target time is always scheduled as a backstop, and is only replaced once an
-  earlier alarm is really set.
+- **Start sleep** is on the Sleep tab, with past nights and their graphs below it.
+- Smart wake is a setting of an alarm, or of its whole wake-up set: how long before
+  the set's **first** alarm it may ring (10 to 60 min). In that window, rising
+  activity (a proxy for light sleep) starts a 3-minute Zen build-up, then an early
+  alarm. It never rings after the first alarm's time.
+- The alarms themselves stay as they're set. With no light sleep found, or if sleep
+  was never started, they ring as usual. After an early wake they stay on until one
+  is stopped, then stopping one silences the set (section 6).
+- With smart wake on, nothing rings after the set's **last** alarm: a snooze that
+  would end later isn't offered, or stops the alarm instead. An alarm with no set is
+  both first and last, so it can't be snoozed.
+- If several alarms or sets have smart wake on, Start sleep uses the next to ring.
+  The Sleep screen shows which one, and it can be changed or turned off for the night.
+- An alarm with smart wake can have a bedtime reminder: a notification the night
+  before each ring, with a **Start sleep** button. The button opens the app, because
+  phones only let the microphone start while the app is on screen. iOS also has a
+  Start sleep action for Shortcuts, Siri and the Action button.
+- If sleep can't start, the app says why.
 - Morning summary: time in bed, snoring episodes, activity graph.
 
 ## 12. World clock

@@ -144,7 +144,8 @@ fun AlarmsScreen() {
                 // A name already in use joins that set.
                 val set = saved.wakeSetId?.let { WakeSet.assign(setName, it, s.wakeSetNames) }
                 val withUse = saved.copy(lastUsed = Instant.now(), wakeSetId = set?.first)
-                s.copy(wakeSetNames = set?.second ?: s.wakeSetNames, alarms = if (s.alarms.any { it.id == saved.id }) s.alarms.map { if (it.id == saved.id) withUse else it } else s.alarms + withUse)
+                val alarms = if (s.alarms.any { it.id == saved.id }) s.alarms.map { if (it.id == saved.id) withUse else it } else s.alarms + withUse
+                s.copy(wakeSetNames = set?.second ?: s.wakeSetNames, alarms = WakeSet.shareSmartWake(withUse, alarms))
             }
             editing = null
         }
@@ -172,7 +173,7 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                     if (a.pinned) Icon(Icons.Default.Star, contentDescription = "Pinned", tint = ZenColors.snooze)
                 }
                 Text(
-                    listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" },
+                    listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" }, a.smartWake?.let { "Smart wake" },
                         a.wakeSetId?.takeIf { !a.enabled }?.let { "Wake-up set" }).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -272,6 +273,9 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
     var zenMinutes by remember { mutableStateOf(original.zen?.minutes ?: 10) }
     var setId by remember { mutableStateOf(original.wakeSetId) }
     var pinned by remember { mutableStateOf(original.pinned) }
+    var smartWake by remember { mutableStateOf(original.smartWake) }
+    var reminds by remember { mutableStateOf(original.bedtime != null) }
+    var bedtime by remember { mutableStateOf(original.bedtime?.let { ClockTimeDraft(it.hour12, it.minute, it.meridiem) } ?: ClockTimeDraft(10, 30, null)) }
     var pickingDate by remember { mutableStateOf(false) }
     val names = Repository.state.value.wakeSetNames
     var setName by remember { mutableStateOf(names[original.wakeSetId] ?: "") }
@@ -287,9 +291,12 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
         RepeatRule.Preset.CUSTOM -> custom.takeIf { it.isNotEmpty() }?.let { RepeatRule.Weekly(it) }
     }
     val named = setId == null || WakeSet.cleanName(setName) != null
-    val result = if (time != null && rule != null && named) original.copy(
+    val remindAt = if (smartWake != null && reminds) bedtime.resolved else null
+    val reminderSet = smartWake == null || !reminds || remindAt != null
+    val result = if (time != null && rule != null && named && reminderSet) original.copy(
         time = time, rule = rule, ringsNextTime = preset == RepeatRule.Preset.NEXT, label = label, snoozeMinutes = snooze,
         zen = if (zenOn) ZenBuildUp(zenMinutes) else null, wakeSetId = setId, pinned = pinned,
+        smartWake = smartWake, bedtime = remindAt,
         enabled = true, silencedThrough = null,
     ) else null
 
@@ -364,7 +371,15 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = setId == null, onClick = { setId = null }, label = { Text("None") })
                     names.entries.sortedBy { it.value.lowercase() }.forEach { (id, name) ->
-                        FilterChip(selected = setId == id, onClick = { setId = id; setName = name }, label = { Text(name) })
+                        FilterChip(selected = setId == id, onClick = {
+                            setId = id; setName = name
+                            // Smart wake belongs to the set, so joining one takes over its setting.
+                            Repository.state.value.alarms.firstOrNull { it.wakeSetId == id && it.id != original.id }?.let { member ->
+                                smartWake = member.smartWake
+                                reminds = member.bedtime != null
+                                member.bedtime?.let { bedtime = ClockTimeDraft(it.hour12, it.minute, it.meridiem) }
+                            }
+                        }, label = { Text(name) })
                     }
                     FilterChip(selected = setId == newSet, onClick = { setId = newSet; setName = "" }, label = { Text("New set") })
                 }
@@ -374,6 +389,27 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                     else if (WakeSet.assign(setName, id, names).first != id) {
                         Text("You already have a set with this name, so this alarm joins it.", style = MaterialTheme.typography.bodySmall)
                     }
+                }
+
+                SectionTitle("Smart wake")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val minutes = smartWake
+                    Text(if (minutes != null) "Up to $minutes min early" else "Off", Modifier.weight(1f))
+                    if (minutes != null) {
+                        TextButton(onClick = { smartWake = (minutes - 5).coerceAtLeast(10) }) { Text("−") }
+                        TextButton(onClick = { smartWake = (minutes + 5).coerceAtMost(60) }) { Text("+") }
+                    }
+                    Switch(checked = minutes != null, onCheckedChange = { smartWake = if (it) 30 else null })
+                }
+                if (smartWake != null) {
+                    Text(if (setId == null) "Rings early if you sleep lightly just before this alarm, once you've tapped Start sleep. The alarm can't be snoozed."
+                        else "Goes for the whole set. Rings early if you sleep lightly just before its first alarm, once you've tapped Start sleep. Nothing rings after its last alarm, snoozes included.",
+                        style = MaterialTheme.typography.bodySmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Bedtime reminder", Modifier.weight(1f))
+                        Switch(checked = reminds, onCheckedChange = { reminds = it })
+                    }
+                    if (reminds) ExplicitTimePicker(bedtime) { bedtime = it }
                 }
 
                 SectionTitle("Keep")

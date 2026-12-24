@@ -8,6 +8,17 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Smart wake is a setting of an alarm or its whole wake-up set, not of the Sleep screen. It
+  can ring up to an hour before the set's first alarm. The alarms themselves stay as they're set. ([D27](decisions/README.md#d27), [D30](decisions/README.md#d30))
+- With smart wake on, nothing rings after the set's last alarm, snoozes included.
+- The Sleep screen has one Start sleep button, and shows which alarm smart wake will use tonight.
+- A bedtime reminder with a Start sleep button, and a Start sleep action for Shortcuts, Siri
+  and the Action button on iPhone. ([D28](decisions/README.md#d28))
+- If sleep can't start, the app says why, and you can try again. The alarms ring either way.
+- The Sleep tab stays, with past nights under Start sleep. ([D36](decisions/README.md#d36))
+
+## 1.0 (49), December 23, 2026
+
 - Zen is a switch on a timer, off until it's turned on, and the Zen tab is gone. The tabs are
   Alarms, Timers, Sleep and World. ([#18](https://github.com/will-harrison/zen-alarm/pull/18), [D29](decisions/README.md#d29))
 - A timer set by end time can end on a later day. Longer than a day, it rings as an alarm

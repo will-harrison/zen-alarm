@@ -16,6 +16,7 @@ import java.io.File
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.UUID
 
 data class Snooze(val key: String, val label: String, val until: Instant)
@@ -83,6 +84,8 @@ class StateFile(private val file: File) {
                 a.zen?.let { put("zenMin", it.minutes); put("zenR", it.steepness) }
                 put("pinned", a.pinned); put("used", a.lastUsed.toEpochMilli())
                 if (a.ringsNextTime) put("next", true)
+                a.smartWake?.let { put("smart", it) }
+                a.bedtime?.let { put("bed", it.localTime.toString()) }
                 a.silencedThrough?.let { put("silenced", it.toEpochMilli()) }
             }
         }))
@@ -138,6 +141,8 @@ class StateFile(private val file: File) {
                 lastUsed = Instant.ofEpochMilli(j.getLong("used")),
                 silencedThrough = if (j.has("silenced")) Instant.ofEpochMilli(j.getLong("silenced")) else null,
                 ringsNextTime = j.optBoolean("next"),
+                smartWake = if (j.has("smart")) j.getInt("smart") else null,
+                bedtime = if (j.has("bed")) LocalTime.parse(j.getString("bed")).let { ClockTime.of24(it.hour, it.minute) } else null,
             )
         },
         wakeSetNames = runCatching {

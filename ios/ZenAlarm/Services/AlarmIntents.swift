@@ -49,8 +49,34 @@ struct AlarmSnoozeIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         guard let os = UUID(uuidString: osID) else { return .result() }
+        // With smart wake, nothing rings after the set's last alarm, so a snooze that would ends here.
+        guard await AppModel.shared.snoozeFits(specID: UUID(uuidString: specID)) else {
+            try? AlarmManager.shared.stop(id: os)
+            return .result()
+        }
         try? AlarmManager.shared.countdown(id: os)
         await AppModel.shared.alarmSnoozed(osID: os, specID: UUID(uuidString: specID), label: label, minutes: minutes)
         return .result()
+    }
+}
+
+/// "Start sleep" for Shortcuts, Siri and the Action button. It opens the app, because
+/// iOS only lets the microphone start while the app is on screen.
+struct StartSleepIntent: AppIntent {
+    static let title: LocalizedStringResource = "Start sleep"
+    static let description = IntentDescription("Starts sleep tracking, with smart wake for your next alarm that has it on.")
+    static let openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        await SleepTracker.shared.startFromOutside()
+        return .result()
+    }
+}
+
+struct ZenShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: StartSleepIntent(), phrases: ["Start sleep in \(.applicationName)"],
+                    shortTitle: "Start sleep", systemImageName: "bed.double")
     }
 }

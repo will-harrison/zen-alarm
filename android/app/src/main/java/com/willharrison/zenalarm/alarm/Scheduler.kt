@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.willharrison.zenalarm.core.Planner
+import com.willharrison.zenalarm.core.SmartWake
 import com.willharrison.zenalarm.core.ZenCurve
 import com.willharrison.zenalarm.data.AppState
 import com.willharrison.zenalarm.data.Repository
@@ -80,6 +81,13 @@ object Scheduler {
             }
         }
         prefs.edit().putStringSet(KEY_SCHEDULED, wanted.map { it.key }.toSet()).apply()
+
+        // Only the next bedtime reminder; the receiver sets the one after it.
+        val bedtime = PendingIntent.getBroadcast(context, 0, Intent(context, BedtimeReceiver::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val next = SmartWake.bedtimeReminders(s.alarms, now, zone).firstOrNull()
+        if (next == null) am.cancel(bedtime)
+        else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), bedtime)
     }
 
     /** Forgets what is scheduled without cancelling it, so alarms the app can no longer read still ring. */

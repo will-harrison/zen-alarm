@@ -38,6 +38,7 @@
             android:excludeFromRecents="true"
             android:theme="@style/Theme.ZenAlarm.Ring" />
 
+        <receiver android:name=".alarm.BedtimeReceiver" android:exported="false" />
         <receiver android:name=".alarm.AlarmReceiver" android:exported="false" />
         <receiver android:name=".alarm.ChimeReceiver" android:exported="false" />
         <receiver android:name=".alarm.BootReceiver" android:exported="true">
