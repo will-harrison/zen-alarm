@@ -43,6 +43,8 @@ jobs:
     needs: test
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.testflight)
     runs-on: macos-26
+    outputs:
+      ready: ${{ steps.secrets.outputs.ready }}
     steps:
       - name: Check Apple secrets
         id: secrets
@@ -101,3 +103,23 @@ jobs:
           sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ZenAlarm.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" $AUTH
+
+  notes:
+    # Its own job, so a failure here shows in red but leaves the uploaded build alone,
+    # and "Re-run failed jobs" sends the notes again without a second upload.
+    name: Send the build notes to TestFlight
+    needs: testflight
+    if: needs.testflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill in "What to Test" from BUILD_NOTES.md
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: python3 .github/scripts/testflight_notes.py "$GITHUB_RUN_NUMBER"

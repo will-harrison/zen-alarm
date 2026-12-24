@@ -1,0 +1,29 @@
+name: logs
+
+# Checks that app changes are in the change log, and that TestFlight can take the build notes.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build notes can be sent to TestFlight
+        run: python3 .github/scripts/test_testflight_notes.py
+      - name: App changes are in CHANGELOG.md
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE...HEAD")
+          if grep -qE '^(ios|android)/' <<< "$changed" && ! grep -qx 'CHANGELOG.md' <<< "$changed"; then
+            echo "::error::This changes the app but not CHANGELOG.md. See 'Logs' in AGENTS.md."
+            exit 1
+          fi
