@@ -8,6 +8,17 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Zen is a switch on a timer, off until it's turned on, and the Zen tab is gone. The tabs are
+  Alarms, Timers, Sleep and World. ([#18](https://github.com/will-harrison/zen-alarm/pull/18), [D29](decisions/README.md#d29))
+- A timer set by end time can end on a later day. Longer than a day, it rings as an alarm
+  set for that date. ([D35](decisions/README.md#d35))
+- Pausing a timer moves its Zen chimes with it.
+- Zen countdowns running when the app updates become timers, with the same end and chimes.
+
+## 1.0 (43), December 23, 2026
+
+The app works the same as 1.0 (38).
+
 - TestFlight shows what changed in each build, sent from the build notes after every
   upload. If sending fails, the build still goes out and the run shows the failure. ([D33](decisions/README.md#d33))
 - Added a [docs](README.md) folder with a tester guide, the build notes, this change log
