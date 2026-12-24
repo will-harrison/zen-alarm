@@ -261,7 +261,7 @@ final class FirstTestFixesUITests: XCTestCase {
         if let set {
             let picker = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Wake-up set'")).firstMatch
             for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
-            picker.tap()
+            picker.tap(toShow: app.buttons["New set"])
             app.buttons[set].firstMatch.tap()
         }
         app.buttons["Save"].firstMatch.tap()
@@ -312,6 +312,18 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Everything rings as usual."].exists)
         app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        noError(within: 4)
+
+        // Skipping everything can be undone from Alarms with one tap.
+        skip.tap(toShow: set)
+        app.buttons["Save"].firstMatch.tap()
+        let undo = app.buttons["Undo"].firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        XCTAssertFalse(skipping.label.contains(" of "), skipping.label)
+        shoot("Alarms with everything skipped")
+        undo.tap()
+        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        XCTAssertFalse(undo.exists)
         noError(within: 4)
     }
 }

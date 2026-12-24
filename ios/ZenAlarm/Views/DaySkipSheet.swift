@@ -13,17 +13,26 @@ struct DaySkipButton: View {
         let skipped = alarms.filter { $0.skipDays.contains(day) }.count
         let detail = [Format.dayLabel(day.startOfDay(calendar: model.calendar), calendar: model.calendar),
                       Holidays.name(of: day, calendar: model.calendar)].compactMap { $0 }.joined(separator: " · ")
-        Button { model.skipping = day } label: {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(monoNumbers: skipped == 0 ? "Skip \(word)" : skipped == alarms.count ? "Skipping \(word)"
-                         : "Skipping \(skipped) of \(alarms.count) \(word)", semibold: true)
-                        .font(.zen(.body, semibold: true))
-                    Text(monoNumbers: detail, style: .footnote)
-                        .font(.zen(.footnote)).foregroundStyle(.secondary)
-                }
-            } icon: { Image(systemName: "calendar.badge.minus") }
-            .foregroundStyle(skipped == 0 ? ZenStyle.tint : .indigo)
+        HStack {
+            Button { model.skipping = day } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(monoNumbers: skipped == 0 ? "Skip \(word)" : skipped == alarms.count ? "Skipping \(word)"
+                             : "Skipping \(skipped) of \(alarms.count) \(word)", semibold: true)
+                            .font(.zen(.body, semibold: true))
+                        Text(monoNumbers: detail, style: .footnote)
+                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    }
+                } icon: { Image(systemName: "calendar.badge.minus") }
+                .foregroundStyle(skipped == 0 ? ZenStyle.tint : .indigo)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)       // in a list row, each button needs its own style to be tapped by itself
+            if skipped > 0 {
+                Button("Undo") { Task { await model.skip([], of: alarms.map(\.id), on: day) } }
+                    .buttonStyle(.bordered)
+            }
         }
     }
 }

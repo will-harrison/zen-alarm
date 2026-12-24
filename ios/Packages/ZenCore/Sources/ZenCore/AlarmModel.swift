@@ -172,17 +172,17 @@ public enum Planner {
         }
     }
 
-    /// "Skipping Thu, Dec 24 · resumes Mon, Dec 28", or nil when nothing is skipped soon.
+    /// "Skipping Thu, Dec 24 · resumes Mon, Dec 28", or nil when neither the next ring nor tomorrow is skipped.
     public static func skipStatus(of alarm: AlarmSpec, now: Date, calendar: Calendar) -> String? {
         guard alarm.enabled, alarm.rule.isRepeating else { return nil }
         let all = occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 400, includeSkipped: true)
-        guard let first = all.first else { return nil }
-        let firstDay = DayKey(first, calendar: calendar)
-        guard alarm.skipDays.contains(firstDay) else { return nil }
-        let skipped = all.prefix { alarm.skipDays.contains(DayKey($0, calendar: calendar)) }
-        var text = "Skipping " + Format.dayLabel(first, calendar: calendar)
+        let tomorrow = DayKey(now, calendar: calendar).adding(days: 1, calendar: calendar)
+        guard let start = all.firstIndex(where: { alarm.skipDays.contains(DayKey($0, calendar: calendar)) }),
+              start == 0 || DayKey(all[start], calendar: calendar) <= tomorrow else { return nil }
+        let skipped = all[start...].prefix { alarm.skipDays.contains(DayKey($0, calendar: calendar)) }
+        var text = "Skipping " + Format.dayLabel(all[start], calendar: calendar)
         if skipped.count > 1 { text += " +\(skipped.count - 1) more" }
-        if let resume = all.dropFirst(skipped.count).first {
+        if let resume = all.dropFirst(start + skipped.count).first {
             text += " · resumes " + Format.dayLabel(resume, calendar: calendar)
         }
         return text

@@ -121,7 +121,7 @@ struct AlarmsView: View {
                 }
                 .tint(.yellow)
             }
-            .swipeActions(edge: .leading) {
+            .swipeActions(edge: .leading, allowsFullSwipe: false) {      // a long swipe alone must not skip an alarm
                 if alarm.rule.isRepeating && alarm.enabled {
                     Button { Task { await model.skipNext(alarm.id) } } label: {
                         Label("Skip next", systemImage: "forward.end")
@@ -164,7 +164,8 @@ struct AlarmRow: View {
                     Label { Text(monoNumbers: skip, style: .footnote, semibold: true) } icon: { Image(systemName: "calendar.badge.minus") }
                         .font(.zen(.footnote, semibold: true))
                         .foregroundStyle(.indigo)
-                } else if let silenced = alarm.silencedThrough, silenced > now {
+                }
+                if let silenced = alarm.silencedThrough, silenced > now {
                     Label { Text(monoNumbers: "Silenced until \(silenced.formatted(date: .omitted, time: .shortened))", style: .footnote) } icon: { Image(systemName: "bell.slash") }
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)

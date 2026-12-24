@@ -103,6 +103,16 @@ struct DaySkipTests {
         #expect(SmartWake.bedtimeReminders(alarms: alarms, now: now, calendar: cal).first == at(24, 22, 30))
     }
 
+    /// Chosen in the afternoon or before today's ring, tomorrow's skip shows on the alarm straight away.
+    @Test func tomorrowsSkipShowsEvenIfTheAlarmRingsTodayFirst() {
+        var daily = alarm(21, 0, .weekly(RepeatRule.everyDay))
+        daily.skipDays = [dec(24)]
+        #expect(Planner.skipStatus(of: daily, now: at(23, 15), calendar: cal) == "Skipping Thu, Dec 24 · resumes Fri, Dec 25")
+        // A skip further ahead waits until it's next, so the row keeps saying when it rings.
+        daily.skipDays = [dec(26)]
+        #expect(Planner.skipStatus(of: daily, now: at(23, 15), calendar: cal) == nil)
+    }
+
     // MARK: Holidays
 
     private func holidays(_ year: Int) -> [String: String] {
