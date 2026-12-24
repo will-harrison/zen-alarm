@@ -13,6 +13,15 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D35
+**A timer longer than a day rings as an alarm** · 2026-12-23
+
+Its end is set as a date, so it can be weeks away. Shorter timers stay system countdowns.
+- **Why:** Zen countdowns could run for weeks, and moving them into Timers must not lose that.
+  A system countdown is made for hours and fills the Lock Screen the whole time.
+- **Turned down:** setting every timer as an alarm, which would take the countdown off the
+  Lock Screen.
+
 ### D34
 **What testers read is updated with every merge** · 2026-12-23
 

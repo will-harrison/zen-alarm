@@ -270,16 +270,18 @@ object AlarmList {
     }
 }
 
-data class TimerRecent(val durationSec: Long, val label: String, val lastUsed: Instant, val pinned: Boolean = false) {
-    val key: String get() = "$durationSec|${label.trim().lowercase()}"
+data class TimerRecent(
+    val durationSec: Long, val label: String, val lastUsed: Instant, val pinned: Boolean = false, val buildUp: TimerBuildUp? = null,
+) {
+    val key: String get() = "$durationSec|${label.trim().lowercase()}" + (buildUp?.let { "|zen ${it.lengthSec} ${it.steepness}" } ?: "")
 }
 
 object TimerRecents {
     const val MAX_SHOWN = 6
     const val AGE_OUT_DAYS = 14L
 
-    fun record(list: List<TimerRecent>, durationSec: Long, label: String, now: Instant): List<TimerRecent> {
-        val new = TimerRecent(durationSec, label, now)
+    fun record(list: List<TimerRecent>, durationSec: Long, label: String, now: Instant, buildUp: TimerBuildUp? = null): List<TimerRecent> {
+        val new = TimerRecent(durationSec, label, now, buildUp = buildUp)
         return if (list.any { it.key == new.key }) list.map { if (it.key == new.key) it.copy(lastUsed = now) else it }
         else list + new
     }
@@ -301,6 +303,7 @@ object TimerRecents {
         val m = (sec % 3600) / 60
         val s = sec % 60
         return when {
+            h >= 24 -> if (h % 24 > 0) "${h / 24} d ${h % 24} h" else "${h / 24} d"
             h > 0 -> if (s > 0) "%d:%02d:%02d".format(h, m, s) else if (m > 0) "$h h $m m" else "$h h"
             m > 0 -> if (s > 0) "%d:%02d".format(m, s) else "$m min"
             else -> "$s s"
@@ -338,12 +341,6 @@ data class ZenCountdown(
     val steepness: Double = ZenCurve.GOLDEN,
 ) {
     val chimes: List<Instant> get() = ZenCurve.chimeTimes(start, end, steepness)
-
-    companion object {
-        /** When the build-up starts: [lead] before the deadline but never in the past, or right away when null. */
-        fun buildUpStart(lead: Duration?, end: Instant, now: Instant): Instant =
-            if (lead == null) now else maxOf(now, end - lead)
-    }
 }
 
 data class SleepMinute(val start: Instant, val activity: Double, val snoring: Boolean)
@@ -375,8 +372,34 @@ object SmartWake {
     }
 }
 
+/** Zen on a timer: chimes that speed up over the last [lengthSec] seconds before it rings. */
+data class TimerBuildUp(val lengthSec: Long, val steepness: Double) {
+    companion object {
+        /** [lead] before the end, but never before the timer starts. Null starts with the timer. */
+        fun of(lead: Duration?, durationSec: Long, steepness: Double) =
+            TimerBuildUp(min(lead?.seconds ?: durationSec, durationSec), steepness)
+    }
+}
+
 /** A running or paused timer. While it is paused, its end time moves with the clock. */
-data class ActiveTimer(val id: UUID, val durationSec: Long, val label: String, val endsAt: Instant, val pausedRemainingSec: Long? = null) {
+data class ActiveTimer(
+    val id: UUID, val durationSec: Long, val label: String, val endsAt: Instant,
+    val pausedRemainingSec: Long? = null, val buildUp: TimerBuildUp? = null,
+) {
+    /** Every chime of the build-up, past ones included. They hang off the end, so a pause moves them with it. */
+    fun chimes(now: Instant): List<Instant> {
+        val end = endsAt(now)
+        return buildUp?.let { ZenCurve.chimeTimes(end.minusSeconds(it.lengthSec), end, it.steepness) } ?: emptyList()
+    }
+
+    companion object {
+        /** A Zen countdown saved when those had their own screen: same end, same chimes. */
+        fun from(c: ZenCountdown, now: Instant): ActiveTimer {
+            val sec = Duration.between(minOf(c.start, now), c.end).seconds
+            return ActiveTimer(c.id, sec, c.label, c.end, buildUp = TimerBuildUp.of(Duration.between(c.start, c.end), sec, c.steepness))
+        }
+    }
+
     fun remainingSec(now: Instant): Long = pausedRemainingSec ?: max(0L, Duration.between(now, endsAt).seconds)
 
     /** When it will ring; for a paused timer, when it would ring if resumed at [now]. */
@@ -391,8 +414,9 @@ data class ActiveTimer(val id: UUID, val durationSec: Long, val label: String, v
 
 /** Timers can be set by length or by the clock time they should end. */
 object TimerEnd {
-    /** The next time the clock shows [time]: today if still ahead, otherwise tomorrow. */
-    fun endDate(time: ClockTime, now: Instant, zone: ZoneId): Instant {
+    /** [time] on [day]. For today (or no day), the next time the clock shows [time]: tomorrow if it has passed. */
+    fun endDate(time: ClockTime, now: Instant, zone: ZoneId, day: LocalDate? = null): Instant {
+        if (day != null && day.isAfter(now.atZone(zone).toLocalDate())) return ZonedDateTime.of(day, time.localTime, zone).toInstant()
         val today = ZonedDateTime.of(now.atZone(zone).toLocalDate(), time.localTime, zone)
         return if (today.toInstant().isAfter(now)) today.toInstant() else today.plusDays(1).toInstant()
     }

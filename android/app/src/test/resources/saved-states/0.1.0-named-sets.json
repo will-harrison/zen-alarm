@@ -1,0 +1,100 @@
+{
+ "alarms": [
+  {
+   "id": "6f1d3a53-0b0e-4c58-9c0c-2b1e6e1b7a02",
+   "label": "Work",
+   "h": 6,
+   "m": 30,
+   "mer": "AM",
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "enabled": true,
+   "snooze": 10,
+   "skips": [
+    "2026-12-25"
+   ],
+   "set": "6f1d3a53-0b0e-4c58-9c0c-2b1e6e1b7a09",
+   "zenMin": 10,
+   "zenR": 0.6,
+   "pinned": true,
+   "used": 1798000000000,
+   "silenced": 1798010000000
+  },
+  {
+   "id": "6f1d3a53-0b0e-4c58-9c0c-2b1e6e1b7a03",
+   "label": "",
+   "h": 7,
+   "m": 0,
+   "mer": "PM",
+   "once": "2026-12-31",
+   "enabled": false,
+   "snooze": 0,
+   "skips": [],
+   "pinned": false,
+   "used": 1798000000000,
+   "next": true
+  }
+ ],
+ "recents": [
+  {
+   "d": 300,
+   "l": "Tea",
+   "u": 1798000000000,
+   "p": false
+  }
+ ],
+ "timers": [
+  {
+   "id": "6f1d3a53-0b0e-4c58-9c0c-2b1e6e1b7a01",
+   "d": 600,
+   "l": "Tea",
+   "end": 1798000600000,
+   "paused": 540
+  }
+ ],
+ "countdowns": [
+  {
+   "id": "6f1d3a53-0b0e-4c58-9c0c-2b1e6e1b7a04",
+   "l": "Leave",
+   "s": 1798000000000,
+   "e": 1798003600000,
+   "r": 0.618
+  }
+ ],
+ "places": [
+  {
+   "id": "6f1d3a53-0b0e-4c58-9c0c-2b1e6e1b7a05",
+   "n": "Sandpoint, ID",
+   "z": "America/Los_Angeles"
+  }
+ ],
+ "snoozes": [
+  {
+   "k": "alarm|x",
+   "l": "Work",
+   "u": 1798000000000
+  }
+ ],
+ "nights": [
+  {
+   "s": 1798000000000,
+   "e": 1798020000000,
+   "m": [
+    [
+     1798000000000,
+     0.1,
+     true
+    ]
+   ]
+  }
+ ],
+ "setNames": {
+  "6f1d3a53-0b0e-4c58-9c0c-2b1e6e1b7a09": "Work"
+ },
+ "unreadable": false
+}

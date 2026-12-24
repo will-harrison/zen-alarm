@@ -51,6 +51,7 @@ object Scheduler {
         }
         for (t in s.timers.filter { it.pausedRemainingSec == null && it.endsAt.isAfter(now) }) {
             items += Item("timer|${t.id}", t.endsAt, RingKind.TIMER, t.label.ifBlank { "Timer" })
+            t.chimes(now).forEach { at -> items += Item("chime|${at.toEpochMilli()}", at, RingKind.ZEN, t.label, isChime = true) }
         }
         for (sn in s.snoozes.filter { it.until.isAfter(now) }) {
             items += Item("snooze|${sn.key}", sn.until, RingKind.SNOOZE, sn.label)

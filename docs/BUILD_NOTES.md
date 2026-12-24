@@ -6,6 +6,13 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Zen is now part of Timers. Turn on Zen build-up when you set a timer, and the chimes speed up until it rings. The Zen tab is gone.
+- Zen countdowns you had running are in Timers now, ending at the same time.
+- A timer can end on a later day. Choose End time, then the day.
+- Pausing a timer moves its Zen chimes too.
+
+## 1.0 (43), December 23, 2026
+
 - You can now read what changed in each build right here in TestFlight.
 
 Also new since build 27:

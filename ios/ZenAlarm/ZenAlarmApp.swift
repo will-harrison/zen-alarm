@@ -45,7 +45,7 @@ final class ForegroundNotificationDelegate: NSObject, UNUserNotificationCenterDe
     }
 }
 
-enum Tab: Hashable { case alarms, timers, zen, sleep, world }
+enum Tab: Hashable { case alarms, timers, sleep, world }
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
@@ -59,9 +59,6 @@ struct RootView: View {
             TimersView()
                 .tabItem { Label("Timers", systemImage: "timer") }
                 .tag(Tab.timers)
-            ZenView()
-                .tabItem { Label("Zen", systemImage: "bell.and.waves.left.and.right") }
-                .tag(Tab.zen)
             SleepView()
                 .tabItem { Label("Sleep", systemImage: "bed.double") }
                 .tag(Tab.sleep)

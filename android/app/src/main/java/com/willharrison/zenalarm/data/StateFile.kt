@@ -6,6 +6,7 @@ import com.willharrison.zenalarm.core.ClockTime
 import com.willharrison.zenalarm.core.Meridiem
 import com.willharrison.zenalarm.core.RepeatRule
 import com.willharrison.zenalarm.core.SleepMinute
+import com.willharrison.zenalarm.core.TimerBuildUp
 import com.willharrison.zenalarm.core.TimerRecent
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.core.ZenCountdown
@@ -25,6 +26,7 @@ data class AppState(
     val alarms: List<AlarmSpec> = emptyList(),
     val timerRecents: List<TimerRecent> = emptyList(),
     val timers: List<ActiveTimer> = emptyList(),
+    /** The wake-up ring of a night being tracked. Zen countdowns were here too, until they became timers. */
     val countdowns: List<ZenCountdown> = emptyList(),
     val places: List<WorldPlace> = emptyList(),
     val snoozes: List<Snooze> = emptyList(),
@@ -43,10 +45,14 @@ class StateFile(private val file: File) {
     var lost = false
         private set
 
-    fun load(): AppState {
+    fun load(now: Instant = Instant.now()): AppState {
         lost = false
         if (!file.exists()) return AppState()
-        val state = runCatching { decode(JSONObject(file.readText())) }.getOrElse { lost = true; AppState() }
+        val state = runCatching { decode(JSONObject(file.readText())) }.getOrElse { lost = true; AppState() }.let { s ->
+            // Zen countdowns had their own screen once. Now they're timers with a build-up.
+            val (wake, zen) = s.countdowns.partition { it.label.startsWith("Wake up") }
+            s.copy(countdowns = wake, timers = s.timers + zen.filter { it.end.isAfter(now) }.map { ActiveTimer.from(it, now) })
+        }
         if (!lost) return state
         val marked = state.copy(unreadable = true)
         // Renaming needs no space. If even that fails, stop here rather than save over the file.
@@ -84,10 +90,11 @@ class StateFile(private val file: File) {
         put("unreadable", s.unreadable)
         put("recents", JSONArray(s.timerRecents.map {
             JSONObject().put("d", it.durationSec).put("l", it.label).put("u", it.lastUsed.toEpochMilli()).put("p", it.pinned)
+                .putBuildUp(it.buildUp)
         }))
         put("timers", JSONArray(s.timers.map {
             JSONObject().put("id", it.id.toString()).put("d", it.durationSec).put("l", it.label)
-                .put("end", it.endsAt.toEpochMilli()).apply { it.pausedRemainingSec?.let { p -> put("paused", p) } }
+                .put("end", it.endsAt.toEpochMilli()).apply { it.pausedRemainingSec?.let { p -> put("paused", p) } }.putBuildUp(it.buildUp)
         }))
         put("countdowns", JSONArray(s.countdowns.map {
             JSONObject().put("id", it.id.toString()).put("l", it.label).put("s", it.start.toEpochMilli())
@@ -101,6 +108,9 @@ class StateFile(private val file: File) {
                 .put("m", JSONArray(n.minutes.map { JSONArray().put(it.start.toEpochMilli()).put(it.activity).put(it.snoring) }))
         }))
     }
+
+    private fun JSONObject.putBuildUp(b: TimerBuildUp?) = apply { b?.let { put("zenSec", it.lengthSec); put("zenR", it.steepness) } }
+    private fun JSONObject.buildUp() = if (has("zenSec")) TimerBuildUp(getLong("zenSec"), getDouble("zenR")) else null
 
     /** Reads a list entry by entry, so one that can't be read doesn't take the others with it. */
     private fun <T> JSONObject.entries(key: String, read: (JSONObject) -> T): List<T> {
@@ -135,11 +145,11 @@ class StateFile(private val file: File) {
         }.onFailure { lost = true }.getOrDefault(emptyMap()),
         unreadable = o.optBoolean("unreadable"),
         timerRecents = o.entries("recents") {
-            TimerRecent(it.getLong("d"), it.getString("l"), Instant.ofEpochMilli(it.getLong("u")), it.getBoolean("p"))
+            TimerRecent(it.getLong("d"), it.getString("l"), Instant.ofEpochMilli(it.getLong("u")), it.getBoolean("p"), it.buildUp())
         },
         timers = o.entries("timers") {
             ActiveTimer(UUID.fromString(it.getString("id")), it.getLong("d"), it.getString("l"),
-                Instant.ofEpochMilli(it.getLong("end")), if (it.has("paused")) it.getLong("paused") else null)
+                Instant.ofEpochMilli(it.getLong("end")), if (it.has("paused")) it.getLong("paused") else null, it.buildUp())
         },
         countdowns = o.entries("countdowns") {
             ZenCountdown(UUID.fromString(it.getString("id")), it.getString("l"), Instant.ofEpochMilli(it.getLong("s")),
