@@ -66,18 +66,13 @@ struct ReportForm: View {
             } header: {
                 ZenHeader("In your words")
             } footer: {
-                VStack(alignment: .leading, spacing: 8) {
-                    if center.draft.charactersOver > 0 {
-                        Text(monoNumbers: "\(center.draft.charactersOver) characters too long", style: .footnote)
-                            .foregroundStyle(ZenStyle.stopColor)
-                    }
-                    // Apple asks for this before anything is sent, so it's on screen as the form opens.
-                    Text("Send shares your report with three companies. Hostinger runs our server, GitHub keeps the report in a private list, and Claude, an AI assistant made by Anthropic, helps read it.")
+                if center.draft.charactersOver > 0 {
+                    Text(monoNumbers: "\(center.draft.charactersOver) characters too long", style: .footnote)
+                        .font(.zen(.footnote)).foregroundStyle(ZenStyle.stopColor)
                 }
-                .font(.zen(.footnote))
             }
 
-            Section(header: ZenHeader("Screenshot")) {
+            Section {
                 if let data = center.draft.screenshot, let picture = UIImage(data: data) {
                     Image(uiImage: picture)
                         .resizable().scaledToFit()
@@ -88,6 +83,13 @@ struct ReportForm: View {
                 } else {
                     Button("Take a screenshot", systemImage: "camera.viewfinder") { center.startScreenshot() }
                 }
+            } header: {
+                ZenHeader("Screenshot")
+            } footer: {
+                // Apple asks for this before anything is sent, so it's on screen as the form opens. It sits
+                // below the button, which would otherwise end up behind the keyboard.
+                Text("Send shares your report with three companies. Hostinger runs our server, GitHub keeps the report in a private list, and Claude, an AI assistant made by Anthropic, helps read it.")
+                    .font(.zen(.footnote))
             }
 
             Section(header: ZenHeader("What gets sent")) {
