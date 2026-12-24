@@ -45,7 +45,7 @@ service logs outcomes only: never notes, pictures or addresses.
 | A key is pulled out of the app | There is none in it | |
 | Scripts post junk without the app | App Attest, checked against Apple's pinned root, this app's ID and the production marker | A jailbroken phone could drive the real app; the limits below cap it |
 | A captured report is replayed or altered | The challenge works once, for 5 minutes, and the attestation covers the exact bytes | |
-| Flooding | 6 reports an hour per address, 100 a day in total, 4 MB a report, few at once | A flood can use up the day's 100, so real reports wait on the phones |
+| Flooding | 6 reports an hour per address, 3 requests at once per address and 8 in all, 100 reports a day, 4 MB each | A flood can use up the day's 100, so real reports wait on the phones |
 | A forged client address dodges the limit | Only the last `X-Forwarded-For` entry, the one Traefik writes, is used | |
 | A hostile picture | JPEG only, pixel limit, decoded and re-encoded without metadata; the container has no write access, no extra rights and a memory limit | A new flaw in the image library, contained in the container |
 | Note text acts inside GitHub (mentions, links, HTML) | It sits in a code block longer than any run of backticks in it; hidden and direction-changing characters are removed; the title keeps plain characters only | |
