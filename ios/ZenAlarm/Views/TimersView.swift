@@ -193,7 +193,7 @@ struct ActiveTimerRow: View {
                 if state == .paused || (timer.ringsAtDate == true && paused) {
                     Button { Task { await model.resumeTimer(timer.id) } } label: { Image(systemName: "play.fill") }
                         .buttonStyle(.bordered).accessibilityLabel("Resume")
-                } else if state == .countdown || (timer.ringsAtDate == true && state != .alerting) {
+                } else if timer.ringsAtDate == true ? end > now : state == .countdown {
                     Button { Task { await model.pauseTimer(timer.id) } } label: { Image(systemName: "pause.fill") }
                         .buttonStyle(.bordered).accessibilityLabel("Pause")
                 }

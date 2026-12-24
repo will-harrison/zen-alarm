@@ -310,11 +310,13 @@ final class AppModel {
         }
     }
 
-    // For a timer that rings at a date, `sync` cancels or replaces the iOS alarm. For every
-    // timer it moves the chimes.
+    // For a timer that rings at a date, `sync` removes and replaces the iOS alarm on pause and
+    // resume. For every timer it moves the chimes.
 
     func cancelTimer(_ id: UUID) async {
-        try? AlarmManager.shared.cancel(id: id)
+        guard let timer = state.activeTimers.first(where: { $0.id == id }) else { return }
+        // `sync` leaves an alarm that is ringing or snoozed alone, so stop it here.
+        try? AlarmManager.shared.cancel(id: AlarmScheduler.osID(timer))
         state.activeTimers.removeAll { $0.id == id }
         await sync()
     }
