@@ -15,13 +15,32 @@ Central. The Android app is in the same repo and isn't released yet.
 - A pull request that changes an app has to update this file and what testers read, or say
   that nothing changes for them. ([D34](decisions/README.md#d34))
 
+## 1.0 (38), December 23, 2026
+
+The fixes from the first test on a real iPhone, on both platforms. ([#13](https://github.com/will-harrison/zen-alarm/pull/13))
+
+- Saved alarms survive updates. Files from older versions always load, one unreadable alarm
+  can't take the rest with it, and a file the app can't read is kept, never saved over. ([D31](decisions/README.md#d31))
+- Fixed on iPhone and iPad: an alarm with snooze off is now scheduled, so it rings.
+- Fixed: smart wake never rings after the set time.
+- Snooze is a switch, off for new alarms. Saved alarms keep theirs. ([D24](decisions/README.md#d24))
+- Repeat has None, Once and Custom, then Weekdays, Weekends and Every day. ([D25](decisions/README.md#d25))
+- Alarms are grouped by named wake-up set, with one Next line on top. ([D26](decisions/README.md#d26))
+- A paused timer's end time keeps moving, and stays right after resuming.
+- A new timer goes to the top and stands out for its first minute. Every timer shows a bar
+  of the time left.
+- A Zen build-up can start right away.
+- Tapping an empty list starts a new entry, `+` sits on the title's row, and the time until
+  an alarm rings has its own line.
+- Tests drive the iPhone app in a simulator and keep its screenshots.
+
 ## 1.0 (27), December 23, 2026
 
 The app works the same as 1.0 (1).
 
 - The version is 1.0, so TestFlight offers this build as an update to the first one. ([#12](https://github.com/will-harrison/zen-alarm/pull/12), [D23](decisions/README.md#d23))
 
-Found later in this build and both earlier ones, with fixes in progress:
+Found later in this build and both earlier ones, and fixed in 1.0 (38):
 
 - An alarm with snooze off (0 minutes) isn't scheduled, so it doesn't ring.
 - Smart wake can ring up to 3 minutes after the set time.

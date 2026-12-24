@@ -6,19 +6,34 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
-New in this build:
-- You can now read what changed in each build right here in TestFlight. The app works the same as the last build.
+- You can now read what changed in each build right here in TestFlight.
+- The app works the same as build 38, which made these changes:
+- Your alarms are safe when the app updates.
+- Fixed: an alarm with snooze off now rings, and smart wake never wakes you after your set time.
+- Snooze is now a switch, and it's off for new alarms. Alarms you already have keep theirs.
+- Repeat has a new choice, None: the alarm rings the next time that hour comes around, then turns off.
+- Wake-up sets have names, and the Alarms screen says at the top what rings next.
+- Pausing a timer moves its end time, and a timer you just started is easier to spot.
+- A Zen build-up can start right away.
+- Tap an empty list to add something.
 
-Known problems, with fixes on the way:
-- An alarm with snooze off doesn't ring. Keep snooze at 1 minute or more for now.
-- Smart wake can ring up to 3 minutes after your set time.
+## 1.0 (38), December 23, 2026
+
+- Your alarms are safe when the app updates.
+- Fixed: an alarm with snooze off now rings, and smart wake never wakes you after your set time.
+- Snooze is now a switch, and it's off for new alarms. Alarms you already have keep theirs.
+- Repeat has a new choice, None: the alarm rings the next time that hour comes around, then turns off.
+- Wake-up sets have names, and the Alarms screen says at the top what rings next.
+- Pausing a timer moves its end time, and a timer you just started is easier to spot.
+- A Zen build-up can start right away.
+- Tap an empty list to add something.
 
 ## 1.0 (27), December 23, 2026
 
 - The app works the same as the first build. This one only fixes the version number, so updates reach you.
 
-Known problems, with fixes on the way:
-- An alarm with snooze off doesn't ring. Keep snooze at 1 minute or more for now.
+Known problems, fixed in 1.0 (38):
+- An alarm with snooze off doesn't ring.
 - Smart wake can ring up to 3 minutes after your set time.
 
 ## 0.1.0 (22), December 23, 2026

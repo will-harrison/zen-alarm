@@ -25,9 +25,12 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 
 - Set an alarm a few minutes ahead, turn on silent mode and lock your phone. Did it ring on time?
 - Set a repeating alarm and skip one day. Is it clear when it will ring again?
+- Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear?
 - Start a timer, pause it, then resume. Does the end time make sense?
 - Start a 10-minute Zen countdown. How does the build-up sound?
 - If you're up for it, track a night's sleep with your phone plugged in near the bed. Did smart wake ring at or before your set time?
+
+If you had alarms before an update, check they're all still there.
 
 Please keep a second alarm in another app while you test.
 
