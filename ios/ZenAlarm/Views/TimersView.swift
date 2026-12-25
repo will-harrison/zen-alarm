@@ -194,9 +194,11 @@ struct ActiveTimerRow: View {
                     Button { Task { await model.resumeTimer(timer.id) } } label: { Image(systemName: "play.fill") }
                         .buttonStyle(.bordered).accessibilityLabel("Resume")
                 } else if timer.ringsAtDate == true ? end > now : state == .countdown {
-                    HoldButton("Pause", systemImage: "pause.fill", tint: ZenStyle.accent) { Task { await model.pauseTimer(timer.id) } }
+                    Button { Task { await model.pauseTimer(timer.id) } } label: { Image(systemName: "pause.fill") }
+                        .buttonStyle(.bordered).accessibilityLabel("Pause")
                 }
-                HoldButton("Cancel timer", systemImage: "xmark", tint: ZenStyle.stopColor) { Task { await model.cancelTimer(timer.id) } }
+                Button(role: .destructive) { Task { await model.cancelTimer(timer.id) } } label: { Image(systemName: "xmark") }
+                    .buttonStyle(.bordered).accessibilityLabel("Cancel timer")
             }
             if let first = chimes.first {
                 ChimeStrip(chimes: chimes, start: first, end: end, now: now)

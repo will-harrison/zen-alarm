@@ -13,10 +13,22 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D44
+**The hold comes out. One tap acts, then offers Undo** · 2026-12-25
+
+Replaces the hold in [D43](#d43). Its rule for what counts as losing a ring stays, for the Undo line.
+- **Why:** tried on a phone for a day, the hold didn't work out. Undo and the two-step swipes
+  stay, because they cost nothing when the tap was meant.
+- **Turned down:** a shorter hold, which an ordinary long press sets off by accident. Keeping it
+  behind a setting, which leaves two ways to do everything in the app people wake up by.
+- **Limit:** one stray tap can silence an alarm again, and Undo helps only someone who notices.
+  Other ways to stop that are tried away from this app first.
+
 ### D43
 **Whatever takes a ring away needs a hold of 1.5 seconds, then offers Undo** · 2026-12-24
 
-One rule for every screen, in [the spec](../../SPEC.md), section 17. Adding or bringing back stays one tap.
+The hold is replaced by [D44](#d44). One rule for every screen, in [the spec](../../SPEC.md), section 17.
+Adding or bringing back stays one tap.
 - **Why:** someone's job can depend on waking up, and a half-asleep hand taps and swipes at
   whatever is there. 1.5 seconds is three times iOS's long press, so an ordinary press never gets
   there. Undo covers a thumb that rests on a button that long.

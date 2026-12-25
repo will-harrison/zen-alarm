@@ -8,6 +8,13 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- The 1.5 second hold is out on iPhone and iPad: one tap acts again, and the line with Undo
+  stays. So do the two-step swipes. The Confirm with taps setting went with it. ([#30](https://github.com/will-harrison/zen-alarm/pull/30), [D44](decisions/README.md#d44))
+- Fixed a crash that tapping a holiday or bedtime reminder could cause: iOS got its answer on
+  the wrong thread.
+
+## 1.0 (79), December 24, 2026
+
 - On iPhone and iPad, anything that makes an alarm or timer quieter, later or gone takes a
   1.5 second hold, and most of it can be undone. A full swipe no longer deletes or skips an alarm.
   VoiceOver, Switch Control and a new Confirm with taps setting ask instead. ([#26](https://github.com/will-harrison/zen-alarm/pull/26), [D43](decisions/README.md#d43))

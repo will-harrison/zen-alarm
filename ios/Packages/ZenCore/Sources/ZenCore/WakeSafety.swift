@@ -1,7 +1,7 @@
 import Foundation
 
-/// What a change takes away from someone counting on being woken. The app asks for a hold,
-/// not a tap, before any change that has a warning.
+/// What a change takes away from someone counting on being woken. The app says so after
+/// any change that has a warning, with Undo.
 public enum WakeSafety {
     /// Nil when every ring still comes, at its time. An earlier time counts as losing one too: stopped
     /// in the middle of the night, it no longer wakes anyone in the morning. `new` is nil for a delete.

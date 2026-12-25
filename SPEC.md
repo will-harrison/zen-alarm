@@ -41,8 +41,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   are deleted automatically.
 - **Skip tomorrow** (iOS only for now) sits under the Next line on Alarms whenever a
   repeating alarm is due that day. It lists that day's repeating alarms by wake-up set, all
-  ticked. Untick a set or an alarm to let it ring. **Hold to skip** changes that day only
-  (section 17). Letting alarms ring again is an ordinary Save.
+  ticked. Untick a set or an alarm to let it ring. Save changes that day only.
   - The button and the screen always name the day. From midnight to 4 AM, while something
     still rings that morning, it says **Skip today**: "tomorrow" is the morning ahead.
   - Afterwards the button says `Skipping 3 of 4 tomorrow`. Tap it to change it, or tap **Undo**.
@@ -95,7 +94,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   alarm; editing the name on any of its alarms renames the set.
 - **Stop** on any alarm in a set silences the rest of that set for the next
   4 hours. Snooze doesn't. An "I'm up" button in the app and in the Live
-  Activity does the same thing before the first alarm rings. In the app it takes a hold
+  Activity does the same thing before the first alarm rings. In the app it can be undone
   (section 17).
 - iOS: while a set is silenced, **Ring again** takes the place of "I'm up" and takes it back,
   whichever of these silenced it.
@@ -240,31 +239,23 @@ Carried over from the original Expo version of this repo.
 - The [privacy policy](docs/PRIVACY.md) is linked from the Sleep screen, where the microphone
   is used, and from Report back, where something is sent.
 
-## 17. Nothing goes quiet by accident
+## 17. Whatever goes quiet says so
 
-A half-asleep hand taps, swipes and holds on to whatever is there. In the app, anything that
-makes an alarm or timer quieter, later or gone takes a press and hold. iOS only for now;
-Android must have it before its first release.
+A half-asleep hand taps and swipes at whatever is there. In the app, one tap is enough for every
+action, and whatever takes a ring away says so and can be taken back. iOS only for now; Android
+must have it before its first release.
 
-- **These take a hold:** turning an alarm off, deleting it, Skip next, Skip dates, Skip tomorrow,
-  "I'm up", Cancel snooze, turning off alarms the app can't read, stopping sleep tracking, and
-  pausing or cancelling a timer.
-- **So does saving an edit** that takes away a ring that was due at its time, turns snooze off or
-  makes it longer. The screen says what goes: `It won't ring at 6:30 AM tomorrow any more.` An
-  earlier time counts too: 1:30 instead of 6:30 rings in the night, not in the morning.
-- **One tap stays enough** for anything that adds or brings back: a new alarm, turning one on,
-  resuming, Ring again, Undo, Start sleep. Also for deleting or changing an alarm that wouldn't ring.
-- **The hold is 1.5 seconds**, three times an ordinary long press. The button fills up meanwhile,
-  or darkens at once with Reduce Motion, and the phone taps back when it's done. Lifting or
-  sliding the finger off sooner does nothing. A tap says "Press and hold".
-- **A swipe never acts by itself.** It shows its buttons, and Delete and Skip next then ask for the hold.
 - **Afterwards** a line above the tab bar says what's off, with **Undo**. It stays until it's used,
-  closed or something else changes. Stopped sleep tracking has none: Start sleep is right there.
-  Alarms the app can't read have none, because it can't set them again.
-- **If holding is hard:** VoiceOver, Switch Control and Voice Control get "are you sure" instead.
-  Anyone else can turn on **Confirm with taps** in Settings › ZenAlarm. The "Press and hold" line links there.
-- **Not covered:** iOS draws Stop and Snooze on a ringing alarm (section 7), and the Lock Screen
-  and Dynamic Island only allow buttons and switches, so nothing there can take a hold.
+  closed or something else changes. It comes after turning an alarm off, deleting it, Skip next,
+  Skip dates, "I'm up", Cancel snooze and cancelling a timer. Skip tomorrow has its own Undo, under Next.
+- **So does saving an edit** that takes away a ring that was due at its time, turns snooze off or
+  makes it longer: `Saved. It won't ring at 6:30 AM tomorrow any more.` An earlier time counts
+  too: 1:30 instead of 6:30 rings in the night, not in the morning.
+- **A swipe never acts by itself.** It shows its buttons, and one of them takes a tap.
+- **No Undo:** pausing a timer and stopping sleep tracking, because Resume and Start sleep are right
+  there. Alarms the app can't read, because it can't set them again.
+- **Not covered:** a stray tap that nobody notices. iOS also draws Stop and Snooze on a ringing
+  alarm (section 7), and the Lock Screen has no room for Undo.
 
 ## Platform limits (cannot be fixed by an app)
 

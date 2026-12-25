@@ -21,6 +21,33 @@ struct PrivacyLink: View {
     var body: some View { Link("Privacy policy", destination: Self.page).font(.zen(.subheadline)) }
 }
 
+/// Above the tab bar: what the last change took away, with Undo. It covers the list instead of
+/// moving it, so nothing slides under a finger. It stays until it's used, closed or something else changes.
+struct UndoNotice: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let undo = model.undo {
+            HStack {
+                Text(monoNumbers: undo.text, style: .subheadline).font(.zen(.subheadline))
+                Spacer()
+                Button("Undo") { Task { await model.takeBack() } }
+                    .font(.zen(.body, semibold: true)).foregroundStyle(ZenStyle.tint)
+                    .frame(minWidth: 44, minHeight: 44)
+                Button("Close", systemImage: "xmark") { model.undo = nil }
+                    .labelStyle(.iconOnly).foregroundStyle(ZenStyle.icon)
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .frame(maxWidth: 560)
+            .background(ZenStyle.highlight, in: RoundedRectangle(cornerRadius: 14))
+            .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
+            .padding(12)
+        }
+    }
+}
+
 /// One choice in a row of equal-width choices; the selected one is filled.
 struct ChoiceButton: View {
     let title: String
@@ -53,6 +80,6 @@ extension View {
                     trailing()
                 }
             }
-            .overlay(alignment: .bottom) { HoldNotices() }
+            .overlay(alignment: .bottom) { UndoNotice() }
     }
 }

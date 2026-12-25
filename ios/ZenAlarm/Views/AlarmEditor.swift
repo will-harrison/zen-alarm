@@ -250,10 +250,12 @@ struct AlarmEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            }
-            .saveOrHold(isNew ? nil : result.flatMap { WakeSafety.warning(from: original, to: $0, now: Date(), calendar: model.calendar) },
-                        disabled: result == nil) {
-                if let a = result { onSave(a, setName); dismiss() }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        if let a = result { onSave(a, setName); dismiss() }
+                    }
+                    .disabled(result == nil)
+                }
             }
         }
     }
