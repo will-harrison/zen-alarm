@@ -10,6 +10,11 @@ on:
         type: boolean
         default: true
 
+# A `try/` branch goes to TestFlight as ZenTest, an app of its own next to ZenAlarm (D45).
+env:
+  BUNDLE_ID: ${{ startsWith(github.ref, 'refs/heads/try/') && 'com.willharrison.zenalarm-test' || 'com.willharrison.zenalarm' }}
+  APP_SETTINGS: ${{ startsWith(github.ref, 'refs/heads/try/') && 'ZEN_BUNDLE_ID=com.willharrison.zenalarm-test ZEN_NAME=ZenTest ZEN_ICON=AppIconTest' || '' }}
+
 jobs:
   test:
     runs-on: macos-26
@@ -27,7 +32,7 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild build -project ZenAlarm.xcodeproj -scheme ZenAlarm -configuration Release \
-            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet
+            -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO -quiet $APP_SETTINGS
       - name: Build and run app tests (simulator)
         id: app-tests
         working-directory: ios
@@ -51,12 +56,12 @@ jobs:
           path: ${{ runner.temp }}/screenshots
 
   testflight:
-    # Uploads every push to main (and any manual run with "TestFlight" checked).
+    # Uploads every push to main or a `try/` branch (and any manual run with "TestFlight" checked).
     # Needs repo secrets: ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID, and the API key's
     # .p8 text as ASC_KEY_P8 (or base64-encoded as ASC_KEY_P8_BASE64).
     # Until those secrets exist, this job skips itself instead of failing.
     needs: test
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.testflight)
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/try/'))) || (github.event_name == 'workflow_dispatch' && inputs.testflight)
     runs-on: macos-26
     outputs:
       ready: ${{ steps.secrets.outputs.ready }}
@@ -114,7 +119,9 @@ jobs:
           # development certificate on every run, until Apple's limit stops the uploads (D42).
           xcodebuild archive -project ZenAlarm.xcodeproj -scheme ZenAlarm -configuration Release \
             -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/ZenAlarm.xcarchive" \
-            DEVELOPMENT_TEAM=$TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO
+            DEVELOPMENT_TEAM=$TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO $APP_SETTINGS
+          ID=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleIdentifier" "$RUNNER_TEMP/ZenAlarm.xcarchive/Info.plist")
+          [ "$ID" = "$BUNDLE_ID" ] || { echo "::error::The archive is $ID, not $BUNDLE_ID. It would replace the wrong app."; exit 1; }
           BUILT=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleVersion" "$RUNNER_TEMP/ZenAlarm.xcarchive/Info.plist")
           [ "$BUILT" = "${{ github.run_number }}" ] || { echo "::error::The archive's build number is $BUILT, not ${{ github.run_number }}. TestFlight needs a new build number on every upload."; exit 1; }
           sed "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"

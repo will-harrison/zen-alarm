@@ -12,6 +12,8 @@ Central. The Android app is in the same repo and isn't released yet.
   stays. So do the two-step swipes. The Confirm with taps setting went with it. ([#30](https://github.com/will-harrison/zen-alarm/pull/30), [D44](decisions/README.md#d44))
 - Fixed a crash that tapping a holiday or bedtime reminder could cause: iOS got its answer on
   the wrong thread.
+- A `try/` branch can go to TestFlight as ZenTest, a second app next to ZenAlarm.
+  ([#31](https://github.com/will-harrison/zen-alarm/pull/31), [D45](decisions/README.md#d45))
 
 ## 1.0 (79), December 24, 2026
 
