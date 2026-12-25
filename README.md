@@ -54,6 +54,25 @@ Until the secrets exist, the TestFlight job skips itself with a note instead of
 failing. Every push also builds and tests the iOS app on a simulator, which needs
 no Apple account.
 
+### Trying a version next to the real app
+
+A branch whose name starts with `try/` goes to TestFlight as **ZenTest**, a second app with its
+own orange icon, alarms and settings. It sits next to ZenAlarm on the same phone. Push the branch, or
+run the iOS workflow on it, and it uploads after its tests pass. Each upload replaces the one before in ZenTest.
+
+- Set only test alarms in ZenTest, and keep the real ones in ZenAlarm. An alarm set in both rings in both.
+- ZenTest starts empty, and asks for alarm, notification and microphone permission itself.
+- It has no Report back. Use TestFlight's own Send Beta Feedback.
+
+It needs these once, by the owner of the Apple account:
+
+1. **Register the bundle ID**, as in step 2 above, with `com.willharrison.zenalarm-test` and the
+   description "ZenTest".
+2. **Create the app record**, as in step 3, with the name "ZenAlarm test version", that bundle ID and the SKU `zentest`.
+3. **Add yourself as a tester** of it, as in step 8.
+
+Until then the upload of a `try/` branch fails, and ZenAlarm isn't touched.
+
 On the App Store, every version after the first needs "What's New" text, up to 4000
 characters. It can come from the same `docs/BUILD_NOTES.md` sections, joined since the last
 release. Nothing sends it yet.

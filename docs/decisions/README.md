@@ -13,6 +13,18 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D45
+**Ideas are tried in ZenTest, a second app next to ZenAlarm** · 2026-12-25
+
+A `try/` branch builds the same code with its own bundle ID, name, icon and TestFlight entry.
+- **Why:** TestFlight keeps one build of an app on a phone. A second app lets two versions be
+  compared on the same night, and an idea can fail without touching the alarms people rely on.
+- **Turned down:** switching builds of the one app in TestFlight, which needs no setup but puts the
+  idea in charge of the real alarms. A switch inside the app, which ships every idea to everyone.
+  Copying the alarms over, because then everything rings twice.
+- **Limit:** ZenTest has no Report back, because the report service accepts one app. One version
+  at a time can be in ZenTest.
+
 ### D44
 **The hold comes out. One tap acts, then offers Undo** · 2026-12-25
 
