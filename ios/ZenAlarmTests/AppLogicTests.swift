@@ -1,4 +1,5 @@
 import AlarmKit
+import UserNotifications
 import XCTest
 @testable import ZenAlarm
 import ZenCore
@@ -51,6 +52,27 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(model.skipping, tomorrow)
     }
 
+    /// iOS stops the app if the answer to a tapped notification comes back on any other thread.
+    func testATappedNotificationIsAnsweredOnTheMainThread() async throws {
+        /// `UNNotificationResponse` can't be made any other way outside iOS itself.
+        final class EmptyCoder: NSKeyedArchiver {
+            override func decodeObject(forKey key: String) -> Any? { nil }
+            override func decodeInt64(forKey key: String) -> Int64 { 0 }
+        }
+        let response = try XCTUnwrap(UNNotificationResponse(coder: EmptyCoder(requiringSecureCoding: false)))
+        let notification = try XCTUnwrap(UNNotification(coder: EmptyCoder(requiringSecureCoding: false)))
+        notification.setValue(UNNotificationRequest(identifier: "other", content: UNMutableNotificationContent(), trigger: nil), forKey: "request")
+        response.setValue(notification, forKey: "notification")
+        response.setValue(UNNotificationDefaultActionIdentifier, forKey: "actionIdentifier")
+        let delegate: any UNUserNotificationCenterDelegate = ForegroundNotificationDelegate()
+        let answered = expectation(description: "answered")
+        delegate.userNotificationCenter?(.current(), didReceive: response) {
+            XCTAssertTrue(Thread.isMainThread)
+            answered.fulfill()
+        }
+        await fulfillment(of: [answered], timeout: 5)
+    }
+
     /// A moved or renamed policy would leave the app's link on an empty page.
     func testThePrivacyLinkOpensAFileInThisRepo() throws {
         let path = try XCTUnwrap(PrivacyLink.page.absoluteString.components(separatedBy: "/blob/main/").last)
@@ -97,7 +119,7 @@ final class AppLogicTests: XCTestCase {
 
     // MARK: Undo
 
-    /// Whatever a hold took away comes back exactly, and nothing else moves.
+    /// Whatever a tap took away comes back exactly, and nothing else moves.
     func testUndoPutsBackExactlyWhatChanged() async {
         let model = AppModel.shared, before = model.state
         defer { model.state = before; model.undo = nil; model.save() }

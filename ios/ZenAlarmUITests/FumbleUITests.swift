@@ -1,7 +1,6 @@
 import XCTest
 
-/// Section 17: what a half-asleep hand does to the screen must not cost anyone an alarm.
-/// XCTest's taps and drags are real touches, so these are the fumbles themselves.
+/// Section 17: whatever a half-asleep hand turns off is said on screen and can be taken back.
 @MainActor
 final class FumbleUITests: XCTestCase {
     private let app = XCUIApplication()
@@ -10,8 +9,7 @@ final class FumbleUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(_ arguments: [String] = []) {
-        app.launchArguments = arguments
+    private func launch() {
         app.launch()
         let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"]
         for _ in 0..<2 where allow.waitForExistence(timeout: 4) { allow.tap() }
@@ -56,161 +54,104 @@ final class FumbleUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["New Alarm"].waitForNonExistence(timeout: 5), "a new alarm took more than a tap")
     }
 
-    /// Everything short of a hold on `button`: a tap, two quick ones, a press let go too soon, and a finger that slides off.
-    private func fumble(_ button: XCUIElement) {
-        button.tap()
-        button.doubleTap()
-        button.press(forDuration: 0.8)
-        let start = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        start.press(forDuration: 0.8, thenDragTo: start.withOffset(CGVector(dx: -120, dy: 60)), withVelocity: .slow, thenHoldForDuration: 1.5)
-    }
+    private func offSwitch(_ time: String) -> XCUIElement { app.switches.matching(NSPredicate(format: "label == %@ AND value == '0'", time)).firstMatch }
+    private func onSwitch(_ time: String) -> XCUIElement { app.switches.matching(NSPredicate(format: "label == %@ AND value == '1'", time)).firstMatch }
 
-    func test1OnlyAHoldTurnsAnAlarmOff() {
+    func test1TurningAnAlarmOffSaysSoAndCanBeUndone() {
         launch()
         addAlarm(hour: 9)
-        let off = app.buttons["Turn off 9:00 AM"].firstMatch, on = app.switches["Turn on 9:00 AM"].firstMatch
-        reveal(off)
-        off.tap()
-        XCTAssertTrue(text(containing: "Press and hold").waitForExistence(timeout: 3), "a tap doesn't say what to do")
-        shoot("Tap on the switch explains the hold")
-        fumble(off)
-        XCTAssertTrue(app.buttons["New alarm"].exists, "a fumble opened something")
-        XCTAssertTrue(off.exists, "a fumble turned the alarm off")
-
-        reveal(off)
-        off.press(forDuration: 2)
-        XCTAssertTrue(app.staticTexts["9:00 AM is off."].waitForExistence(timeout: 5))
-        XCTAssertFalse(off.exists)
+        let on = onSwitch("9:00 AM"), off = offSwitch("9:00 AM")
+        reveal(on)
+        on.tap(toShow: app.staticTexts["9:00 AM is off."])
+        XCTAssertFalse(on.exists)
         shoot("Turned off, with Undo")
         app.buttons["Undo"].tap()
         XCTAssertFalse(app.buttons["Undo"].waitForExistence(timeout: 2))
-        reveal(off)
-
-        // On again is one tap.
-        off.press(forDuration: 2)
-        app.buttons["Close"].firstMatch.tap()
         reveal(on)
-        on.tap()
+
+        on.tap(toShow: app.staticTexts["9:00 AM is off."])
+        app.buttons["Close"].firstMatch.tap()
         reveal(off)
+        off.tap(toShow: on)
+        XCTAssertFalse(app.buttons["Undo"].exists, "turning an alarm on took something away")
     }
 
-    func test2AFullSwipeDoesNothingAndDeleteTakesAHold() {
+    func test2AFullSwipeDoesNothingAndDeleteCanBeUndone() {
         launch()
-        let off = app.buttons["Turn off 9:00 AM"].firstMatch
-        reveal(off)
-        let row = app.cells.containing(NSPredicate(format: "label == 'Turn off 9:00 AM'")).firstMatch
+        let on = onSwitch("9:00 AM")
+        reveal(on)
+        let row = app.cells.containing(NSPredicate(format: "label == '9:00 AM'")).firstMatch
         let left = row.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.5))
         let right = row.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
 
         left.press(forDuration: 0.05, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)))
         XCTAssertFalse(app.buttons["Undo"].waitForExistence(timeout: 2), "a full right swipe skipped a ring")
-        XCTAssertFalse(text(containing: "Skipping").exists)
         app.buttons["Skip next"].firstMatch.tap()
-        let skip = app.buttons["Skip 9:00 AM"]
-        XCTAssertTrue(skip.waitForExistence(timeout: 5))
-        shoot("Skip next asks for a hold")
-        fumble(skip)
-        XCTAssertTrue(skip.exists)
-        app.buttons["Cancel"].firstMatch.tap()
-        XCTAssertFalse(text(containing: "Skipping").waitForExistence(timeout: 2))
+        XCTAssertTrue(text(containing: "Saved. It won't ring at 9:00 AM").waitForExistence(timeout: 5))
+        shoot("Skipped, with Undo")
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForNonExistence(timeout: 5))
 
-        reveal(off)
+        reveal(on)
         right.press(forDuration: 0.05, thenDragTo: row.coordinate(withNormalizedOffset: CGVector(dx: -0.2, dy: 0.5)))
         XCTAssertFalse(app.buttons["Undo"].waitForExistence(timeout: 2), "a full left swipe deleted the alarm")
         app.buttons["Delete"].firstMatch.tap()
-        let delete = app.buttons["Delete 9:00 AM"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 5))
-        shoot("Delete asks for a hold")
-        fumble(delete)
-        XCTAssertTrue(delete.exists)
-        delete.press(forDuration: 2)
         XCTAssertTrue(app.staticTexts["9:00 AM is deleted."].waitForExistence(timeout: 5))
-        XCTAssertFalse(off.exists)
+        XCTAssertFalse(on.exists)
         app.buttons["Undo"].tap()
-        reveal(off)
+        reveal(on)
     }
 
-    func test3ImUpTakesAHoldAndTheSetCanRingAgain() {
+    func test3ImUpCanBeUndoneAndTheSetCanRingAgain() {
         launch()
         addAlarm(hour: 8, set: "Early")
-        let header = app.staticTexts["EARLY"]
-        reveal(header)
+        let header = app.staticTexts["EARLY"], silent = text(containing: "Early is silent until")
         // "I'm up" on the same line as the name.
-        let up = app.buttons.matching(identifier: "I'm up").allElementsBoundByIndex
-            .min { abs($0.frame.midY - header.frame.midY) < abs($1.frame.midY - header.frame.midY) }!
-        let y = up.frame.midY
-        XCTAssertEqual(y, header.frame.midY, accuracy: 20)
-        fumble(up)
-        XCTAssertFalse(text(containing: "Silenced until").exists, "a fumble silenced the set")
-        shoot("Sets with Hold: I'm up")
-        reveal(up)
-        up.press(forDuration: 2)
-        XCTAssertTrue(text(containing: "Early is silent until").waitForExistence(timeout: 5))
-        XCTAssertFalse(text(containing: "Press and hold").exists, "the hold counted as a tap too")
+        func tapUp() {
+            reveal(header)
+            app.buttons.matching(identifier: "I'm up").allElementsBoundByIndex
+                .min { abs($0.frame.midY - header.frame.midY) < abs($1.frame.midY - header.frame.midY) }!.tap()
+            XCTAssertTrue(silent.waitForExistence(timeout: 5))
+        }
+        tapUp()
         XCTAssertTrue(text(containing: "Silenced until").exists)
         shoot("Set silenced")
-        // The way back is on the set itself, so it's there after Undo is closed too.
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(text(containing: "Silenced until").waitForNonExistence(timeout: 5))
+        // The way back is on the set itself too, so it's there after Undo is closed.
+        tapUp()
         app.buttons["Close"].firstMatch.tap()
         app.buttons["Ring again"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["I'm up"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(text(containing: "Silenced until").exists)
+        XCTAssertTrue(text(containing: "Silenced until").waitForNonExistence(timeout: 5))
     }
 
-    func test4AnEditThatTakesARingAwayTakesAHold() {
+    func test4AnEditThatTakesARingAwaySaysSo() {
         launch()
-        let off = app.buttons["Turn off 9:00 AM"].firstMatch
-        reveal(off)
+        let on = onSwitch("9:00 AM")
+        reveal(on)
         app.staticTexts["9:00"].firstMatch.tap()
-        let save = app.buttons["Save"].firstMatch
         XCTAssertTrue(app.buttons["PM"].firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(text(containing: "It won't ring at 9:00 AM").exists)
         app.buttons["PM"].firstMatch.tap()
-        XCTAssertTrue(text(containing: "It won't ring at 9:00 AM").waitForExistence(timeout: 5))
-        shoot("Edit that takes a ring away")
-        save.tap()
-        XCTAssertTrue(app.buttons["PM"].firstMatch.exists, "a tap saved it")
-        // Put back, it's an ordinary Save again.
-        app.buttons["AM"].firstMatch.tap()
-        XCTAssertTrue(text(containing: "It won't ring").waitForNonExistence(timeout: 5))
-        app.buttons["PM"].firstMatch.tap()
-        save.press(forDuration: 2)
+        app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(text(containing: "Saved. It won't ring at 9:00 AM").waitForExistence(timeout: 5))
+        shoot("Edit that took a ring away, with Undo")
         app.buttons["Undo"].tap()
-        reveal(off)
+        reveal(on)
     }
 
-    /// For anyone who can't hold a press. VoiceOver and Switch Control get the same question.
-    func test5TapsCanConfirmInstead() {
-        launch(["-confirmWithTaps", "YES"])
-        let off = app.buttons["Turn off 9:00 AM"].firstMatch
-        reveal(off)
-        off.tap()
-        let question = app.alerts["Turn off 9:00 AM?"]
-        XCTAssertTrue(question.waitForExistence(timeout: 5))
-        shoot("Confirm with taps")
-        question.buttons["Cancel"].tap()
-        XCTAssertTrue(off.waitForExistence(timeout: 5))
-        off.tap()
-        question.buttons["Turn off 9:00 AM"].tap()
-        XCTAssertTrue(app.staticTexts["9:00 AM is off."].waitForExistence(timeout: 5))
-    }
-
-    func test6ATimerIsPausedAndCancelledByAHoldAndComesBack() {
+    func test5ACancelledTimerComesBack() {
         launch()
         app.tabBars.buttons["Timers"].firstMatch.tap()
         let start = app.buttons["Start"].firstMatch, cancel = app.buttons["Cancel timer"].firstMatch
         for _ in 0..<3 where !start.isHittable { app.swipeUp() }
         start.tap()
         XCTAssertTrue(cancel.waitForExistence(timeout: 10))
-        fumble(cancel)
-        fumble(app.buttons["Pause"].firstMatch)
-        XCTAssertTrue(app.buttons["Pause"].exists, "a fumble paused the timer")
-        cancel.press(forDuration: 2)
+        cancel.tap()
         XCTAssertTrue(app.staticTexts["5 min timer is cancelled."].waitForExistence(timeout: 5))
         XCTAssertFalse(cancel.exists)
         shoot("Timer cancelled, with Undo")
         app.buttons["Undo"].tap()
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
-        cancel.press(forDuration: 2)
+        cancel.tap()
     }
 }

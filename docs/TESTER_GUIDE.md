@@ -7,7 +7,7 @@ For anyone testing ZenAlarm with TestFlight. What changed in each build is in th
 
 ZenAlarm is an alarm clock, timer and sleep tracker for iPhone and iPad.
 
-Alarms: you always pick AM or PM yourself, and the app tells you exactly when the alarm will ring. Skip tomorrow's alarms for a day off, and they come back by themselves. ZenAlarm asks the evening before a US holiday. Put several wake-up alarms in a set, and stopping one quiets the rest of the set. In the app, turning an alarm off takes a press and hold, so a sleepy tap can't do it.
+Alarms: you always pick AM or PM yourself, and the app tells you exactly when the alarm will ring. Skip tomorrow's alarms for a day off, and they come back by themselves. ZenAlarm asks the evening before a US holiday. Put several wake-up alarms in a set, and stopping one quiets the rest of the set. If you turn one off in the app, it says so, and Undo brings it back.
 
 Timers: set a length, or an end time such as 10:00 AM, today or on a later day. Turn on Zen build-up and a chime repeats sooner and sooner until the timer rings.
 
@@ -24,7 +24,7 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - Set an alarm a few minutes ahead, turn on silent mode and lock your phone. Did it ring on time?
 - The evening before a day off, tap Skip tomorrow at the top of Alarms and choose what to skip. Did only those stay quiet, and did they ring again the day after?
 - If ZenAlarm asked you about a holiday, was the question useful, and was 8:00 PM a good time?
-- Try to turn an alarm off by accident: tap, swipe and grab at the screen as if you'd just woken up. Did anything go quiet that you didn't mean? Then turn one off on purpose. Is the hold too long, too short or hard to do?
+- Turn an alarm off, then tap Undo in the line at the bottom. Is it clear what's off? Would you notice it half asleep?
 - Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear?
 - Start a timer, pause it, then resume. Does the end time make sense?
 - Start a 10-minute timer with Zen build-up on. How does the build-up sound? Pause it for a minute: do the chimes wait too?

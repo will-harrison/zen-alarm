@@ -149,7 +149,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["New · running"].isHittable, "the new timer isn't in view")
         shoot("Timer just started")
 
-        app.buttons["Pause"].firstMatch.press(forDuration: 2)
+        app.buttons["Pause"].firstMatch.tap()
         let paused = text(containing: "5 min · Ends at ")
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         XCTAssertTrue(paused.exists, "a paused timer shows no end time")
@@ -162,7 +162,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
         XCTAssertEqual(paused.label.prefix(moved.count - 4), moved.prefix(moved.count - 4))
         shoot("Timer resumed after a minute")
-        app.buttons["Cancel timer"].press(forDuration: 2)
+        app.buttons["Cancel timer"].tap()
     }
 
     /// 2 and 4.7: Zen is a switch on a timer, off until it's turned on.
@@ -173,20 +173,20 @@ final class FirstTestFixesUITests: XCTestCase {
         for _ in 0..<3 where !zen.isHittable { app.swipeUp() }
         XCTAssertEqual(zen.value as? String, "0")
         XCTAssertFalse(app.switches["Start right away"].exists)
-        zen.switches.firstMatch.tap()
+        zen.switches.firstMatch.tap(toShow: app.switches["Start right away"])
         let start = app.buttons["Start"].firstMatch
         for _ in 0..<3 where !start.isHittable { app.swipeUp() }
-        XCTAssertTrue(text(containing: "the first right away").exists)
+        XCTAssertTrue(text(containing: "the first right away").waitForExistence(timeout: 5))
         shoot("Timer with Zen")
         start.tap()
         XCTAssertTrue(app.staticTexts["New · running"].waitForExistence(timeout: 10))
         let next = text(containing: "Next chime at ")
         XCTAssertTrue(next.exists)
         shoot("Zen timer running")
-        app.buttons["Pause"].firstMatch.press(forDuration: 2)
+        app.buttons["Pause"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         XCTAssertFalse(next.exists, "a paused timer still promises a chime")
-        app.buttons["Cancel timer"].firstMatch.press(forDuration: 2)
+        app.buttons["Cancel timer"].firstMatch.tap()
         noError(within: 2)
     }
 
@@ -213,12 +213,12 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(text(containing: " d").exists)
         noError(within: 3)
         shoot("Timer that ends days ahead")
-        app.buttons["Pause"].firstMatch.press(forDuration: 2)
+        app.buttons["Pause"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 5))
         app.buttons["Resume"].tap()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
         noError(within: 3)
-        app.buttons["Cancel timer"].firstMatch.press(forDuration: 2)
+        app.buttons["Cancel timer"].firstMatch.tap()
     }
 
     /// 4.8: smart wake is turned on in an alarm, and Start sleep uses it.
@@ -275,8 +275,6 @@ final class FirstTestFixesUITests: XCTestCase {
     private var skip: XCUIElement { button("label BEGINSWITH 'Skip to'") }
     private var skipping: XCUIElement { button("label BEGINSWITH 'Skipping'") }
     private var wholeSet: XCUIElement { button("label CONTAINS 'Whole set'") }
-    /// The button on the skip screen that takes a hold: "Skip Fri, Dec 25".
-    private var hold: XCUIElement { button("label MATCHES 'Skip [A-Z][a-z]{2}, .*'") }
 
     /// Section 4: one button skips the day, by set or alarm by alarm. After midnight it says "today".
     func test8SkipTomorrow() {
@@ -300,11 +298,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Rings'")).count, 3)
         XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS ':' AND selected == true")).count, 1)
         shoot("Skip tomorrow, a set still rings")
-        // Skipping takes a hold (section 17), so there is no Save to tap.
-        XCTAssertFalse(app.buttons["Save"].exists)
-        hold.tap()
-        XCTAssertTrue(set.exists, "a tap skipped the day")
-        hold.press(forDuration: 2)
+        app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(skipping.waitForExistence(timeout: 5))
         XCTAssertTrue(skipping.label.contains(" of "), skipping.label)
         noError(within: 4)          // its other days are scheduled one by one
@@ -330,7 +324,7 @@ final class FirstTestFixesUITests: XCTestCase {
     func test9SkipEverythingAndUndo() {
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
         skip.tap(toShow: wholeSet)
-        hold.press(forDuration: 2)
+        app.buttons["Save"].firstMatch.tap()
         let undo = app.buttons["Undo"].firstMatch
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         XCTAssertFalse(skipping.label.contains(" of "), skipping.label)

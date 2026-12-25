@@ -23,7 +23,7 @@
     </array>
     <key>NSPrivacyAccessedAPITypes</key>
     <array>
-        <!-- SharedIntents.swift keeps Lock Screen taps in the app's own UserDefaults, and Hold.swift reads "Confirm with taps" there. -->
+        <!-- SharedIntents.swift keeps Lock Screen taps in the app's own UserDefaults. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key>
             <string>NSPrivacyAccessedAPICategoryUserDefaults</string>

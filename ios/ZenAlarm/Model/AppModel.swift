@@ -174,19 +174,6 @@ final class AppModel {
         await taken?.restore()
     }
 
-    /// Says how a hold works, for a few seconds, after a tap that did nothing.
-    var holdHint: String?
-
-    func explainHold(_ title: String) {
-        let hint = "\(title)? Press and hold."
-        holdHint = hint
-        AccessibilityNotification.Announcement(hint).post()
-        Task {
-            try? await Task.sleep(for: .seconds(5))
-            if holdHint == hint { holdHint = nil }
-        }
-    }
-
     /// Every change to an alarm goes through here. With a `text`, it offers to put back what changed.
     private func change(undo text: String? = nil, _ body: () -> Void) async {
         let before = state.alarms, names = state.wakeSetNames

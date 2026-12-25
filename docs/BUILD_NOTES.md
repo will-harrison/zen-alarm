@@ -6,6 +6,14 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Press and hold is gone. Turning an alarm off, skipping or deleting it, I'm up, Cancel snooze and stopping a timer are one tap again, so a stray tap can do them too.
+- The line at the bottom still says what's off, with Undo.
+- Skip tomorrow has its Save button back.
+- Confirm with taps is gone from Settings, because nothing needs a hold any more.
+- Fixed: tapping a holiday or bedtime reminder could close the app.
+
+## 1.0 (79), December 24, 2026
+
 - New: turning an alarm off, skipping or deleting it, I'm up, Cancel snooze and stopping a timer now take a press and hold, so you can't do it half asleep. A tap tells you how. Afterwards you can tap Undo.
 - Skip tomorrow takes a hold now too, instead of Save.
 - Saving an edit takes a hold too, if an alarm would stop ringing at a time it was set for. It says which one.

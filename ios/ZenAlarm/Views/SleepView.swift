@@ -25,8 +25,7 @@ struct SleepView: View {
                                 Text(monoNumbers: "\(s.snoreEpisodes.count) snoring episodes so far", style: .footnote).font(.zen(.footnote))
                             }
                         }
-                        HoldButton("Stop tracking", shows: "I'm awake: hold to stop tracking") { Task { await tracker.stop() } }
-                            .frame(maxWidth: .infinity)
+                        Button("I'm awake: stop tracking", role: .destructive) { Task { await tracker.stop() } }
                     }
                     Section {
                         Text("Keep the phone plugged in, near the bed, with ZenAlarm left open or in the background. Don't force-quit it.")
