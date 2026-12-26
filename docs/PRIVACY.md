@@ -62,14 +62,30 @@ used and any feedback you send there, and shares them with me. If I invited you 
 that can include your name and email address. The only way to turn this off is to stop
 testing. I use it only to find and fix problems. [Apple explains it here](https://www.apple.com/legal/privacy/data/en/test-flight/).
 
+When you send feedback or a crash report from TestFlight, a copy goes next to the reports from
+Report back, so nothing gets missed. The copy holds only:
+
+- **What you wrote and any screenshots you added:** to know what happened. A screenshot can show
+  alarm names or sleep data, so check it first.
+- **The crash log, if ZenAlarm crashed:** to see what it was doing when it stopped. The marks in
+  it that identify your device are taken out first.
+- **Your ZenAlarm build, iOS version and device model, and when you sent it:** to find the
+  problem on the same setup.
+- **Apple's ID for that piece of feedback:** so it isn't copied twice.
+
+The copy leaves out your name and email, unless you type them or they show in the screenshot.
+**GitHub** makes and stores the copy in the same private list, and **Claude** helps me read it,
+on the same terms as above.
+
 ## Keeping and deleting
 
 - **On your device:** to delete one night, swipe it left on the Sleep screen and tap Delete.
   After 30 nights, each new one replaces the oldest. Deleting ZenAlarm deletes everything it
   saved there. Backups are yours to delete.
 - **Reports you haven't sent:** they stay on your device until you send or delete them.
-- **Reports you sent:** I keep them until I delete them by hand. To have yours deleted, write
-  to me with roughly when you sent it and what it said, because reports don't carry your name.
+- **Reports and TestFlight feedback you sent:** I keep them until I delete them by hand. To have
+  yours deleted, write to me with roughly when you sent it and what it said, because my copies
+  don't carry your name. I then delete TestFlight feedback at Apple too.
 
 ## Contact
 
