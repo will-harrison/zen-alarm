@@ -1,6 +1,6 @@
 name: logs
 
-# Checks that app changes are in the change log and build notes, and that TestFlight can take the notes.
+# Checks that app changes are in the change log, build notes and privacy policy, and that TestFlight can take the notes.
 on:
   pull_request:
 
@@ -17,6 +17,6 @@ jobs:
           fetch-depth: 0
       - name: Build notes can be sent to TestFlight
         run: python3 .github/scripts/test_testflight_notes.py
-      - name: App changes are in the change log and the build notes
+      - name: App changes are in the change log, build notes and privacy policy
         if: github.event.pull_request.user.login != 'dependabot[bot]'
         run: bash .github/scripts/check_logs.sh

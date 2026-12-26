@@ -15,4 +15,17 @@ if grep -qE '^(ios|android)/' <<< "$changed"; then
     status=1
   fi
 fi
+# The report service carries what testers send, so it counts here too.
+# shortcut: it matches words, not meaning, so review still checks that the policy is true.
+mapfile -t files < <(grep -E '^(ios|android|report-service)/' <<< "$changed")
+if [ ${#files[@]} -gt 0 ]; then
+  added=$(git diff --unified=0 HEAD^1 HEAD -- "${files[@]}" | grep -E '^\+([^+]|$)' || true)
+  words='https?://|URLSession|URLRequest|NWConnection|UserDefaults|AppStorage|Codable|write\(to|UsageDescription|NSPrivacy|requestRecordPermission|Logger'
+  words+='|SharedPreferences|HttpURLConnection|uses-permission|Log\.[a-z]\(|fetch\(|writeFile|console\.'
+  if grep -qE "$words" <<< "$added" && ! grep -qx 'docs/PRIVACY.md' <<< "$changed" \
+    && ! grep -qx 'Privacy: no change' <<< "$messages"; then
+    echo "::error::This adds code that may keep or send data, but not docs/PRIVACY.md. Update it, or put 'Privacy: no change' on its own line in a commit message. See STANDARDS.md S12."
+    status=1
+  fi
+fi
 exit $status
