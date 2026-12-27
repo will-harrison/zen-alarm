@@ -40,10 +40,15 @@ jobs:
             -only-testing:ZenAlarmUITests -destination "id=$SIM" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 240
           xcodebuild test-without-building -project ZenAlarm.xcodeproj -scheme ZenAlarm \
-            -only-testing:ZenAlarmTests -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO
+            -only-testing:ZenAlarmTests -destination "id=$SIM" -resultBundlePath "$RUNNER_TEMP/unit-tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
       - name: Collect screenshots
         if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
-        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+        run: |
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+          # Not there when a UI test failed first.
+          [ ! -d "$RUNNER_TEMP/unit-tests.xcresult" ] || xcrun xcresulttool export attachments \
+            --path "$RUNNER_TEMP/unit-tests.xcresult" --output-path "$RUNNER_TEMP/screenshots/lock-screen"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && steps.app-tests.outcome != 'skipped' }}
         with:

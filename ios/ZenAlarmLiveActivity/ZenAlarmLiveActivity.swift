@@ -4,13 +4,6 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-@main
-struct ZenAlarmWidgets: WidgetBundle {
-    var body: some Widget {
-        ZenAlarmLiveActivity()
-    }
-}
-
 /// Lock Screen, Dynamic Island and StandBy view for countdowns:
 /// running timers and snoozed alarms. Snoozed alarms always offer Cancel snooze.
 struct ZenAlarmLiveActivity: Widget {
