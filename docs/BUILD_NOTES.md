@@ -6,6 +6,10 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Fixed: when an iPhone with an Always-On screen dimmed, a timer's seconds turned into dashes. It now says when the timer rings, like Rings 11:18 AM. Snoozed alarms do too. Wake the screen to see the countdown.
+
+## 1.0 (85), December 25, 2026
+
 - Press and hold is gone. Turning an alarm off, skipping or deleting it, I'm up, Cancel snooze and stopping a timer are one tap again, so a stray tap can do them too.
 - The line at the bottom still says what's off, with Undo.
 - Skip tomorrow has its Save button back.

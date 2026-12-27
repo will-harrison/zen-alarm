@@ -62,9 +62,15 @@ private func title(_ a: AlarmAttributes<ZenMetadata>, _ s: AlarmPresentationStat
 }
 
 struct CountdownText: View {
+    /// True while an Always-On screen is dimmed.
+    @Environment(\.isLuminanceReduced) private var isDimmed
     let state: AlarmPresentationState
     var body: some View {
         switch state.mode {
+        case .countdown(let c) where isDimmed:
+            // iOS draws a dimmed countdown's seconds as "--". A countdown is at most a day long,
+            // so the time alone says which day.
+            Text("Rings \(c.fireDate, style: .time)").lineLimit(1).minimumScaleFactor(0.3)
         case .countdown(let c):
             Text(timerInterval: Date.now...max(c.fireDate, Date.now), countsDown: true)
         case .paused:

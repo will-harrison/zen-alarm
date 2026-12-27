@@ -8,6 +8,11 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- On a dimmed Always-On screen, a timer or snoozed alarm says when it rings, like Rings 11:18 AM.
+  iOS turned the seconds of the countdown into dashes. ([#32](https://github.com/will-harrison/zen-alarm/pull/32), [D46](decisions/README.md#d46))
+
+## 1.0 (85), December 25, 2026
+
 - The 1.5 second hold is out on iPhone and iPad: one tap acts again, and the line with Undo
   stays. So do the two-step swipes. The Confirm with taps setting went with it. ([#30](https://github.com/will-harrison/zen-alarm/pull/30), [D44](decisions/README.md#d44))
 - Fixed a crash that tapping a holiday or bedtime reminder could cause: iOS got its answer on
