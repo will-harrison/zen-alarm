@@ -1,6 +1,6 @@
 # Shared engineering standards
 
-<!-- Copied from will-harrison/repo-standards, version 2026-12-24.
+<!-- Copied from will-harrison/repo-standards, version 2026-12-24.2.
      Edit it there, never in a project repo; projects copy it verbatim. -->
 
 Every change, by Claude, another agent or a person, follows these rules. Each
@@ -185,7 +185,8 @@ default, from its first release.
   every agent) and `CLAUDE.md` (two lines importing both).
 - `.env.example` with placeholder values whenever the app reads env vars,
   and env vars validated at startup.
-- `docs/`, kept current in the same pull request as the change (S11).
+- `docs/`, kept current in the same pull request as the change (S11), with a
+  privacy policy (S12).
 - CI on every pull request and every push to `main`: install from the
   lockfile, typecheck, lint, test, build, plus a secret scan (gitleaks).
 - `.github/dependabot.yml` with weekly, grouped updates and a cooldown.
@@ -239,6 +240,8 @@ Checklist for every pull request:
 - [ ] Lint, typecheck, tests and the secret scan pass locally and in CI.
 - [ ] Inputs validated; SQL parameterized; private routes check the session.
 - [ ] No secrets or real customer data committed or logged.
+- [ ] Nothing new is kept or sent about a person, or the PR says why the
+      feature can't work without it, and `docs/PRIVACY.md` is still true (S12).
 - [ ] Any crypto uses the post-quantum or hybrid option where one exists, or
       carries a `PQ-TODO` explaining why not.
 - [ ] UI changes work and pass the layout tests in both the default and
@@ -266,12 +269,39 @@ listing them:
   says `Testers: no change` on its own line in a commit message instead.
 - **`TESTER_GUIDE.md`** (apps with testers): what the app is, what to try and
   how to send feedback.
+- **`PRIVACY.md`** (every repo with an app or a site): the privacy policy (S12).
 
 When the top section of the change log or build notes has already shipped,
 rename it to its version or release, with the date, and start a new one.
 
 A `logs` check in CI fails a pull request that changes the app without the
-change log, or without the build notes where the repo has them. These docs
-are public in a public repo, and may be shared with testers from a private
-one: no names, contact details, device, team or key ids, server names, chat
-quotes or open security problems.
+change log, or without the build notes where the repo has them. It also fails
+one that adds code which looks like it keeps or sends data without `PRIVACY.md`;
+if the policy stays true as it is, put `Privacy: no change` on its own line in a
+commit message.
+
+These docs are public in a public repo, and may be shared with testers from a
+private one: no names, contact details (except the app's own address in
+`PRIVACY.md`), device, team or key ids, server names, chat quotes or open
+security problems.
+
+## S12. Privacy: collect nothing unless the app can't work without it
+
+An app collects no data about people unless a feature someone asked for can't
+work without it. The aim is always to collect less, never more.
+
+- **Before keeping or sending anything about a person,** look for a way to do
+  without it: leave it out, keep it on their device, shorten it, or delete it
+  sooner. If none works, the PR says what the data is, why the feature can't
+  work without it and which of those was tried.
+- **All of these count:** network calls, storage, server logs, crash reports,
+  cookies, permissions, sign-in, analytics, fonts or scripts loaded from
+  another site, the host, and platforms such as TestFlight.
+- **`docs/PRIVACY.md` starts from "collects nothing".** Each exception names
+  the data, why it's needed, exactly how it's used, who handles it and how long
+  it's kept. What stays on the person's device and what leaves it are listed
+  apart.
+- **It's written from the code, never from intent,** and every line is true of
+  the version it ships with. It names no person and gives no personal address.
+- **Before an app opens to the public,** people can read the policy from the
+  app or its store page.
