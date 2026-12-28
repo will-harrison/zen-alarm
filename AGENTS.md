@@ -40,9 +40,9 @@ and `SPEC.md` before changing code: `SPEC.md` holds every product rule.
 
 ## Logs
 
-Four files in `docs/`, all public: no names, contact details, device, team or key IDs,
-server names, chat quotes or open security problems. In the pull request that makes the
-change:
+Five files in `docs/`, all public: no names, contact details (except the app's own address in
+the privacy policy), device, team or key IDs, server names, chat quotes or open security
+problems. In the pull request that makes the change:
 
 - **`docs/CHANGELOG.md`:** a line under Unreleased for every change to `ios/` or
   `android/`, linking the pull request and any decision. CI checks this.
@@ -53,6 +53,10 @@ change:
 - **`docs/TESTER_GUIDE.md`:** update it whenever the change makes any of it wrong. "What to
   try" goes to testers with every build. "About the app" is also the Beta App Description
   in App Store Connect, so say in the pull request when that needs copying.
+- **`docs/PRIVACY.md`:** update it whenever the change alters what the app or the report
+  service keeps, hears or sends (STANDARDS.md S12). CI checks this too, by the words in the
+  new code. If the policy stays true as it is, put `Privacy: no change` on its own line in a
+  commit message.
 - **`docs/decisions/README.md`:** an entry when something was chosen over something else.
 
 If the top section of the change log or build notes has already shipped, first rename it to
