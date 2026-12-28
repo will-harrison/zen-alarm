@@ -76,7 +76,10 @@ extension View {
         navigationTitle(title).toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button("Report back", systemImage: "exclamationmark.bubble") { ReportCenter.shared.open() }
+                    // The report service takes reports from ZenAlarm only, not from ZenTest (D45).
+                    if Bundle.main.bundleIdentifier == "com.willharrison.zenalarm" {
+                        Button("Report back", systemImage: "exclamationmark.bubble") { ReportCenter.shared.open() }
+                    }
                     trailing()
                 }
             }

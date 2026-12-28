@@ -2,7 +2,7 @@
 then "What to try" from docs/TESTER_GUIDE.md.
 
 Usage: testflight_notes.py BUILD_NUMBER
-Needs ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_P8 or ASC_KEY_P8_BASE64.
+Needs ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_P8 or ASC_KEY_P8_BASE64. BUNDLE_ID picks the app.
 """
 
 import base64
@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://api.appstoreconnect.apple.com/v1/"
-BUNDLE_ID = "com.willharrison.zenalarm"
+BUNDLE_ID = os.environ.get("BUNDLE_ID", "com.willharrison.zenalarm")  # ZenTest has its own
 LOCALE = "en-US"
 DOCS = os.path.join(os.path.dirname(__file__), "../../docs")
 BUILD_IN_HEADING = re.compile(r"\((\d+)\)")

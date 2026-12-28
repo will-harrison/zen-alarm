@@ -13,6 +13,28 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D46
+**A dimmed Lock Screen says when it rings, not how long is left** · 2026-12-27
+
+- **Why:** iOS draws the seconds of a dimmed countdown as dashes, and apps can't turn that off. The
+  ring time needs no seconds and stays true however long the screen is dimmed. It needs no day,
+  because an iOS countdown is at most 24 hours long.
+- **Turned down:** minutes left, like "2 min". iOS has no countdown without seconds, a written
+  number goes stale, and rounded minutes are up to a minute off. Leaving the dashes, which read as broken.
+- **Limit:** the time is on a clock, so someone who wants the time left has to wake the screen.
+
+### D45
+**Ideas are tried in ZenTest, a second app next to ZenAlarm** · 2026-12-25
+
+A `try/` branch builds the same code with its own bundle ID, name, icon and TestFlight entry.
+- **Why:** TestFlight keeps one build of an app on a phone. A second app lets two versions be
+  compared on the same night, and an idea can fail without touching the alarms people rely on.
+- **Turned down:** switching builds of the one app in TestFlight, which needs no setup but puts the
+  idea in charge of the real alarms. A switch inside the app, which ships every idea to everyone.
+  Copying the alarms over, because then everything rings twice.
+- **Limit:** ZenTest has no Report back, because the report service accepts one app. One version
+  at a time can be in ZenTest.
+
 ### D44
 **The hold comes out. One tap acts, then offers Undo** · 2026-12-25
 
