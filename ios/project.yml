@@ -27,6 +27,8 @@ targets:
     sources:
       - path: ZenAlarm
       - path: Shared
+      # The Lock Screen view, so the app's tests can draw it.
+      - path: ZenAlarmLiveActivity/ZenAlarmLiveActivity.swift
     dependencies:
       - package: ZenCore
       - target: ZenAlarmLiveActivity

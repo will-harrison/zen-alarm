@@ -73,6 +73,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 - A snoozed alarm is always visible: in-app banner `Snoozed · rings 7:19 AM
   [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
   same button. Snoozing by accident is undoable.
+- iOS: while an Always-On screen is dimmed, the countdown of a snooze or a timer says when it
+  rings instead (`Rings 7:19 AM`), because iOS hides a dimmed countdown's seconds.
 
 ## 7. Stop and Snooze look the same everywhere
 

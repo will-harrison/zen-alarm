@@ -35,7 +35,7 @@ and `SPEC.md` before changing code: `SPEC.md` holds every product rule.
 
 - iOS: `swift test` in `ios/Packages/ZenCore`, then `xcodegen generate` and
   `xcodebuild test` in `ios/` (see `ios.yml`). The UI tests' pictures are in the
-  run's `screenshots` artifact.
+  run's `screenshots` artifact, with the Lock Screen's in `lock-screen`.
 - Android: `gradle :core:test :app:testDebugUnitTest :app:assembleRelease`
   in `android/`.
 - Report service: `pnpm run check` and `pnpm test` in `report-service/`.
