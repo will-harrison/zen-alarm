@@ -1,0 +1,116 @@
+import AlarmKit
+import AppIntents
+import Foundation
+import Testing
+@testable import ZenAlarm
+import ZenCore
+
+/// "I'm up" ends its set's snoozes in iOS too, not only in the app's own list, and quiets nothing else.
+@MainActor
+@Suite(.serialized)
+struct ImUpTests {
+    private let model = AppModel.shared
+    private let work = UUID(), gym = UUID()
+    private let noon = ClockTime(hour24: 12, minute: 0)
+
+    /// Runs with these alarms alone, then puts back what the app and iOS had.
+    private func with(_ alarms: [AlarmSpec], _ body: () async throws -> Void) async throws {
+        try #require(AlarmManager.shared.authorizationState == .authorized, "alarms aren't allowed in this simulator")
+        let before = model.state, scheduled = Set(try AlarmManager.shared.alarms.map(\.id))
+        defer {
+            for alarm in (try? AlarmManager.shared.alarms) ?? [] where !scheduled.contains(alarm.id) {
+                try? AlarmManager.shared.cancel(id: alarm.id)
+            }
+            model.state = before
+            model.undo = nil
+            model.lastError = nil
+            model.save()
+        }
+        model.state.alarms = alarms
+        model.state.snoozes = []
+        model.state.wakeSetNames = [work: "Work", gym: "Gym"]
+        try await body()
+    }
+
+    private func osState(_ id: UUID) throws -> Alarm.State? { try AlarmManager.shared.alarms.first { $0.id == id }?.state }
+
+    private func wait(for state: Alarm.State, _ id: UUID) async throws {
+        for _ in 0..<300 {
+            if try osState(id) == state { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        try #require(try osState(id) == state)
+    }
+
+    /// Lets the alarm really ring, then does what the Snooze button does. Returns its ID in iOS.
+    private func ringAndSnooze(_ alarm: AlarmSpec) async throws -> UUID {
+        let id = UUID()
+        _ = try await AlarmManager.shared.schedule(id: id, configuration: AlarmScheduler.alarmConfig(alarm, osID: id, schedule: nil, preAlert: 1))
+        try await wait(for: .alerting, id)
+        _ = try await AlarmSnoozeIntent(osID: id.uuidString, specID: alarm.id.uuidString, label: alarm.displayLabel, minutes: 10).perform()
+        try await wait(for: .countdown, id)
+        return id
+    }
+
+    private func alarm(_ rule: RepeatRule? = nil, set: UUID?) -> AlarmSpec {
+        let tomorrow = DayKey(Date(), calendar: model.calendar).adding(days: 1, calendar: model.calendar)
+        return AlarmSpec(time: noon, rule: rule ?? .once(tomorrow), snoozeMinutes: 10, wakeSetID: set)
+    }
+
+    @Test(arguments: ["Lock Screen", "app"])
+    func endsTheSetsSnoozeAndNothingElse(from place: String) async throws {
+        let snoozed = alarm(.weekly(RepeatRule.everyDay), set: work), later = alarm(set: work)
+        let otherSet = alarm(set: gym), noSet = alarm(set: nil)
+        try await with([snoozed, later, otherSet, noSet]) {
+            let mine = try await ringAndSnooze(snoozed), others = [try await ringAndSnooze(otherSet), try await ringAndSnooze(noSet)]
+
+            if place == "app" {
+                await model.imUp(wakeSetID: work)
+            } else {
+                _ = try await ImUpIntent(wakeSetID: work.uuidString).perform()
+            }
+
+            #expect(try osState(mine) == nil, "it would still ring")
+            #expect(model.state.snoozes.map(\.osID) == others)
+            for id in others { #expect(try osState(id) == .countdown) }
+            // Every alarm still rings next time, the set's own included, and iOS has it.
+            let now = Date(), scheduled = Set(try AlarmManager.shared.alarms.map(\.id))
+            for alarm in model.state.alarms {
+                #expect((alarm.silencedThrough != nil) == (alarm.wakeSetID == work))
+                let next = try #require(Planner.nextRing(of: alarm, after: now, calendar: model.calendar))
+                #expect(next < now + 2 * 86_400)
+                #expect(scheduled.contains(AlarmScheduler.stableID(alarm.scheduleFingerprint + "|\(Int(next.timeIntervalSince1970))")))
+            }
+            #expect(model.lastError == nil)
+        }
+    }
+
+    @Test func undoBringsTheSnoozeBackToo() async throws {
+        let snoozed = alarm(set: work)
+        try await with([snoozed]) {
+            _ = try await ringAndSnooze(snoozed)
+            let until = try #require(model.state.snoozes.first?.until)
+            await model.imUp(wakeSetID: work)
+            #expect(model.state.snoozes.isEmpty)
+            await model.takeBack()
+            #expect(model.state.alarms.map(\.silencedThrough) == [nil])
+            let again = try #require(model.state.snoozes.first)
+            #expect(again.until == until)
+            #expect(try osState(again.osID) == .countdown)
+        }
+    }
+
+    /// The rest of the set comes back, with no word about it being too late.
+    @Test func undoAfterTheSnoozeWouldHaveRungStillBringsTheSetBack() async throws {
+        let snoozed = alarm(set: work)
+        try await with([snoozed]) {
+            model.state.snoozes = [SnoozeInfo(osID: UUID(), specID: snoozed.id, label: "Alarm", until: Date() + 2)]
+            await model.imUp(wakeSetID: work)
+            try await Task.sleep(for: .seconds(2))
+            await model.takeBack()
+            #expect(model.state.alarms.map(\.silencedThrough) == [nil])
+            #expect(model.state.snoozes.isEmpty)
+            #expect(model.lastError == nil)
+        }
+    }
+}

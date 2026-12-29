@@ -35,9 +35,15 @@ struct LockScreenTests {
             .padding().frame(width: 361).background(.black)
     }
 
-    /// Every word in the picture, without spaces. Keeps the picture with the test results.
+    /// Every word in the picture, without spaces.
     private func read(_ view: some View, dimmed: Bool, _ name: String, size: DynamicTypeSize = .large,
                       hours: Locale.HourCycle = .oneToTwelve) throws -> String {
+        try draw(view, dimmed: dimmed, name, size: size, hours: hours).lines.joined()
+    }
+
+    /// The words in the picture line by line, without spaces, and its height. Keeps the picture with the test results.
+    private func draw(_ view: some View, dimmed: Bool, _ name: String, size: DynamicTypeSize = .large,
+                      hours: Locale.HourCycle = .oneToTwelve) throws -> (lines: [String], height: CGFloat) {
         var locale = Locale.Components(identifier: "en_US")
         locale.hourCycle = hours
         let renderer = ImageRenderer(content: view
@@ -50,8 +56,8 @@ struct LockScreenTests {
         let request = VNRecognizeTextRequest()
         request.usesLanguageCorrection = false
         try VNImageRequestHandler(cgImage: #require(image.cgImage)).perform([request])
-        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-        return lines.joined().filter { !$0.isWhitespace }
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string.filter { !$0.isWhitespace } }
+        return (lines, image.size.height)
     }
 
     /// A dimmed screen draws a countdown's seconds as "--", so it has to say when it rings instead.
@@ -78,6 +84,17 @@ struct LockScreenTests {
         let text = try read(lockScreen(Self.activities[0], state(endingAt: .now + left)), dimmed: false, "Lit \(Int(left)) s")
         #expect(text.contains(time), "\(text)")
         #expect(!text.contains("Rings"))
+    }
+
+    /// Two buttons next to the countdown: each keeps its words on one line, and iOS cuts off what's taller than 160 points.
+    @Test(arguments: ["7:00 AM", "Take the bread out of the oven"], [DynamicTypeSize.large, .xxxLarge, .accessibility1])
+    func aSnoozedAlarmInASetHasReadableButtons(_ label: String, _ size: DynamicTypeSize) throws {
+        let activity = Activity(testDescription: label, kind: .alarm, label: label, wakeSetID: "Work")
+        let (lines, height) = try draw(lockScreen(activity, state(endingAt: .now + 590)), dimmed: false, "Buttons \(label) \(size)", size: size)
+        #expect(lines.contains { $0.contains("Cancelsnooze") }, "\(lines)")
+        #expect(lines.contains { $0.contains(#/m.?up$/#) }, "\(lines)")
+        #expect(lines.contains { $0.contains(#/9:[345]\d/#) }, "\(lines)")
+        #expect(height <= 160)
     }
 
     @Test func aPausedTimerPromisesNoTime() throws {
