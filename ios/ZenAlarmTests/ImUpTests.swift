@@ -67,7 +67,7 @@ struct ImUpTests {
             if place == "app" {
                 await model.imUp(wakeSetID: work)
             } else {
-                _ = try await ImUpIntent(wakeSetID: work.uuidString).perform()
+                _ = try await ImUpIntent(wakeSetID: work.uuidString, alarmID: mine.uuidString).perform()
             }
 
             #expect(try osState(mine) == nil, "it would still ring")
@@ -82,6 +82,19 @@ struct ImUpTests {
                 #expect(scheduled.contains(AlarmScheduler.stableID(alarm.scheduleFingerprint + "|\(Int(next.timeIntervalSince1970))")))
             }
             #expect(model.lastError == nil)
+        }
+    }
+
+    /// Its button stays on the Lock Screen, so it has to work.
+    @Test func endsTheSnoozeOfAnAlarmDeletedSince() async throws {
+        let snoozed = alarm(set: work)
+        try await with([snoozed]) {
+            let id = try await ringAndSnooze(snoozed)
+            await model.delete(snoozed.id)
+            try #require(try osState(id) == .countdown)
+            _ = try await ImUpIntent(wakeSetID: work.uuidString, alarmID: id.uuidString).perform()
+            #expect(try osState(id) == nil)
+            #expect(model.state.snoozes.isEmpty)
         }
     }
 

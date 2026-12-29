@@ -8,6 +8,14 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- "I'm up" ends a snooze in its wake-up set, on the Lock Screen and in the app. It only silenced
+  the other alarms, so the snoozed one stayed and rang again. In the app, Undo brings the snooze
+  back too. Android's button does the same. ([#33](https://github.com/will-harrison/zen-alarm/pull/33), [D47](decisions/README.md#d47))
+- On the Lock Screen, "I'm up" and Cancel snooze are one above the other. Side by side, their
+  words broke apart.
+
+## 1.0 (91), December 28, 2026
+
 - On a dimmed Always-On screen, a timer or snoozed alarm says when it rings, like Rings 11:18 AM.
   iOS turned the seconds of the countdown into dashes. ([#32](https://github.com/will-harrison/zen-alarm/pull/32), [D46](decisions/README.md#d46))
 - A `try/` branch can go to TestFlight as ZenTest, a second app next to ZenAlarm.

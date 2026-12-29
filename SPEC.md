@@ -72,7 +72,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   at 10 minutes and can be 1 to 60. Alarms saved before this keep their snooze.
 - A snoozed alarm is always visible: in-app banner `Snoozed · rings 7:19 AM
   [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
-  same button. Snoozing by accident is undoable.
+  same button. Snoozing by accident is undoable. For an alarm in a wake-up set the Live
+  Activity has "I'm up" as well (section 8), above Cancel snooze.
 - iOS: while an Always-On screen is dimmed, the countdown of a snooze or a timer says when it
   rings instead (`Rings 7:19 AM`), because iOS hides a dimmed countdown's seconds.
 
@@ -96,10 +97,11 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   alarm; editing the name on any of its alarms renames the set.
 - **Stop** on any alarm in a set silences the rest of that set for the next
   4 hours. Snooze doesn't. An "I'm up" button in the app and in the Live
-  Activity does the same thing before the first alarm rings. In the app it can be undone
-  (section 17).
+  Activity does the same thing without waiting for an alarm to ring, and ends any snooze in
+  the set too. Other sets, alarms with no set and timers aren't touched. In the app it can be
+  undone (section 17), snooze included.
 - iOS: while a set is silenced, **Ring again** takes the place of "I'm up" and takes it back,
-  whichever of these silenced it.
+  whichever of these silenced it. A snooze that "I'm up" ended stays ended.
 
 ## 9. Timers
 

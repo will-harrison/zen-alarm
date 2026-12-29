@@ -111,7 +111,7 @@ fun AlarmsScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) { SectionTitle(set.name) }
                         Button(
-                            onClick = { Repository.update { s -> s.copy(alarms = WakeSet.imUp(set.id, s.alarms, Instant.now())) } },
+                            onClick = { Repository.update { s -> s.imUp(set.id, Instant.now()) } },
                             colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
                         ) {
                             Text("I'm up")
