@@ -62,11 +62,14 @@ extension Font {
 }
 
 extension Text {
+    // Built from a string (not a /regex/ literal) so it compiles in Swift Playgrounds too.
+    private static let numberPattern = try! Regex(#"\d+(?:[:.]\d+)*(?:\s(?:AM|PM))?"#)
+
     /// Text whose numbers (and times like "3:00 AM") are set in Inconsolata while
     /// the words keep the surrounding font. Pass the same style as the `.font` you apply.
     init(monoNumbers string: String, style: Font.TextStyle = .body, semibold: Bool = false) {
         var attributed = AttributedString(string)
-        for range in string.ranges(of: /\d+(?:[:.]\d+)*(?:\s(?:AM|PM))?/) {
+        for range in string.ranges(of: Self.numberPattern) {
             if let r = Range(range, in: attributed) {
                 attributed[r].font = .zenMono(style, semibold: semibold)
             }

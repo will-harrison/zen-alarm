@@ -1,0 +1,238 @@
+import SwiftUI
+
+/// Hour and minute wheels plus an AM/PM control that starts empty.
+/// Nothing here ever changes AM/PM except tapping AM or PM.
+struct ExplicitTimePicker: View {
+    @Binding var draft: ClockTimeDraft
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 0) {
+                Picker("Hour", selection: Binding(get: { draft.hour12 }, set: { draft.setHour($0) })) {
+                    ForEach(1...12, id: \.self) { Text("\($0)").font(.zenMono(.title2)).tag($0) }
+                }
+                .pickerStyle(.wheel)
+                .frame(maxWidth: 90)
+                Text(":").font(.zenMono(.title))
+                Picker("Minute", selection: $draft.minute) {
+                    ForEach(0..<60, id: \.self) { Text(String(format: "%02d", $0)).font(.zenMono(.title2)).tag($0) }
+                }
+                .pickerStyle(.wheel)
+                .frame(maxWidth: 90)
+            }
+            .frame(height: 150)
+            .clipped()
+
+            HStack(spacing: 12) {
+                ForEach(Meridiem.allCases, id: \.self) { m in
+                    let selected = draft.meridiem == m
+                    Button {
+                        draft.meridiem = m
+                    } label: {
+                        Text(m.label)
+                            .font(.zen(.title3, semibold: true))
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(selected ? ZenStyle.accent : Color.secondary.opacity(0.12),
+                                        in: RoundedRectangle(cornerRadius: 12))
+                            .foregroundStyle(selected ? .white : .primary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            if draft.meridiem == nil {
+                Label("Choose AM or PM", systemImage: "hand.tap")
+                    .font(.zen(.footnote, semibold: true))
+                    .foregroundStyle(.orange)
+            }
+        }
+    }
+}
+
+struct AlarmEditor: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    let original: AlarmSpec
+    let isNew: Bool
+    let onSave: (AlarmSpec) -> Void
+
+    @State private var draft: ClockTimeDraft
+    @State private var label: String
+    @State private var preset: RepeatRule.Preset
+    @State private var customDays: Set<Int>
+    @State private var onceDate: Date
+    @State private var snoozeMinutes: Int
+    @State private var zenOn: Bool
+    @State private var zenMinutes: Int
+    @State private var wakeSetID: UUID?
+    @State private var pinned: Bool
+
+    init(original: AlarmSpec, isNew: Bool, onSave: @escaping (AlarmSpec) -> Void) {
+        self.original = original
+        self.isNew = isNew
+        self.onSave = onSave
+        // New alarms start with AM/PM unselected: the user must choose.
+        _draft = State(initialValue: isNew ? ClockTimeDraft(hour12: original.time.hour12, minute: original.time.minute, meridiem: nil)
+                                           : ClockTimeDraft(original.time))
+        _label = State(initialValue: original.label)
+        _preset = State(initialValue: original.rule.preset)
+        switch original.rule {
+        case .weekly(let d):
+            _customDays = State(initialValue: d)
+            _onceDate = State(initialValue: Date())
+        case .once(let day):
+            _customDays = State(initialValue: [])
+            _onceDate = State(initialValue: day.startOfDay(calendar: .autoupdatingCurrent))
+        }
+        _snoozeMinutes = State(initialValue: original.snoozeMinutes)
+        _zenOn = State(initialValue: original.zen != nil)
+        _zenMinutes = State(initialValue: original.zen?.minutes ?? 10)
+        _wakeSetID = State(initialValue: original.wakeSetID)
+        _pinned = State(initialValue: original.pinned)
+    }
+
+    private var rule: RepeatRule {
+        switch preset {
+        case .once:
+            if let time = draft.resolved {
+                let picked = DayKey(onceDate, calendar: model.calendar)
+                // If the picked day is today and the time already passed, use tomorrow.
+                if let d = picked.date(at: time, calendar: model.calendar), d <= Date() {
+                    return .once(model.nextDay(for: time))
+                }
+                return .once(picked)
+            }
+            return .once(DayKey(onceDate, calendar: model.calendar))
+        case .weekdays: return .weekly(RepeatRule.weekdays)
+        case .weekends: return .weekly(RepeatRule.weekends)
+        case .everyDay: return .weekly(RepeatRule.everyDay)
+        case .custom: return .weekly(customDays)
+        }
+    }
+
+    private var result: AlarmSpec? {
+        guard let time = draft.resolved else { return nil }
+        if case .weekly(let d) = rule, d.isEmpty { return nil }
+        var a = original
+        a.time = time
+        a.label = label
+        a.rule = rule
+        a.snoozeMinutes = snoozeMinutes
+        a.zen = zenOn ? ZenBuildUp(minutes: zenMinutes) : nil
+        a.wakeSetID = wakeSetID
+        a.pinned = pinned
+        a.enabled = true
+        a.silencedThrough = nil
+        return a
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    ExplicitTimePicker(draft: $draft)
+                    if let a = result, let next = Planner.nextRing(of: a, after: Date(), calendar: model.calendar) {
+                        Text(monoNumbers: Format.confirmation(fire: next, time: a.time, now: Date(), calendar: model.calendar), style: .callout, semibold: true)
+                            .font(.zen(.callout, semibold: true))
+                            .foregroundStyle(ZenStyle.tint)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    }
+                }
+
+                Section(header: ZenHeader("Repeat")) {
+                    Picker("Repeat", selection: $preset) {
+                        ForEach(RepeatRule.Preset.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    if preset == .custom {
+                        DayToggles(days: $customDays)
+                    }
+                    if preset == .once {
+                        DatePicker("Date", selection: $onceDate, in: Calendar.current.startOfDay(for: Date())...,
+                                   displayedComponents: .date)
+                    }
+                }
+
+                Section(header: ZenHeader("Label")) {
+                    TextField("Alarm", text: $label)
+                }
+
+                Section {
+                    Stepper(value: $snoozeMinutes, in: 0...60) {
+                        Text(snoozeMinutes == 0 ? "Snooze off" : "Snooze \(snoozeMinutes) min")
+                    }
+                } header: {
+                    ZenHeader("Snooze")
+                } footer: {
+                    Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.")
+                }
+
+                Section {
+                    Toggle("Zen build-up", isOn: $zenOn)
+                    if zenOn {
+                        Stepper(value: $zenMinutes, in: 2...60) { Text("Chimes start \(zenMinutes) min before") }
+                    }
+                } footer: {
+                    Text("Chimes get closer together until the alarm rings. Build-up chimes follow the silent switch unless sleep tracking is running.")
+                }
+
+                Section {
+                    Picker("Wake-up set", selection: $wakeSetID) {
+                        Text("None").tag(UUID?.none)
+                        ForEach(model.wakeSets, id: \.self) { id in
+                            Text(model.wakeSetName(id)).tag(UUID?.some(id))
+                        }
+                        Text("New set").tag(UUID?.some(newSetID))
+                    }
+                } footer: {
+                    Text("Stopping any alarm in a set silences the rest of the set for 4 hours. Snooze doesn't.")
+                }
+
+                Section {
+                    Toggle("Pin (never auto-remove)", isOn: $pinned)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(ZenStyle.background)
+            .navigationTitle(isNew ? "New Alarm" : "Edit Alarm")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        if let a = result { onSave(a); dismiss() }
+                    }
+                    .disabled(result == nil)
+                }
+            }
+        }
+    }
+
+    @State private var newSetID = UUID()
+}
+
+struct DayToggles: View {
+    @Binding var days: Set<Int>
+    private let order = [2, 3, 4, 5, 6, 7, 1]
+    private let letters = ["S", "M", "T", "W", "T", "F", "S"]
+
+    var body: some View {
+        HStack {
+            ForEach(order, id: \.self) { d in
+                let on = days.contains(d)
+                Button {
+                    if on { days.remove(d) } else { days.insert(d) }
+                } label: {
+                    Text(letters[d - 1])
+                        .font(.zen(.headline, semibold: true))
+                        .frame(width: 36, height: 36)
+                        .background(on ? ZenStyle.accent : Color.secondary.opacity(0.12), in: Circle())
+                        .foregroundStyle(on ? .white : .primary)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
