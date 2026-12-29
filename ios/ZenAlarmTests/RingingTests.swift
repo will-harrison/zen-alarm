@@ -6,9 +6,12 @@ import Testing
 import ZenCore
 
 /// "I'm up" ends its set's snoozes in iOS too, not only in the app's own list, and quiets nothing else.
+///
+/// These alarms really ring, which can restart the simulator's Home Screen and leave the app's window
+/// blank. Files run by name, so this one comes after ReportTests, which takes a picture of that window.
 @MainActor
 @Suite(.serialized)
-struct ImUpTests {
+struct RingingTests {
     private let model = AppModel.shared
     private let work = UUID(), gym = UUID()
     private let noon = ClockTime(hour24: 12, minute: 0)

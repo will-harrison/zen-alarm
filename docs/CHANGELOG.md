@@ -13,6 +13,8 @@ Central. The Android app is in the same repo and isn't released yet.
   back too. Android's button does the same. ([#33](https://github.com/will-harrison/zen-alarm/pull/33), [D47](decisions/README.md#d47))
 - On the Lock Screen, "I'm up" and Cancel snooze are one above the other. Side by side, their
   words broke apart.
+- A snooze could be missing from the Alarms screen while it was still counting down, because the
+  app went by an old answer from iOS.
 
 ## 1.0 (91), December 28, 2026
 

@@ -8,6 +8,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Fixed: I'm up now ends a snooze too, on the Lock Screen and in the app. Before, the snoozed alarm stayed there and rang again. The other alarms in the set stay quiet for 4 hours, as before.
 - Fixed: on a snoozed alarm in a wake-up set, the words on the Lock Screen buttons broke apart. The buttons are now one above the other.
+- Fixed: a snooze could be missing from the Alarms screen while it was still running.
 
 ## 1.0 (91), December 28, 2026
 

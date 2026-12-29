@@ -114,6 +114,8 @@ final class AppModel {
         state.wakeSetNames = WakeSet.names(for: state.alarms, keeping: setNames)
         state.timerRecents = TimerRecents.prune(state.timerRecents, now: now)
         state.activeTimers.removeAll { $0.endDate(at: now) < now.addingTimeInterval(-3600) && osState($0) == nil }
+        // `alarmUpdates` can be behind: a snooze that still reads as ringing would lose its banner here.
+        if let alarms = try? AlarmManager.shared.alarms { readStates(alarms) }
         state.snoozes.removeAll { s in
             if let until = s.until, until < now { return true }
             return osStates[s.osID] != nil && osStates[s.osID] != .countdown
@@ -131,7 +133,7 @@ final class AppModel {
     private func observeAlarmKit() {
         Task { @MainActor in
             for await alarms in AlarmManager.shared.alarmUpdates {
-                self.osStates = Dictionary(alarms.map { ($0.id, $0.state) }, uniquingKeysWith: { a, _ in a })
+                self.readStates(alarms)
                 // Snoozed alarms show as countdowns; make sure each one has a banner.
                 for alarm in alarms where alarm.state == .countdown && self.state.managedIDs.contains(alarm.id) {
                     if !self.state.snoozes.contains(where: { $0.osID == alarm.id }) {
@@ -148,6 +150,10 @@ final class AppModel {
                 self.authorized = auth == .authorized
             }
         }
+    }
+
+    private func readStates(_ alarms: [Alarm]) {
+        osStates = Dictionary(alarms.map { ($0.id, $0.state) }, uniquingKeysWith: { a, _ in a })
     }
 
     func requestAuthorization() async {
