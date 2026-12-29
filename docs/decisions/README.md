@@ -13,6 +13,15 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D47
+**"I'm up" ends every snooze in its set** · 2026-12-28
+
+- **Why:** someone who is up doesn't want the alarm they snoozed. The button silenced the alarms
+  still to come and left the snooze running, so tapping it seemed to do nothing.
+- **Turned down:** ending only the snooze whose button was tapped, because a second snoozed alarm in
+  the set would still ring. Taking "I'm up" off a snoozed alarm, because Cancel snooze leaves the rest of the set on.
+- **Limit:** the Lock Screen has no Undo. After a stray tap there, Ring again brings back the set but not the snooze.
+
 ### D46
 **A dimmed Lock Screen says when it rings, not how long is left** · 2026-12-27
 

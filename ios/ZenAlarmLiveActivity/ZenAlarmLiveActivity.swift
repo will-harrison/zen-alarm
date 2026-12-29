@@ -25,7 +25,7 @@ struct ZenAlarmLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(title(context.attributes, context.state)).font(LiveFont.words(17, semibold: true, relativeTo: .headline))
-                        ActionButtons(attributes: context.attributes, state: context.state)
+                        HStack(spacing: 8) { ActionButtons(attributes: context.attributes, state: context.state) }
                     }
                 }
             } compactLeading: {
@@ -91,12 +91,18 @@ struct LockScreenView: View {
                 Label(title(attributes, state), systemImage: icon(attributes))
                     .font(LiveFont.words(17, semibold: true, relativeTo: .headline))
                     .foregroundStyle(.white)
+                    .lineLimit(2)
                 CountdownText(state: state)
                     .font(LiveFont.numbers(40, relativeTo: .largeTitle))
                     .foregroundStyle(.white)
             }
             Spacer()
-            ActionButtons(attributes: attributes, state: state)
+            // One above the other: next to each other, two don't fit beside the countdown.
+            VStack(spacing: 8) { ActionButtons(attributes: attributes, state: state) }
+                .buttonSizing(.flexible)
+                .fixedSize()
+                // Any larger and the countdown has no room left.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
 }
@@ -108,9 +114,9 @@ struct ActionButtons: View {
     let state: AlarmPresentationState
 
     var body: some View {
-        HStack(spacing: 8) {
+        Group {
             if let set = attributes.metadata?.wakeSetID {
-                Button(intent: ImUpIntent(wakeSetID: set)) {
+                Button(intent: ImUpIntent(wakeSetID: set, alarmID: state.alarmID.uuidString)) {
                     Label("I'm up", systemImage: "sun.max.fill")
                 }
                 .tint(.green)

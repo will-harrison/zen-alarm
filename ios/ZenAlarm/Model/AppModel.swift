@@ -114,6 +114,8 @@ final class AppModel {
         state.wakeSetNames = WakeSet.names(for: state.alarms, keeping: setNames)
         state.timerRecents = TimerRecents.prune(state.timerRecents, now: now)
         state.activeTimers.removeAll { $0.endDate(at: now) < now.addingTimeInterval(-3600) && osState($0) == nil }
+        // `alarmUpdates` can be behind: a snooze that still reads as ringing would lose its banner here.
+        if let alarms = try? AlarmManager.shared.alarms { readStates(alarms) }
         state.snoozes.removeAll { s in
             if let until = s.until, until < now { return true }
             return osStates[s.osID] != nil && osStates[s.osID] != .countdown
@@ -131,7 +133,7 @@ final class AppModel {
     private func observeAlarmKit() {
         Task { @MainActor in
             for await alarms in AlarmManager.shared.alarmUpdates {
-                self.osStates = Dictionary(alarms.map { ($0.id, $0.state) }, uniquingKeysWith: { a, _ in a })
+                self.readStates(alarms)
                 // Snoozed alarms show as countdowns; make sure each one has a banner.
                 for alarm in alarms where alarm.state == .countdown && self.state.managedIDs.contains(alarm.id) {
                     if !self.state.snoozes.contains(where: { $0.osID == alarm.id }) {
@@ -148,6 +150,10 @@ final class AppModel {
                 self.authorized = auth == .authorized
             }
         }
+    }
+
+    private func readStates(_ alarms: [Alarm]) {
+        osStates = Dictionary(alarms.map { ($0.id, $0.state) }, uniquingKeysWith: { a, _ in a })
     }
 
     func requestAuthorization() async {
@@ -176,9 +182,10 @@ final class AppModel {
 
     /// Every change to an alarm goes through here. With a `text`, it offers to put back what changed.
     private func change(undo text: String? = nil, _ body: () -> Void) async {
-        let before = state.alarms, names = state.wakeSetNames
+        let before = state.alarms, names = state.wakeSetNames, snoozes = state.snoozes
         body()
         let changed = before.filter { !state.alarms.contains($0) }
+        let ended = snoozes.filter { !state.snoozes.contains($0) }
         undo = text.map { text in
             Undo(text: text) { [weak self] in
                 await self?.change {
@@ -187,6 +194,9 @@ final class AppModel {
                     self.state.alarms += changed
                     // A deleted alarm may have been the last of its set, and its name went with it.
                     self.state.wakeSetNames.merge(names) { now, _ in now }
+                }
+                for snooze in ended {
+                    if let until = snooze.until, until > Date() { await self?.snoozeAgain(snooze, until: until) }
                 }
             }
         }
@@ -283,8 +293,17 @@ final class AppModel {
         let now = Date()
         let until = now.addingTimeInterval(WakeSet.silenceWindow).formatted(date: .omitted, time: .shortened)
         await change(undo: "\(setNames[wakeSetID] ?? "The set") is silent until \(until).") {
-            WakeSet.imUp(setID: wakeSetID, alarms: &state.alarms, now: now)
+            quiet(wakeSetID, now: now)
         }
+    }
+
+    /// "I'm up": the set's snoozes end, and its other alarms are silenced.
+    private func quiet(_ set: UUID, now: Date) {
+        for snooze in state.snoozes where state.alarms.contains(where: { $0.id == snooze.specID && $0.wakeSetID == set }) {
+            try? AlarmManager.shared.stop(id: snooze.osID)
+            state.snoozes.removeAll { $0.osID == snooze.osID }
+        }
+        WakeSet.imUp(setID: set, alarms: &state.alarms, now: now)
     }
 
     func ringAgain(wakeSetID: UUID) async {
@@ -365,7 +384,7 @@ final class AppModel {
         case .cancelSnooze(let id):
             if let uuid = UUID(uuidString: id) { state.snoozes.removeAll { $0.osID == uuid } }
         case .imUp(let id):
-            if let uuid = UUID(uuidString: id) { WakeSet.imUp(setID: uuid, alarms: &state.alarms, now: Date()) }
+            if let uuid = UUID(uuidString: id) { quiet(uuid, now: Date()) }
         }
         if syncAfter { await sync() }
     }

@@ -8,6 +8,7 @@ import com.willharrison.zenalarm.core.RepeatRule
 import com.willharrison.zenalarm.core.SleepMinute
 import com.willharrison.zenalarm.core.TimerBuildUp
 import com.willharrison.zenalarm.core.TimerRecent
+import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.core.ZenCountdown
 import org.json.JSONArray
@@ -35,7 +36,13 @@ data class AppState(
     val wakeSetNames: Map<UUID, String> = emptyMap(),
     /** Something in the saved file couldn't be read; the app says so until it's dismissed. */
     val unreadable: Boolean = false,
-)
+) {
+    /** "I'm up": the set's snoozes end, and its other alarms are silenced. */
+    fun imUp(setId: UUID, now: Instant) = copy(
+        alarms = WakeSet.imUp(setId, alarms, now),
+        snoozes = snoozes.filterNot { s -> alarms.any { it.wakeSetId == setId && s.key == "alarm|${it.id}" } },
+    )
+}
 
 /**
  * The app's one saved file. An update must never cost anyone their alarms, so
