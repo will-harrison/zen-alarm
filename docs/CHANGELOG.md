@@ -34,6 +34,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - The weekday buttons under Custom take a tap anywhere in a 44 point high area. VoiceOver says the day's name and
   whether it's on. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- VoiceOver says which timer the play button in Recent starts. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

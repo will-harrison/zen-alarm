@@ -120,6 +120,7 @@ struct TimersView: View {
                                     }
                                     .buttonStyle(.plain)
                                     .foregroundStyle(ZenStyle.tint)
+                                    .accessibilityLabel("Start " + (r.label.isEmpty ? r.durationText + " timer" : r.label))
                                 }
                                 .swipeActions {
                                     Button { model.togglePin(recent: r.key) } label: {
