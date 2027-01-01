@@ -38,7 +38,7 @@ final class Accumulator: @unchecked Sendable {
     }
 }
 
-private final class ClassifierObserver: NSObject, SNResultsObserving {
+final class ClassifierObserver: NSObject, SNResultsObserving {
     let acc: Accumulator
     init(acc: Accumulator) { self.acc = acc }
 
@@ -134,7 +134,7 @@ final class SleepTracker {
     }
 
     /// Built outside the main actor: the tap runs on the audio thread.
-    nonisolated private static func makeTap(acc: Accumulator, queue: DispatchQueue,
+    nonisolated static func makeTap(acc: Accumulator, queue: DispatchQueue,
                                             analyzer: SNAudioStreamAnalyzer,
                                             sampleRate: Double) -> AVAudioNodeTapBlock {
         var pending: [Float] = []

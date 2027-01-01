@@ -47,7 +47,8 @@ targets:
         NSAlarmKitUsageDescription: "ZenAlarm schedules the alarms and timers you create so they ring even in silent mode and Focus."
         NSMicrophoneUsageDescription: "Sleep tracking listens overnight for snoring, breathing and movement. Audio is analyzed on your phone and never recorded or uploaded."
         NSSupportsLiveActivities: true
-        UIBackgroundModes: [audio, fetch]
+        # processing: without it iOS stops the sound detector while the phone is locked (D49).
+        UIBackgroundModes: [audio, fetch, processing]
         BGTaskSchedulerPermittedIdentifiers: [com.willharrison.zenalarm.refresh]
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [Gabarito_400Regular.ttf, Gabarito_600SemiBold.ttf, Montserrat_400Regular.ttf, Inconsolata_400Regular.ttf, Inconsolata_600SemiBold.ttf]

@@ -13,6 +13,17 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D49
+**Ask for background processing so snoring is heard on a locked phone** · 2026-12-31
+
+- **Why:** the detector knows made-up snoring from rustling at every loudness tried, so the silence
+  comes from somewhere else. Developers report that since iOS 18 it fails once the phone locks, and that this
+  background mode brings it back from iOS 18.2 ([Apple's forum](https://developer.apple.com/forums/thread/757715)).
+- **Turned down:** starting the detector again in the background, because there's a report of that
+  crashing the app, which would end the night. A lower cutoff than 60%, which can't help a detector that
+  gives no answer. A sound model of our own, until a real night shows that this isn't enough.
+- **Limit:** only a real, locked iPhone can show that it works. Apple hasn't documented it.
+
 ### D48
 **A night is saved as it goes, every 5 minutes** · 2026-12-31
 
