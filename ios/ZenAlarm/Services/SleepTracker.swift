@@ -27,15 +27,14 @@ final class Accumulator: @unchecked Sendable {
         breathing = breathing || b
     }
 
-    func drain() -> (activity: Double, snoring: Bool, breathing: Bool) {
+    /// Nil when the microphone heard nothing at all, so a gap isn't taken for a quiet minute.
+    func drain() -> SleepMinute? {
         lock.lock(); defer { lock.unlock() }
+        defer { rmsValues.removeAll(keepingCapacity: true); snoring = false; breathing = false }
+        guard !rmsValues.isEmpty else { return nil }
         let loud = rmsValues.filter { $0 > noiseFloor * 3 }.count
-        let activity = rmsValues.isEmpty ? 0 : Double(loud) / Double(rmsValues.count)
-        let result = (activity, snoring, breathing)
-        rmsValues.removeAll(keepingCapacity: true)
-        snoring = false
-        breathing = false
-        return result
+        return SleepMinute(start: Date().addingTimeInterval(-60), activity: Double(loud) / Double(rmsValues.count),
+                           snoring: snoring, breathingHeard: breathing)
     }
 }
 
@@ -155,9 +154,7 @@ final class SleepTracker {
 
     func minuteTick() {
         guard var s = session else { return }
-        let d = acc.drain()
-        s.minutes.append(SleepMinute(start: Date().addingTimeInterval(-60), activity: d.activity,
-                                     snoring: d.snoring, breathingHeard: d.breathing))
+        if let minute = acc.drain() { s.minutes.append(minute) }
         if !smartWakeFired, let target = s.smartWakeTarget, Date() < target {
             // Follow alarms that were moved or turned off since. Once the first one rings, smart wake is over.
             let plan = AppModel.shared.smartWakePlans.first { $0.id == planID }

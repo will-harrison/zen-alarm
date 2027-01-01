@@ -20,6 +20,17 @@ final class SleepTrackerTests {
         model.save()
     }
 
+    /// A call can take the microphone away. That's a gap in the night, not quiet minutes.
+    @Test func timeNotHeardIsNotAQuietMinute() async throws {
+        tracker.begin(plan: nil)
+        tracker.minuteTick()
+        #expect(tracker.session?.minutes.isEmpty == true)
+        tracker.acc.addRMS(0.01)
+        tracker.minuteTick()
+        #expect(tracker.session?.minutes.count == 1)
+        await finish()
+    }
+
     /// iOS can end the app at any moment of the night. Whatever was heard by then has to be in the file.
     @Test func aNightThatIsNeverStoppedIsStillSaved() async throws {
         tracker.begin(plan: nil)

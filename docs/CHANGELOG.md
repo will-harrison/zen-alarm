@@ -10,6 +10,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - iOS: a night is saved when it starts and every 5 minutes, so one the app never got to stop isn't
   lost. It was only saved on "I'm awake: stop tracking". ([#36](https://github.com/will-harrison/zen-alarm/pull/36), [D48](decisions/README.md#d48))
+- iOS: time the microphone didn't hear is a gap in the night, not a quiet minute.
 - iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
 
 ## 1.0 (96), December 28, 2026
