@@ -20,4 +20,10 @@ struct ContrastTests {
     @Test func theMeasureIsRight() {
         #expect(contrast(.white, .black, dark: false) > 20.9 && contrast(.white, .white, dark: false) == 1)
     }
+
+    @Test(arguments: [false, true]) func whatIsMissingCanBeRead(dark: Bool) {
+        for background in [ZenStyle.background, ZenStyle.highlight, Color(.secondarySystemGroupedBackground)] {
+            #expect(contrast(ZenStyle.warning, background, dark: dark) >= 4.5)
+        }
+    }
 }

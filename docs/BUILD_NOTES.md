@@ -18,6 +18,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Swiping down on an alarm you're setting no longer throws it away. Use Cancel for that.
 
+- Choose AM or PM and other small orange words are easier to read in light mode.
 
 
 

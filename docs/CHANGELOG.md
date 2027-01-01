@@ -25,6 +25,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Swiping New Alarm or Edit Alarm down no longer closes it once something was changed. Cancel still does. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- The small orange words, such as Choose AM or PM, are dark enough to read in light mode. Their contrast was 2.2 to
+  1. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

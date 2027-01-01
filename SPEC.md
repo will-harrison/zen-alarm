@@ -277,6 +277,7 @@ Carried over from the original Expo version of this repo.
 | Dividers | `#e2e5ea` | system |
 | Snooze banner | `#cdd5ea` | `#1f2a37` |
 | "I'm awake" (success) | `#4c8a1a` | `#6fb43a` |
+| Small words on what's wrong or missing | `#8f4700` | `#F59E0B` |
 | Stop | `#b4462f` | `#DC2626` |
 | Snooze | `#F59E0B` | `#F59E0B` |
 
