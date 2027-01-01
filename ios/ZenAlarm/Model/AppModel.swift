@@ -125,6 +125,7 @@ final class AppModel {
         ChimeNotifications.sync(model: self, now: now)
         BedtimeReminder.sync(model: self, now: now)
         HolidayReminder.sync(model: self, now: now)
+        readClips()
         BackgroundRefresh.schedule()
     }
 
@@ -344,6 +345,18 @@ final class AppModel {
     func deleteNight(_ id: UUID) {
         state.sleepSessions.removeAll { $0.id == id }
         save()
+        readClips()
+    }
+
+    /// The sounds recorded on each night, as they are on disk.
+    private(set) var clips: [UUID: [SleepClip]] = [:]
+
+    /// Deletes what shouldn't be kept any longer, and reads what's left.
+    func readClips() {
+        guard loaded else { return }
+        let nights = Set(state.sleepSessions.map(\.id))
+        SleepClips.prune(nights: nights, now: Date())
+        clips = Dictionary(uniqueKeysWithValues: nights.map { ($0, SleepClips.clips(of: $0)) }).filter { !$0.value.isEmpty }
     }
 
     // MARK: Unreadable data

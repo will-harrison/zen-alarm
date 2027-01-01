@@ -103,6 +103,25 @@ final class SleepTrackerTests {
         #expect(tracker.session?.snoreEpisodes.count == 1)
         await finish()
     }
+
+    // MARK: Deleting recorded sounds
+
+    private func files() -> [String] { (try? FileManager.default.subpathsOfDirectory(atPath: SleepClips.folder.path)) ?? [] }
+
+    @Test func soundsAreDeletedAfterSevenDaysAndWithTheirNight() async throws {
+        let kept = UUID(), gone = UUID(), now = Date()
+        for (night, days) in [(kept, 1.0), (kept, 6.9), (kept, 7.1), (gone, 1)] {
+            let folder = SleepClips.folder(of: night), start = now - days * 86_400
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data([1]).write(to: folder.appending(path: "\(Int(start.timeIntervalSince1970 * 1000)).m4a"))
+        }
+        SleepClips.prune(nights: [kept], now: now)
+        #expect(SleepClips.clips(of: kept).count == 2)
+        #expect(!FileManager.default.fileExists(atPath: SleepClips.folder(of: gone).path))
+        SleepClips.prune(nights: [kept], now: now + 8 * 86_400)
+        #expect(files().isEmpty)
+        await finish()
+    }
 }
 
 /// Sounds made from numbers, so no recording of anyone is needed. Always the same ones.
