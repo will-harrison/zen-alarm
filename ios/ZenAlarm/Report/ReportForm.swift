@@ -6,6 +6,10 @@ struct ReportForm: View {
     @State private var sending = false
     @State private var sent = false
     @State private var problem: String?
+    @State private var blocked: Blocked<Problem>?
+
+    /// What keeps Send from sending, from the top of the form down.
+    private enum Problem { case notSent, kind, note }
 
     var body: some View {
         NavigationStack {
@@ -30,7 +34,7 @@ struct ReportForm: View {
                         if sending {
                             ProgressView().accessibilityLabel("Sending")
                         } else {
-                            Button("Send") { Task { await send() } }.disabled(!center.draft.canSend)
+                            Button("Send") { Task { await send() } }
                         }
                     }
                 }
@@ -48,21 +52,34 @@ struct ReportForm: View {
                 Section {
                     Label(problem, systemImage: "exclamationmark.triangle.fill")
                         .font(.zen(.subheadline, semibold: true))
+                        .id(Problem.notSent)
                 }
                 .listRowBackground(ZenStyle.highlight)
             }
 
             Section(header: ZenHeader("What kind?")) {
-                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                    GridRow { choice(.bug); choice(.crash) }
-                    GridRow { choice(.confusing); choice(.idea) }
+                VStack {
+                    Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                        GridRow { choice(.bug); choice(.crash) }
+                        GridRow { choice(.confusing); choice(.idea) }
+                    }
+                    if blocked != nil && center.draft.type == nil {
+                        ProblemLabel("Choose what kind", systemImage: "hand.tap", blocks: blocked?.tap(at: .kind))
+                    }
                 }
+                .id(Problem.kind)
             }
 
             Section {
-                TextField(center.draft.type?.prompt ?? "What would you like to tell us?", text: $center.draft.note, axis: .vertical)
-                    .lineLimit(5...12)
-                    .accessibilityIdentifier("Report note")
+                VStack(alignment: .leading) {
+                    TextField(center.draft.type?.prompt ?? "What would you like to tell us?", text: $center.draft.note, axis: .vertical)
+                        .lineLimit(5...12)
+                        .accessibilityIdentifier("Report note")
+                    if blocked != nil && center.draft.isNoteEmpty {
+                        ProblemLabel("Write a few words", systemImage: "pencil", blocks: blocked?.tap(at: .note))
+                    }
+                }
+                .id(Problem.note)
             } header: {
                 ZenHeader("In your words")
             } footer: {
@@ -111,10 +128,12 @@ struct ReportForm: View {
                     Button("Delete this draft", role: .destructive) {
                         center.draft = ReportDraft()
                         problem = nil
+                        blocked = nil
                     }
                 }
             }
         }
+        .scrolls(to: blocked)
         .scrollContentBackground(.hidden)
         .disabled(sending)
     }
@@ -135,6 +154,8 @@ struct ReportForm: View {
     }
 
     private func send() async {
+        blocked = center.draft.type == nil ? Blocked(.kind) : center.draft.canSend ? nil : Blocked(.note)
+        guard blocked == nil else { return }
         sending = true
         problem = nil
         center.saveDraft()
@@ -152,7 +173,10 @@ struct ReportForm: View {
         } catch {
             problem = "It didn't send. Your report is saved here, so you can try again."
         }
-        if let problem { AccessibilityNotification.Announcement(problem).post() }
+        if let problem {
+            blocked = Blocked(.notSent)
+            AccessibilityNotification.Announcement(problem).post()
+        }
     }
 }
 

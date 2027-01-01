@@ -27,6 +27,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - The name of a wake-up set has a label that stays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Save, Start and Send are never grayed out on iPhone and iPad. They scroll to what's missing. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D59](decisions/README.md#d59))
 
 
 

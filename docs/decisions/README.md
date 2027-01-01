@@ -130,6 +130,14 @@ Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is aver
 
 
 
+### D59
+**Save, Start and Send are never grayed out. They go to what's missing** · 2026-12-31
+
+- **Why:** a gray button says that something is wrong, but not what or where, and the missing part can be off screen.
+- AM and PM still start empty, and stop you until you choose. Filling them in with the next hour would bring back the
+  mistake the empty choice prevents.
+- **Turned down:** a list of problems at the top, which still leaves the looking to you. An alert, which has to be
+  closed first.
 
 
 ### D57

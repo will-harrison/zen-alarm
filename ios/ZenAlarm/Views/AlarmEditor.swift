@@ -5,6 +5,8 @@ import ZenCore
 /// Nothing here ever changes AM/PM except tapping AM or PM.
 struct ExplicitTimePicker: View {
     @Binding var draft: ClockTimeDraft
+    /// Save or Start was tapped with AM/PM still empty.
+    var blocks: UUID?
 
     var body: some View {
         VStack(spacing: 12) {
@@ -30,9 +32,7 @@ struct ExplicitTimePicker: View {
                 }
             }
             if draft.meridiem == nil {
-                Label("Choose AM or PM", systemImage: "hand.tap")
-                    .font(.zen(.footnote, semibold: true))
-                    .foregroundStyle(.orange)
+                ProblemLabel("Choose AM or PM", systemImage: "hand.tap", blocks: blocks)
             }
         }
     }
@@ -47,6 +47,7 @@ struct AlarmEditor: View {
     /// The alarm, and the name for its wake-up set.
     let onSave: (AlarmSpec, String) -> Void
 
+    @State private var blocked: Blocked<Problem>?
     @State private var draft: ClockTimeDraft
     @State private var label: String
     @State private var preset: RepeatRule.Preset
@@ -112,10 +113,7 @@ struct AlarmEditor: View {
     }
 
     private var result: AlarmSpec? {
-        guard let time = draft.resolved else { return nil }
-        if case .weekly(let d) = rule, d.isEmpty { return nil }
-        if wakeSetID != nil && WakeSet.cleanName(setName) == nil { return nil }
-        if smartWake != nil && reminds && bedtime.resolved == nil { return nil }
+        guard problem == nil, let time = draft.resolved else { return nil }
         var a = original
         a.time = time
         a.label = label
@@ -132,11 +130,21 @@ struct AlarmEditor: View {
         return a
     }
 
+    /// What keeps Save from saving, from the top of the form down.
+    private enum Problem { case time, days, setName, bedtime }
+    private var problem: Problem? {
+        if draft.resolved == nil { return .time }
+        if preset == .custom && customDays.isEmpty { return .days }
+        if wakeSetID != nil && WakeSet.cleanName(setName) == nil { return .setName }
+        if smartWake != nil && reminds && bedtime.resolved == nil { return .bedtime }
+        return nil
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    ExplicitTimePicker(draft: $draft)
+                    ExplicitTimePicker(draft: $draft, blocks: blocked?.tap(at: .time)).id(Problem.time)
                     if let a = result, let next = Planner.nextRing(of: a, after: Date(), calendar: model.calendar) {
                         Text(monoNumbers: Format.confirmation(fire: next, time: a.time, now: Date(), calendar: model.calendar), style: .callout, semibold: true)
                             .font(.zen(.callout, semibold: true))
@@ -165,7 +173,13 @@ struct AlarmEditor: View {
                             .font(.zen(.footnote)).foregroundStyle(.secondary)
                     }
                     if preset == .custom {
-                        DayToggles(days: $customDays)
+                        VStack {
+                            DayToggles(days: $customDays)
+                            if customDays.isEmpty {
+                                ProblemLabel("Choose at least one day", systemImage: "calendar", blocks: blocked?.tap(at: .days))
+                            }
+                        }
+                        .id(Problem.days)
                     }
                     // Only for an alarm saved with a date, back when one could be chosen.
                     if preset == .once {
@@ -217,8 +231,7 @@ struct AlarmEditor: View {
                             TextField("Set name", text: $setName, prompt: Text("Name")).multilineTextAlignment(.trailing)
                         }
                         if WakeSet.cleanName(setName) == nil {
-                            Label("Name this set", systemImage: "pencil")
-                                .font(.zen(.footnote, semibold: true)).foregroundStyle(.orange)
+                            ProblemLabel("Name this set", systemImage: "pencil", blocks: blocked?.tap(at: .setName)).id(Problem.setName)
                         } else if WakeSet.assign(name: setName, to: id, names: model.setNames).id != id {
                             Text("You already have a set with this name, so this alarm joins it.").font(.zen(.footnote))
                         }
@@ -234,7 +247,7 @@ struct AlarmEditor: View {
                             Text(monoNumbers: "Up to \(minutes) min early")
                         }
                         Toggle("Bedtime reminder", isOn: $reminds)
-                        if reminds { ExplicitTimePicker(draft: $bedtime) }
+                        if reminds { ExplicitTimePicker(draft: $bedtime, blocks: blocked?.tap(at: .bedtime)).id(Problem.bedtime) }
                     }
                     if smartWake != nil && reminds {
                         Toggle("Snooze reminder", isOn: Binding(get: { bedtimeSnooze != nil },
@@ -251,6 +264,7 @@ struct AlarmEditor: View {
                     }
                 }
             }
+            .scrolls(to: blocked)
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
             .navigationTitle(isNew ? "New Alarm" : "Edit Alarm")
@@ -259,9 +273,9 @@ struct AlarmEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        blocked = problem.map(Blocked.init)
                         if let a = result { onSave(a, setName); dismiss() }
                     }
-                    .disabled(result == nil)
                 }
             }
         }

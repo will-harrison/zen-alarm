@@ -22,6 +22,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - A wake-up set's name has a label.
 
+- Save, Start and Send take you to what's missing, so you don't have to look for it.
 
 
 

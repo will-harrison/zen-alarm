@@ -13,6 +13,13 @@ struct TimersView: View {
     @State private var endDraft = ClockTimeDraft(hour12: 10, minute: 0, meridiem: nil)
     @State private var endDay = Date()
     @State private var zen = ZenOptions()
+    @State private var blocked: Blocked<Problem>?
+
+    /// What keeps Start from starting: no AM or PM, or no length.
+    private enum Problem { case time, length }
+    private var problem: Problem? {
+        byEndTime ? (endDraft.resolved == nil ? .time : nil) : (duration > 0 ? nil : .length)
+    }
 
     private var duration: TimeInterval { TimeInterval(hours * 3600 + minutes * 60 + seconds) }
 
@@ -48,14 +55,20 @@ struct TimersView: View {
 
                         if byEndTime {
                             DatePicker("Day", selection: $endDay, in: model.calendar.startOfDay(for: Date())..., displayedComponents: .date)
-                            ExplicitTimePicker(draft: $endDraft)
+                            ExplicitTimePicker(draft: $endDraft, blocks: blocked?.tap(at: .time)).id(Problem.time)
                         } else {
-                            HStack(spacing: 0) {
-                                wheel("h", 0..<24, $hours)
-                                wheel("m", 0..<60, $minutes)
-                                wheel("s", 0..<60, $seconds)
+                            VStack {
+                                HStack(spacing: 0) {
+                                    wheel("h", 0..<24, $hours)
+                                    wheel("m", 0..<60, $minutes)
+                                    wheel("s", 0..<60, $seconds)
+                                }
+                                .frame(height: 140)
+                                if problem == .length {
+                                    ProblemLabel("Set how long it runs", systemImage: "timer", blocks: blocked?.tap(at: .length))
+                                }
                             }
-                            .frame(height: 140)
+                            .id(Problem.length)
                         }
 
                         // Always shows when the timer will end, updating live.
@@ -75,6 +88,7 @@ struct TimersView: View {
 
                         TextField("Label (optional)", text: $label)
                         Button {
+                            blocked = problem.map(Blocked.init)
                             guard let end = plannedEnd(now: Date()) else { return }
                             let left = end.timeIntervalSinceNow
                             let length = !byEndTime ? duration : ActiveTimer.needsDate(duration: left) ? left : left.rounded()
@@ -84,7 +98,6 @@ struct TimersView: View {
                             Text("Start").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
-                        .disabled(plannedEnd(now: Date()) == nil)
                     }
 
                     let recents = TimerRecents.visible(model.state.timerRecents, now: Date())
@@ -121,6 +134,7 @@ struct TimersView: View {
                         }
                     }
                 }
+                .scrolls(to: blocked)
                 // Started from further down the screen: bring the new timer into view.
                 .onChange(of: model.state.activeTimers.map(\.id)) { old, new in
                     guard new.count > old.count, let id = new.last else { return }

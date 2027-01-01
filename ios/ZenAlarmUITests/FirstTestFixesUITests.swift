@@ -135,12 +135,10 @@ final class FirstTestFixesUITests: XCTestCase {
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
         picker.tap(toShow: app.buttons["New set"])
         app.buttons["New set"].tap()
-        XCTAssertFalse(save.isEnabled, "saved a set with no name")
         let name = app.textFields["Set name"]
         for _ in 0..<3 where !name.isHittable { app.swipeUp() }
         name.tap()
         name.typeText("Work")
-        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         shoot("Naming a wake-up set")
         XCTAssertTrue(app.staticTexts["Set name"].exists, "the name has no label once it's filled in")
         save.tap()
@@ -250,12 +248,10 @@ final class FirstTestFixesUITests: XCTestCase {
         for _ in 0..<3 where !reminder.isHittable { app.swipeUp() }
         reminder.switches.firstMatch.tap()
         let save = app.buttons["Save"].firstMatch
-        XCTAssertFalse(save.isEnabled, "saved a reminder with no AM or PM")
         // The alarm's own AM and PM come first; the reminder's are the last ones.
         var pm: XCUIElement { app.buttons.matching(identifier: "PM").allElementsBoundByIndex.last ?? app.buttons["PM"] }
         for _ in 0..<3 where !pm.isHittable { app.swipeUp() }
         pm.tap()
-        XCTAssertTrue(save.isEnabled)
         shoot("Smart wake on an alarm")
         save.tap()
         noError(within: 4)

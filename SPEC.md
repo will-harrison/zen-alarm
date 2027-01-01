@@ -313,6 +313,17 @@ must have it before its first release.
 - **Not covered:** a stray tap that nobody notices. iOS also draws Stop and Snooze on a ringing
   alarm (section 7), and the Lock Screen has no room for Undo.
 
+## 18. Nothing blocks without showing where
+
+Save, Start and Send can always be tapped. If something is missing, nothing is saved, started or sent:
+the form scrolls smoothly to the first thing in the way, where a message says what to do. iOS only for
+now; Android must have it before its first release.
+
+- This goes for every form, new ones included: an alarm (AM/PM, days, the set's name, the reminder's
+  AM/PM), a timer (AM/PM or a length) and Report back (kind, words, and why it didn't send).
+- With Reduce Motion on, it jumps there instead. VoiceOver moves to the message.
+- A text field's name stays visible once it's filled in.
+
 ## Platform limits (cannot be fixed by an app)
 
 - "Hey Siri, set an alarm" and the Health app's sleep schedule still use Apple's
