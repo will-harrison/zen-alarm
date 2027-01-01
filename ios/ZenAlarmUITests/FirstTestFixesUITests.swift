@@ -79,9 +79,15 @@ final class FirstTestFixesUITests: XCTestCase {
 
     /// 4.1 and 4.3
     func test2NewAlarmHasSnoozeOffAndTimeLeftOnItsOwnLine() {
+        /// The next full hour. It can pass while the screen opens.
+        func nextHour() -> String { "\(Calendar.current.component(.hour, from: Date() + 3600) % 12)".replacingOccurrences(of: "^0$", with: "12", options: .regularExpression) }
+        let before = nextHour()
         app.buttons["New alarm"].tap()
         // Section 2, on the first alarm after opening the app: AM or PM isn't chosen for you.
         XCTAssertTrue(app.staticTexts["Choose AM or PM"].waitForExistence(timeout: 5))
+        let wheels = app.pickerWheels
+        XCTAssertTrue([before, nextHour()].contains(wheels.element(boundBy: 0).value as? String ?? ""), "\(wheels.element(boundBy: 0).value ?? "")")
+        XCTAssertEqual(wheels.element(boundBy: 1).value as? String, "00")
         shoot("New alarm as it opens")
         app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "7")
         app.buttons["AM"].tap()

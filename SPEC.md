@@ -20,6 +20,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 - The 12-hour picker has an AM/PM control that starts **empty**. You can't save
   until you tap AM or PM. Scrolling the hour never changes AM/PM.
+- A new alarm opens on the next full hour: at 6:14 it says 7:00. AM/PM stays empty. It rings at the
+  start of the minute. The timer form and the bedtime reminder keep their own start.
 - Under the picker, a plain-language line confirms the result:
   `Rings Tue, Dec 15 at 3:00 AM`, with `in 6 h 12 m` on the next line.
 - A one-time alarm can be set for any date, not just the next 24 hours.

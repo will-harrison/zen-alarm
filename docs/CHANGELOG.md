@@ -8,6 +8,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- New Alarm opens on the next full hour. AM and PM still start empty. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 

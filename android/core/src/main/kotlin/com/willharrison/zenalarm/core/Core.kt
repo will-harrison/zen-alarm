@@ -119,7 +119,7 @@ data class AlarmSpec(
     companion object {
         /** What the New Alarm screen opens with. */
         fun new(now: Instant, zone: ZoneId): AlarmSpec {
-            val first = now.atZone(zone).truncatedTo(ChronoUnit.DAYS).withHour(7).let { if (it.toInstant().isAfter(now)) it else it.plusDays(1) }
+            val first = now.atZone(zone).truncatedTo(ChronoUnit.HOURS).plusHours(1)     // the next full hour
             val time = ClockTime.of24(first.hour, 0)
             return AlarmSpec(time = time, rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS))
         }

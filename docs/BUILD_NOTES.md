@@ -6,6 +6,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New Alarm opens on the next full hour. You still choose AM or PM.
 
 
 

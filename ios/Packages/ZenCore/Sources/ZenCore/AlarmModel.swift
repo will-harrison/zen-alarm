@@ -96,7 +96,7 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
 
     /// What the New Alarm screen opens with.
     public static func new(now: Date, calendar: Calendar) -> AlarmSpec {
-        let first = calendar.nextDate(after: now, matching: DateComponents(hour: 7), matchingPolicy: .nextTime)!
+        let first = calendar.nextDate(after: now, matching: DateComponents(minute: 0, second: 0), matchingPolicy: .nextTime)!    // the next full hour
         let time = ClockTime(hour24: calendar.component(.hour, from: first), minute: 0)
         return AlarmSpec(time: time, rule: .weekly(RepeatRule.weekdays))
     }
