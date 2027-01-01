@@ -25,6 +25,9 @@ Central. The Android app is in the same repo and isn't released yet.
   play from the graph. They stay on the device for 7 days. ([#37](https://github.com/will-harrison/zen-alarm/pull/37), [D71](decisions/README.md#d71))
 - iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
 - iOS: the privacy policy is packed into the app instead of linked to this repo. ([D51](decisions/README.md#d51))
+
+## 1.0 (141), December 31, 2026
+
 - The Alarms screen follows the clock every minute while it's open, so what rings next and in how long stay true.
   ([#38](https://github.com/will-harrison/zen-alarm/pull/38))
 - Fixed: a one-time alarm in a silenced wake-up set was turned off for good, so it didn't come back with the others.

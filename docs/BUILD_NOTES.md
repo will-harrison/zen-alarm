@@ -17,6 +17,9 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - New, and off until you turn it on: Record loud moments tonight, above Start sleep. Short sounds of loud moments show as play buttons on the graph, with a guess at what they are. They stay on your phone, are deleted after 7 days, and it's off again the next night. It can record anyone in the room, so tell them.
 - Fixed: in light mode the words on Start sleep were too dark to read.
 - The privacy policy opens inside the app and works offline.
+
+## 1.0 (141), December 31, 2026
+
 - The times on the Alarms screen, like Rings in 2 h 5 m, now keep up while the screen is open.
 - Fixed: an alarm that rings only once didn't come back when you let its wake-up set ring again.
 - Fixed: an alarm you changed while its wake-up set was quiet stayed quiet. It now rings when it says.
