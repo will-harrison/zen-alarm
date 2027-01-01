@@ -96,13 +96,14 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   have a name (up to 40 characters). Typing a name another set has joins that set.
   Sets made before names existed are called `Set from 6:30 AM`, after their first
   alarm; editing the name on any of its alarms renames the set.
-- **Stop** on any alarm in a set silences the rest of that set for the next
-  4 hours. Snooze doesn't. An "I'm up" button in the app and in the Live
-  Activity does the same thing without waiting for an alarm to ring, and ends any snooze in
+- **Stop** on any alarm in a set silences the rest of that set, through its last alarm in the next
+  4 hours. Snooze doesn't. **I'm up**, a switch on the set in the app and a button in the Live
+  Activity, does the same thing without waiting for an alarm to ring, and ends any snooze in
   the set too. Other sets, alarms with no set and timers aren't touched. In the app it can be
   undone (section 17), snooze included.
-- iOS: while a set is silenced, **Ring again** takes the place of "I'm up" and takes it back,
-  whichever of these silenced it. A snooze that "I'm up" ended stays ended.
+- The switch is on while the set is silenced, whichever of these silenced it. After the last alarm it
+  silenced, it's off again by itself: it never reaches the next day.
+- Turned off before that, the alarms still to come ring as set. iOS: a snooze it ended goes on too.
 
 ## 9. Timers
 

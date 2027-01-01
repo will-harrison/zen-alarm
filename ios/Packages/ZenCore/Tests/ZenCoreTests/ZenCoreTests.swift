@@ -95,12 +95,10 @@ final class ZenCoreTests: XCTestCase {
         let a1 = t(6, 30), a2 = t(6, 40), a3 = t(6, 50)
         let other = AlarmSpec(time: ClockTime(hour12: 6, minute: 45, meridiem: .am), rule: .weekly(RepeatRule.everyDay))
         let stoppedAt = date(2026, 12, 11, 6, 31)
-        let hits = WakeSet.ringsToSilence(stopped: a1, stoppedAt: stoppedAt, all: [a1, a2, a3, other], calendar: cal)
-        XCTAssertEqual(Set(hits.map(\.alarmID)), [a2.id, a3.id])
-
-        var all = [a1, a2, a3]
-        WakeSet.imUp(setID: set, alarms: &all, now: date(2026, 12, 11, 6, 0))
-        XCTAssertEqual(Planner.nextRing(of: all[0], after: date(2026, 12, 11, 6, 0), calendar: cal), date(2026, 12, 12, 6, 30))
+        var all = [a1, a2, a3, other]
+        WakeSet.imUp(setID: set, alarms: &all, now: stoppedAt, calendar: cal, stopped: a1.id)
+        let next = all.map { Planner.nextRing(of: $0, after: stoppedAt, calendar: cal) }
+        XCTAssertEqual(next, [date(2026, 12, 12, 6, 30), date(2026, 12, 12, 6, 40), date(2026, 12, 12, 6, 50), date(2026, 12, 11, 6, 45)])
     }
 
     // MARK: Lists

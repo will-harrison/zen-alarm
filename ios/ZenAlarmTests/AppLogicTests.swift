@@ -124,7 +124,7 @@ final class AppLogicTests: XCTestCase {
         let model = AppModel.shared, before = model.state
         defer { model.state = before; model.undo = nil; model.save() }
         let set = UUID()
-        let time = ClockTime(hour24: 6, minute: 30)
+        let time = ClockTime(Date() + 3600, calendar: model.calendar)
         let a = AlarmSpec(time: time, rule: .weekly(RepeatRule.everyDay), wakeSetID: set)
         let other = AlarmSpec(time: time, rule: .weekly(RepeatRule.weekdays))
         model.state.alarms = [a, other]
@@ -135,7 +135,7 @@ final class AppLogicTests: XCTestCase {
             ("delete", { await model.delete(a.id) }),
             ("skip next", { await model.skipNext(a.id) }),
             ("I'm up", { await model.imUp(wakeSetID: set) }),
-            ("edit", { var later = a; later.time = ClockTime(hour24: 9, minute: 0); await model.upsert(later, setName: "Work") }),
+            ("edit", { var later = a; later.time = ClockTime(Date() + 7200, calendar: model.calendar); await model.upsert(later, setName: "Work") }),
         ]
         for (name, change) in changes {
             await change()

@@ -14,6 +14,10 @@ Central. The Android app is in the same repo and isn't released yet.
 - Fixed: an alarm edited while its set was silenced stayed silent, though the edit screen said when it would ring. iPhone and iPad.
 - Skip tomorrow is a switch on iPhone and iPad. On, it skips everything due that day. Choose alarms, next to
   it, still skips only some. ([D80](decisions/README.md#d80))
+- "I'm up" is a switch on each wake-up set. It goes off by itself after the set's last alarm, and can be turned
+  off before that to have the rest ring again, a snooze included. It took the place of Ring again. Android too,
+  without the snooze. ([D81](decisions/README.md#d81))
+- "I'm up" and Stop silence a wake-up set through its last alarm, not for a flat 4 hours.
 
 ## 1.0 (96), December 28, 2026
 

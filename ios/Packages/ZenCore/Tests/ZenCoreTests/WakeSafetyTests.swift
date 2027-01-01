@@ -85,8 +85,8 @@ struct WakeSafetyTests {
     @Test func aSetCanRingAgainAfterImUp() {
         let work = UUID(), gym = UUID()
         var alarms = [work, work, gym].map { AlarmSpec(time: base.time, rule: base.rule, wakeSetID: $0) }
-        WakeSet.imUp(setID: work, alarms: &alarms, now: now)
-        WakeSet.imUp(setID: gym, alarms: &alarms, now: now)
+        WakeSet.imUp(setID: work, alarms: &alarms, now: now + 6 * 3600, calendar: cal)
+        WakeSet.imUp(setID: gym, alarms: &alarms, now: now + 6 * 3600, calendar: cal)
         WakeSet.ringAgain(setID: work, alarms: &alarms)
         #expect(alarms.map { $0.silencedThrough == nil } == [true, true, false])
     }

@@ -209,20 +209,6 @@ public enum Planner {
 
 public enum WakeSet {
     public static let silenceWindow: TimeInterval = 4 * 3600
-
-    /// After an alarm in a wake-up set is stopped at `stoppedAt`, the ring times
-    /// of the other alarms in that set that should be silenced.
-    public static func ringsToSilence(stopped: AlarmSpec, stoppedAt: Date, all: [AlarmSpec],
-                                      calendar: Calendar) -> [(alarmID: UUID, ring: Date)] {
-        guard let set = stopped.wakeSetID else { return [] }
-        let end = stoppedAt.addingTimeInterval(silenceWindow)
-        return all.filter { $0.wakeSetID == set && $0.enabled && $0.id != stopped.id }
-            .flatMap { alarm in
-                Planner.occurrences(of: alarm, after: stoppedAt, calendar: calendar, horizonDays: 1)
-                    .filter { $0 <= end }
-                    .map { (alarm.id, $0) }
-            }
-    }
 }
 
 extension WakeSet {
@@ -269,10 +255,23 @@ extension WakeSet {
         }
     }
 
-    /// "I'm up": silence every alarm in the set for the next 4 hours.
-    public static func imUp(setID: UUID, alarms: inout [AlarmSpec], now: Date) {
-        for i in alarms.indices where alarms[i].wakeSetID == setID {
-            alarms[i].silencedThrough = now.addingTimeInterval(silenceWindow)
+    /// "I'm awake": silences the set's alarms through its last one in the next 4 hours, and no further,
+    /// so it ends by itself. Returns that last ring, or nil when there was nothing left to silence.
+    /// `stopped` is the alarm that was just stopped: moved to a later time while it rang, it still rings.
+    @discardableResult
+    public static func imUp(setID: UUID, alarms: inout [AlarmSpec], now: Date, calendar: Calendar, stopped: UUID? = nil) -> Date? {
+        let others = alarms.indices.filter { alarms[$0].wakeSetID == setID && alarms[$0].enabled && alarms[$0].id != stopped }
+        let last = rings(others.map { alarms[$0] }, after: now, through: now + silenceWindow, calendar: calendar).max()
+        for i in others { alarms[i].silencedThrough = last }
+        return last
+    }
+
+    /// Every ring that isn't skipped, silenced or not.
+    private static func rings(_ alarms: [AlarmSpec], after start: Date, through end: Date, calendar: Calendar) -> [Date] {
+        alarms.flatMap { alarm in
+            var alarm = alarm
+            alarm.silencedThrough = nil
+            return Planner.occurrences(of: alarm, after: start, calendar: calendar, horizonDays: 1).filter { $0 <= end }
         }
     }
 }

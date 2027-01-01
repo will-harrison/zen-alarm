@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -113,11 +114,11 @@ fun AlarmsScreen() {
                     group.name?.let { name ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { SectionTitle(name) }
-                            Button(
-                                onClick = { Repository.update { s -> s.imUp(group.id, Instant.now()) } },
-                                colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
-                            ) {
-                                Text("I'm up")
+                            val awake = WakeSet.isAwake(group.id, state.alarms, now)
+                            AwakeSwitch(awake) { on ->
+                                Repository.update { s ->
+                                    if (on) s.imUp(group.id, Instant.now(), Repository.zone) else s.copy(alarms = WakeSet.ringAgain(group.id, s.alarms))
+                                }
                             }
                         }
                     }
@@ -159,6 +160,13 @@ fun AlarmsScreen() {
 fun timeText(i: Instant): String =
     i.atZone(Repository.zone).toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))
 
+/** On while the set is silenced. Off, what's left of it rings again. */
+@Composable
+private fun AwakeSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+    Text("I'm up", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 8.dp))
+    Switch(checked = on, colors = SwitchDefaults.colors(checkedTrackColor = ZenColors.success), onCheckedChange = onChange)
+}
+
 /** Sets a group of alarms apart from the one above it. */
 @Composable
 private fun GroupLine() = HorizontalDivider(Modifier.padding(vertical = 12.dp))
@@ -185,13 +193,11 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val skip = Planner.skipStatus(a, now, zone)
-                val silenced = a.silencedThrough?.takeIf { it.isAfter(now) }
+                val silenced = a.silencedThrough?.let { through -> Planner.nextDue(a, now, zone)?.toInstant()?.let { it <= through } } == true
                 if (skip != null) Text(monoNumbers(skip), color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
-                when {
-                    silenced != null -> Text(monoNumbers("Silenced until ${timeText(silenced)}"), style = MaterialTheme.typography.bodySmall)
-                    a.enabled -> Planner.nextRing(a, now, zone)?.let {
-                        Text(monoNumbers("Rings " + Format.relative(now, it.toInstant())), style = MaterialTheme.typography.bodySmall)
-                    }
+                if (silenced) Text("Silenced: you're awake", style = MaterialTheme.typography.bodySmall)
+                Planner.nextRing(a, now, zone)?.let {
+                    Text(monoNumbers("Rings " + Format.relative(now, it.toInstant())), style = MaterialTheme.typography.bodySmall)
                 }
             }
             Switch(checked = a.enabled, onCheckedChange = { on ->

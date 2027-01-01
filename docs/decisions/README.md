@@ -13,6 +13,16 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D81
+**"I'm up" is a switch that lasts until the set's last alarm** · 2026-12-31
+
+It takes the place of two buttons, "I'm up" and Ring again.
+- **Why:** a button that turned into another button hid whether the set was on or silenced. People also go back to
+  sleep, so off has to bring back everything it took, a snooze included.
+- **Why it ends at the last alarm:** the flat 4 hours outlived the alarms it was for. It still never reaches further than 4 hours.
+- **Turned down:** keeping the switch on until it's turned off, which would silence the next day.
+- **Limit:** with a wake-up set spread over more than 4 hours, its later alarms count as another wake-up, as before.
+
 ### D80
 **One tap on a switch skips tomorrow** · 2026-12-31
 

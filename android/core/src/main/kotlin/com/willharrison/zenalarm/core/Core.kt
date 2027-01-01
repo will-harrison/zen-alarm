@@ -203,11 +203,30 @@ object Planner {
 object WakeSet {
     val SILENCE: Duration = Duration.ofHours(4)
 
-    /** Stopping one alarm in a set silences the others for 4 hours. */
-    fun afterStop(stopped: AlarmSpec, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> {
-        val set = stopped.wakeSetId ?: return all
-        return all.map { if (it.wakeSetId == set && it.id != stopped.id) it.copy(silencedThrough = now + SILENCE) else it }
+    /**
+     * "I'm awake": silences the set's alarms through its last one in the next 4 hours, and no further, so it ends by itself.
+     * [stopped] is the alarm that was just stopped: moved to a later time while it rang, it still rings.
+     */
+    fun imUp(setId: UUID, all: List<AlarmSpec>, now: Instant, zone: ZoneId, stopped: UUID? = null): List<AlarmSpec> {
+        val others = all.filter { it.wakeSetId == setId && it.enabled && it.id != stopped }
+        val last = rings(others, now, now + SILENCE, zone).maxOrNull()
+        return all.map { if (it in others) it.copy(silencedThrough = last) else it }
     }
+
+    /** Stopping one alarm in a set silences the others, like "I'm awake". */
+    fun afterStop(stopped: AlarmSpec, all: List<AlarmSpec>, now: Instant, zone: ZoneId): List<AlarmSpec> =
+        stopped.wakeSetId?.let { imUp(it, all, now, zone, stopped.id) } ?: all
+
+    /** Takes back "I'm awake", or the silence after one alarm of the set was stopped. */
+    fun ringAgain(setId: UUID, all: List<AlarmSpec>): List<AlarmSpec> = all.map { if (it.wakeSetId == setId) it.copy(silencedThrough = null) else it }
+
+    /** On until the last ring it silenced would have come. */
+    fun isAwake(setId: UUID, all: List<AlarmSpec>, now: Instant): Boolean =
+        all.any { it.wakeSetId == setId && it.silencedThrough?.isAfter(now) == true }
+
+    /** Every ring that isn't skipped, silenced or not. */
+    private fun rings(alarms: List<AlarmSpec>, after: Instant, through: Instant, zone: ZoneId): List<Instant> =
+        alarms.flatMap { Planner.occurrences(it.copy(silencedThrough = null), after, zone, horizonDays = 1) }.map { it.toInstant() }.filter { it <= through }
 
     const val MAX_NAME_LENGTH = 40
 
@@ -239,9 +258,6 @@ object WakeSet {
     /** Smart wake is a setting of the whole set: what was just chosen on one alarm goes for the others. */
     fun shareSmartWake(from: AlarmSpec, all: List<AlarmSpec>): List<AlarmSpec> =
         if (from.wakeSetId == null) all else all.map { if (it.wakeSetId == from.wakeSetId) it.copy(smartWake = from.smartWake, bedtime = from.bedtime) else it }
-
-    fun imUp(setId: UUID, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> =
-        all.map { if (it.wakeSetId == setId) it.copy(silencedThrough = now + SILENCE) else it }
 }
 
 object AlarmList {

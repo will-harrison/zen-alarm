@@ -154,16 +154,25 @@ private struct SetHeader: View {
         HStack {
             ZenHeader(name)
             Spacer()
-            if model.state.alarms.contains(where: { $0.wakeSetID == id && ($0.silencedThrough ?? now) > now }) {
-                Button("Ring again") { Task { await model.ringAgain(wakeSetID: id) } }
-                    .buttonStyle(.bordered)
-            } else {
-                Button("I'm up") { Task { await model.imUp(wakeSetID: id) } }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-                    .tint(ZenStyle.success)
-            }
+            AwakeSwitch(id: id, now: now)
         }
+    }
+}
+
+/// On while the set is silenced. Off, what's left of it rings again.
+private struct AwakeSwitch: View {
+    @Environment(AppModel.self) private var model
+    let id: UUID
+    let now: Date
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { model.isAwake(id, now: now) }, set: { awake in
+            Task { if awake { await model.imUp(wakeSetID: id) } else { await model.ringAgain(wakeSetID: id) } }
+        })) {
+            Text("I'm up").font(.zen(.body, semibold: true)).foregroundStyle(ZenStyle.text)
+        }
+        .tint(ZenStyle.success)
+        .fixedSize()
     }
 }
 
@@ -196,11 +205,12 @@ struct AlarmRow: View {
                         .font(.zen(.footnote, semibold: true))
                         .foregroundStyle(.indigo)
                 }
-                if let silenced = alarm.silencedThrough, silenced > now {
-                    Label { Text(monoNumbers: "Silenced until \(silenced.formatted(date: .omitted, time: .shortened))", style: .footnote) } icon: { Image(systemName: "bell.slash") }
+                if let silenced = alarm.silencedThrough, let due = Planner.nextDue(of: alarm, after: now, calendar: cal), due <= silenced {
+                    Label("Silenced: you're awake", systemImage: "bell.slash")
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)
-                } else if alarm.enabled, let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
+                }
+                if let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
                     Text(monoNumbers: "Rings " + Format.relative(from: now, to: next), style: .footnote)
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)

@@ -132,7 +132,6 @@ final class FirstTestFixesUITests: XCTestCase {
         shoot("Naming a wake-up set")
         save.tap()
         XCTAssertTrue(app.staticTexts["WORK"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["I'm up"].exists)
         XCTAssertTrue(text(containing: "Next: ").exists)
         XCTAssertLessThan(app.staticTexts["WORK"].frame.minY, text(containing: "No repeat").frame.minY)
         noError(within: 4)

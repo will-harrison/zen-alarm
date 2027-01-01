@@ -71,7 +71,7 @@ class CoreTest {
         val a2 = a1.copy(id = UUID.randomUUID(), time = ClockTime(6, 40, Meridiem.AM))
         val other = AlarmSpec(time = ClockTime(6, 45, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY))
         val stoppedAt = at(2026, 12, 11, 6, 31)
-        val after = WakeSet.afterStop(a1, listOf(a1, a2, other), stoppedAt)
+        val after = WakeSet.afterStop(a1, listOf(a1, a2, other), stoppedAt, zone)
         assertEquals(at(2026, 12, 12, 6, 40), Planner.nextRing(after[1], stoppedAt, zone)!!.toInstant())
         assertEquals(at(2026, 12, 11, 6, 45), Planner.nextRing(after[2], stoppedAt, zone)!!.toInstant())
     }

@@ -10,6 +10,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - Fixed: an alarm that rings only once didn't come back when you let its wake-up set ring again.
 - Fixed: an alarm you changed while its wake-up set was quiet stayed quiet. It now rings when it says.
 - Skip tomorrow is now a switch. Turn it on to skip everything tomorrow, and off to bring it all back. To skip only some, tap Choose alarms.
+- I'm up is now a switch. It goes off by itself after a wake-up set's last alarm. Going back to sleep? Turn it off and the rest of your alarms ring again, a snoozed one too.
 
 ## 1.0 (96), December 28, 2026
 

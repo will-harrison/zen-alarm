@@ -56,7 +56,7 @@ struct CancelSnoozeIntent: LiveActivityIntent {
 
 struct ImUpIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "I'm Up"
-    static var description = IntentDescription("Ends the snooze and silences the rest of this wake-up set for 4 hours.")
+    static var description = IntentDescription("Ends the snooze and silences the rest of this wake-up set.")
 
     @Parameter(title: "Wake-up set ID") var wakeSetID: String
     /// The alarm the button is on. Optional: a button drawn by a build from before this has none.
@@ -69,9 +69,10 @@ struct ImUpIntent: LiveActivityIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        // Ends by its own ID too, in case the alarm was deleted or left the set while it was snoozed.
-        if let alarmID { _ = try await CancelSnoozeIntent(alarmID: alarmID).perform() }
+        // First, while the app still knows the snooze, so it can be taken back there.
         await ZenActionRouter.shared.dispatch(.imUp(wakeSetID: wakeSetID))
+        // By its own ID too, in case the alarm was deleted or left the set while it was snoozed.
+        if let alarmID { _ = try await CancelSnoozeIntent(alarmID: alarmID).perform() }
         return .result()
     }
 }
