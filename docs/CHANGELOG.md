@@ -13,6 +13,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - iOS: the app asks for the `processing` background mode, because since iOS 18 Apple's sound
   detector stops on a locked phone without it. ([D49](decisions/README.md#d49))
 - iOS: time the microphone didn't hear is a gap in the night, not a quiet minute.
+- iOS: the sleep graph has a time scale and three noise levels.
 - iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
 
 ## 1.0 (96), December 28, 2026

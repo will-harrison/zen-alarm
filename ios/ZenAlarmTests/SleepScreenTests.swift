@@ -1,0 +1,56 @@
+import SwiftUI
+import Testing
+import Vision
+@testable import ZenAlarm
+import ZenCore
+
+/// Draws the new parts of the Sleep screen with made-up nights and reads the words off the pictures.
+@MainActor
+struct SleepScreenTests {
+    private let calendar = Calendar.current
+    private func night(daysAgo: Int, start: Double, hours: Double, snores: Bool = false) -> SleepSession {
+        Self.night(daysAgo: daysAgo, start: start, hours: hours, snores: snores)
+    }
+
+    /// A made-up night: quiet, with a few restless stretches, one of them shortly before the end.
+    static func night(daysAgo: Int, start hour: Double, hours: Double, snores: Bool = false) -> SleepSession {
+        let start = Calendar.current.startOfDay(for: .now) - Double(daysAgo) * 86_400 + hour * 3600
+        var s = SleepSession(start: start, smartWakeTarget: nil, smartWakeWindow: 0)
+        let count = Int(hours * 60)
+        s.minutes = (0..<count).map { i in
+            let stirs = (i + daysAgo * 17) % 95
+            let noise = stirs < 3 ? 0.9 - Double(stirs) * 0.2 : stirs < 25 ? 0.1 + Double(i % 7) * 0.01 : Double(i % 5) * 0.008
+            let snoring = snores && (120..<135).contains(i)
+            return SleepMinute(start: start + Double(i) * 60, activity: i > count - 30 && i < count - 26 ? 0.7 : noise, snoring: snoring,
+                               breathingHeard: true)
+        }
+        s.end = start + hours * 3600
+        return s
+    }
+
+    private func read(_ view: some View, _ name: String, dark: Bool = true, size: DynamicTypeSize = .large, scale: CGFloat = 3) throws -> String {
+        let renderer = ImageRenderer(content: view
+            .font(.zen(.body)).foregroundStyle(ZenStyle.text)
+            .padding().frame(width: 361).background(dark ? Color(white: 0.11) : .white)
+            .environment(AppModel.shared)
+            .environment(\.dynamicTypeSize, size).environment(\.colorScheme, dark ? .dark : .light))
+        renderer.scale = scale     // a picture over 8192 pixels high comes out empty
+        let image = try #require(renderer.uiImage)
+        Attachment.record(try #require(image.pngData()), named: "\(name).png")
+        let request = VNRecognizeTextRequest()
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: #require(image.cgImage)).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+    }
+
+    @Test(arguments: [true, false]) func theGraphHasATimeScaleAndThreeLevels(dark: Bool) throws {
+        let text = try read(NightCard(night: night(daysAgo: 0, start: 1, hours: 6.2, snores: true)), "Night \(dark ? "dark" : "light")", dark: dark)
+        for label in ["High 100%", "Mid 50%", "Low 0%", "2 AM", "6 AM", "1 snoring episode"] { #expect(text.contains(label), "\(label) in \(text)") }
+    }
+
+    /// A minute or a day, every night fits on the graph.
+    @Test(arguments: [0.05, 0.5, 1.5, 11, 23]) func anyLengthHasATimeScale(hours: Double) throws {
+        let text = try read(NightGraph(night: night(daysAgo: 0, start: 0.02, hours: hours)), "Night of \(hours) h")
+        #expect(text.contains("AM") || text.contains("PM"), "\(text)")
+    }
+}

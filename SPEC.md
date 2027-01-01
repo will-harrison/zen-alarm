@@ -176,6 +176,12 @@ spacing) until it rings continuously at the end time.
 - Morning summary: time in bed, snoring episodes, activity graph.
 - iOS: swiping a past night deletes it. Android can't yet.
 
+The rest of this section is iOS only for now.
+
+- **The graph** has a bar for each minute, as high as the share of it that was clearly louder than the
+  quiet room, with a time scale and Low, Mid and High. Minutes with snoring are orange.
+- **Snoring** is what Apple's detector is over 60% sure of.
+
 ## 12. World clock
 
 - Add any place by name ("Sandpoint, ID"), not just a fixed city list.

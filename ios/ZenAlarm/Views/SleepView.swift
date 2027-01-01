@@ -21,8 +21,8 @@ struct SleepView: View {
                                     Text(monoNumbers: "Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))", style: .subheadline)
                                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
                                 }
-                                ActivityGraph(minutes: s.minutes).frame(height: 80)
-                                Text(monoNumbers: "\(s.snoreEpisodes.count) snoring episodes so far", style: .footnote).font(.zen(.footnote))
+                                NightGraph(night: s)
+                                Text(monoNumbers: NightCard.snoring(s), style: .footnote).font(.zen(.footnote))
                             }
                         }
                         Button("I'm awake: stop tracking", role: .destructive) { Task { await tracker.stop() } }
@@ -71,22 +71,11 @@ struct SleepView: View {
                 let nights = model.nights
                 if !nights.isEmpty {
                     Section(header: ZenHeader("Past nights")) {
-                        ForEach(nights) { s in
+                        ForEach(nights) { night in
                             VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(monoNumbers: s.start.formatted(date: .abbreviated, time: .shortened), style: .headline, semibold: true).font(.zen(.headline, semibold: true))
-                                    Spacer()
-                                    Text(TimerRecents.format(s.duration)).font(.zenMono(.body)).foregroundStyle(.secondary)
-                                }
-                                ActivityGraph(minutes: s.minutes).frame(height: 50)
-                                Text(monoNumbers: "\(s.snoreEpisodes.count) snoring episodes"
-                                     + (s.wokeAt.map { " · smart wake at \($0.formatted(date: .omitted, time: .shortened))" } ?? ""),
-                                     style: .footnote)
-                                    .font(.zen(.footnote)).foregroundStyle(.secondary)
-                                if s.end == nil {
-                                    Text("ZenAlarm closed before you stopped this night, so the end may be missing.")
-                                        .font(.zen(.footnote)).foregroundStyle(.secondary)
-                                }
+                                Text(monoNumbers: night.start.formatted(date: .abbreviated, time: .omitted), style: .headline, semibold: true)
+                                    .font(.zen(.headline, semibold: true))
+                                NightCard(night: night)
                             }
                         }
                         .onDelete { for night in $0.map({ nights[$0] }) { model.deleteNight(night.id) } }
@@ -97,27 +86,5 @@ struct SleepView: View {
             .background(ZenStyle.background)
             .zenScreenTitle("Sleep")
         }
-    }
-}
-
-/// Bars for activity per minute; snoring minutes in orange.
-struct ActivityGraph: View {
-    let minutes: [SleepMinute]
-
-    var body: some View {
-        GeometryReader { geo in
-            let n = max(minutes.count, 1)
-            let w = geo.size.width / CGFloat(n)
-            HStack(alignment: .bottom, spacing: 0) {
-                ForEach(Array(minutes.enumerated()), id: \.offset) { _, m in
-                    Rectangle()
-                        .fill(m.snoring ? Color.orange : ZenStyle.tint)
-                        .frame(width: w, height: max(1, geo.size.height * CGFloat(m.activity)))
-                }
-            }
-            .frame(maxHeight: .infinity, alignment: .bottom)
-        }
-        .background(Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 }
