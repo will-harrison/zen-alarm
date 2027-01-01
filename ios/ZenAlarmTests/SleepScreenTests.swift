@@ -43,6 +43,15 @@ struct SleepScreenTests {
         return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
     }
 
+    @Test(arguments: [true, false]) func theWeekShowsEveryDayAndTheAverages(dark: Bool) throws {
+        let nights = [night(daysAgo: 0, start: 1.7, hours: 6.2), night(daysAgo: 1, start: -1.5, hours: 8), night(daysAgo: 2, start: 0.2, hours: 7),
+                      night(daysAgo: 5, start: -0.5, hours: 7.5), night(daysAgo: 1, start: 15, hours: 0.2)]
+        let days = SleepWeek.days(now: .now, calendar: calendar)
+        let text = try read(WeekGraph(days: days, nights: nights, calendar: calendar), "Week \(dark ? "dark" : "light")", dark: dark)
+        for label in ["AM", "from 4 nights", "Quiet", "Stirring", "Restless"] { #expect(text.contains(label), "\(label) in \(text)") }
+        for day in days { #expect(text.contains("\(day.day)"), "\(day) in \(text)") }
+    }
+
     @Test(arguments: [true, false]) func theGraphHasATimeScaleAndThreeLevels(dark: Bool) throws {
         let text = try read(NightCard(night: night(daysAgo: 0, start: 1, hours: 6.2, snores: true)), "Night \(dark ? "dark" : "light")", dark: dark)
         for label in ["High 100%", "Mid 50%", "Low 0%", "2 AM", "6 AM", "1 snoring episode", "88%"] { #expect(text.contains(label), "\(label) in \(text)") }

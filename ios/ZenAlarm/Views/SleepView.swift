@@ -78,6 +78,9 @@ struct SleepView: View {
                         }
                         .font(.zen(.subheadline))
                     }
+                    Section(header: ZenHeader("Bedtime to wake-up")) {
+                        WeekGraph(days: SleepWeek.days(now: Date(), calendar: model.calendar), nights: week, calendar: model.calendar)
+                    }
                 }
                 Section {
                     if !nights.isEmpty {

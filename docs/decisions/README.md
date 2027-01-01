@@ -23,6 +23,17 @@ reached `main`.
   which would drift. A Markdown package, because the policy uses only headings, bullets and links.
 - **Limit:** an App Store listing needs a web address for the policy too. That is still to be chosen.
 
+### D50
+**Three sleep zones from sound: quiet, stirring and restless** · 2026-12-31
+
+Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is averaged with the one before.
+- **Why:** 15% is where smart wake starts to take noise for light sleep, so the colors and the alarm
+  agree. 5% is 3 seconds in a minute. Both are named in one place, `SleepZone`.
+- **Turned down:** light, deep and REM. A microphone can't measure them, and the names would claim
+  it can. Cutoffs that follow each night, because then nights can't be compared.
+- **Limit:** anyone else in the room counts too, and so does snoring. Nights under an hour are left
+  out of the week, so a try-out doesn't pull the averages down.
+
 ### D49
 **Ask for background processing so snoring is heard on a locked phone** · 2026-12-31
 

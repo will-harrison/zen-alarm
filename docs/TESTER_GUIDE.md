@@ -11,7 +11,7 @@ Alarms: you always pick AM or PM yourself, and the app tells you exactly when th
 
 Timers: set a length, or an end time such as 10:00 AM, today or on a later day. Turn on Zen build-up and a chime repeats sooner and sooner until the timer rings.
 
-Sleep: listens overnight for snoring, breathing and movement, and can wake you at a lighter moment before your alarm, if you turn on Smart wake for it. Sound is analyzed on your device. It is never recorded or uploaded.
+Sleep: listens overnight for snoring, breathing and movement, and can wake you at a lighter moment before your alarm, if you turn on Smart wake for it. See each night as a graph, and your week from bedtime to wake-up. Sound is analyzed on your device. It is never recorded or uploaded.
 
 World: clocks for any place you can name.
 

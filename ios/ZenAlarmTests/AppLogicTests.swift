@@ -138,6 +138,11 @@ final class AppLogicTests: XCTestCase {
         }
         try await Task.sleep(for: .seconds(5))
         shoot("Sleep screen")
+        func scrolls(_ view: UIView) -> [UIScrollView] { ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrolls) }
+        let list = try XCTUnwrap(scrolls(window).first { $0.contentSize.height > $0.bounds.height && $0.window != nil })
+        list.setContentOffset(CGPoint(x: 0, y: 420), animated: false)
+        try await Task.sleep(for: .seconds(1))
+        shoot("Sleep screen scrolled")
     }
 
     /// AlarmKit refuses an alarm that has a countdown screen but no countdown.

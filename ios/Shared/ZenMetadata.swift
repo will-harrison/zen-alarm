@@ -28,6 +28,9 @@ enum ZenStyle {
     static let alertTint = Color(hex: 0x2A6FB0)
     static let snoozeColor = Color(hex: 0xF59E0B)
     static let stopColor = Color.dynamic(light: 0xB4462F, dark: 0xDC2626)
+    /// Sleep zones, quiet to restless: one hue that stands out more from the row with more noise.
+    static let zones = [Color.dynamic(light: 0x85B3DD, dark: 0x1F5F78), Color.dynamic(light: 0x2A6FB0, dark: 0x3FA0C4),
+                        Color.dynamic(light: 0x1D3A5A, dark: 0xB5E3F5)]
 
     static let snoozeButton = AlarmButton(text: "Snooze", textColor: snoozeColor, systemImageName: "zzz")
     static let pauseButton = AlarmButton(text: "Pause", textColor: .white, systemImageName: "pause.fill")

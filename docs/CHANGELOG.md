@@ -19,6 +19,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - iOS: an explanation of the graph, closed until it's tapped, with a good wake-up time by smart
   wake's own rule.
 - iOS: the last 7 days one night at a time. Older nights, and deleting one, moved to All saved nights.
+- iOS: a week from bedtime to wake-up in three zones estimated from sound, with averages.
+  ([D50](decisions/README.md#d50))
 - iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
 - iOS: the privacy policy is packed into the app instead of linked to this repo. ([D51](decisions/README.md#d51))
 

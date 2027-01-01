@@ -15,10 +15,10 @@ private func axisLabel(_ text: String) -> some View {
 }
 
 /// Round clock times between two moments, in hours since midnight: five at most, and none so close to the end that its label is cut off.
-private func marks(from start: Double, to end: Double) -> [Double] {
+private func marks(from start: Double, to end: Double, atLeast shortest: Double = 0) -> [Double] {
     let length = end - start
     let steps: [Double] = [1.0 / 60, 1.0 / 12, 0.25, 0.5, 1, 2, 3, 4, 6]
-    let step = steps.first { length / $0 <= 5 } ?? 12
+    let step = steps.first { $0 >= shortest && length / $0 <= 5 } ?? 12
     let first = (start / step).rounded(.up) * step
     return Array(stride(from: first, through: end - length * 0.1, by: step))
 }
@@ -79,7 +79,8 @@ struct NightGraph: View {
             .frame(height: 120)
             .padding(.top, moment == nil ? 0 : momentHeight)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Noise from \(clock(night.start)) to \(clock(night.lastMoment))")
+            .accessibilityLabel("Noise from \(clock(night.start)) to \(clock(night.lastMoment)). "
+                                + SleepZone.allCases.map { "\($0.name) \(length(night.time(in: $0)))" }.joined(separator: ", "))
         }
     }
 }
@@ -168,6 +169,83 @@ struct NightPager: View {
     }
 }
 
+// MARK: The last 7 days
+
+extension SleepZone {
+    var name: String { ["Quiet", "Stirring", "Restless"][rawValue] }
+    var color: Color { ZenStyle.zones[rawValue] }
+}
+
+/// A row for each day, from bedtime to wake-up time in the colors of the zones, and the averages below.
+struct WeekGraph: View {
+    let days: [DayKey]
+    let nights: [SleepSession]
+    let calendar: Calendar
+
+    private func label(_ day: DayKey) -> String { String(Format.dayLabel(day.startOfDay(calendar: calendar), calendar: calendar).prefix(3)) + " \(day.day)" }
+
+    /// "11 PM" for -1.
+    private func name(ofHour hour: Int) -> String {
+        calendar.date(bySettingHour: ((hour % 24) + 24) % 24, minute: 0, second: 0, of: .now)?.formatted(.dateTime.hour()) ?? ""
+    }
+
+    private func hours(_ date: Date, _ night: SleepSession) -> Double {
+        SleepWeek.hours(of: date, on: night.day(calendar: calendar), calendar: calendar)
+    }
+
+    var body: some View {
+        let counted = nights.filter { $0.duration >= SleepWeek.shortestNight }
+        VStack(alignment: .leading, spacing: 10) {
+            if counted.isEmpty {
+                Text("Nights of an hour or more show up here.").font(.zen(.subheadline)).foregroundStyle(.secondary)
+            } else {
+                let from = counted.map { hours($0.start, $0) }.min() ?? 0, to = counted.map { hours($0.lastMoment, $0) }.max() ?? 0
+                Chart {
+                    ForEach(counted) { night in
+                        ForEach(night.stretches, id: \.start) { stretch in
+                            RectangleMark(xStart: .value("From", hours(stretch.start, night)),
+                                          xEnd: .value("To", hours(stretch.end, night)),
+                                          y: .value("Day", label(night.day(calendar: calendar))), height: .fixed(14))
+                                .foregroundStyle(stretch.zone.color)
+                        }
+                    }
+                }
+                // Days with no night keep their row.
+                .chartYScale(domain: days.reversed().map(label))
+                .chartXScale(domain: from...to)
+                .chartXAxis {
+                    AxisMarks(values: marks(from: from, to: to, atLeast: 1)) { value in
+                        AxisGridLine()
+                        AxisValueLabel(anchor: .top) { axisLabel(name(ofHour: Int((value.as(Double.self) ?? 0).rounded()))) }
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(preset: .extended, position: .leading) { value in
+                        AxisValueLabel(centered: true) { axisLabel(value.as(String.self) ?? "") }
+                    }
+                }
+                .frame(height: 190)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(counted.map { "\(label($0.day(calendar: calendar))): \(clock($0.start)) to \(clock($0.lastMoment))" }.joined(separator: ". "))
+
+                Text(monoNumbers: counted.count == 1 ? "From 1 night" : "Average per night, from \(counted.count) nights", style: .subheadline, semibold: true)
+                    .font(.zen(.subheadline, semibold: true))
+                ForEach(SleepZone.allCases, id: \.self) { zone in
+                    HStack {
+                        RoundedRectangle(cornerRadius: 3).fill(zone.color).frame(width: 14, height: 14)
+                        Text(zone.name).font(.zen(.subheadline))
+                        Spacer()
+                        Text(length(SleepWeek.average(zone, of: counted))).font(.zenMono(.subheadline))
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Text("Estimated from sound. A microphone can't measure sleep stages such as REM or deep sleep.")
+                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 // MARK: What it means
 
 /// Hidden until it's opened. Its example is this night, by the rule smart wake uses.
@@ -204,6 +282,7 @@ struct NightExplainer: View {
             part("A good time to wake up", "Waking up tends to be easier when you're already sleeping lightly, and then you move more. So smart wake waits for 2 minutes at least twice as noisy as your usual minute in the hour before, and above \(percent(SmartWake.leastNoise)).")
             if let example { NightGraph(night: night, moment: example.at) }
             Text(monoNumbers: Self.example(example), style: .subheadline).font(.zen(.subheadline))
+            part("The zones", "Quiet is up to \(percent(SleepZone.stirringAbove)) noise, Stirring is up to \(percent(SleepZone.restlessAbove)), and Restless is above that. Each minute is averaged with the one before it.")
         }
         .padding(.vertical, 6)
     }

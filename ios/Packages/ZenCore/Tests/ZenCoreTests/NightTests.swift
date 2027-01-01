@@ -102,6 +102,42 @@ struct NightTests {
         }
     }
 
+    // MARK: Zones and averages
+
+    @Test(arguments: [(0.0, SleepZone.quiet), (0.05, .quiet), (0.051, .stirring), (0.15, .stirring), (0.151, .restless), (1, .restless)])
+    func zoneEdges(noise: Double, zone: SleepZone) { #expect(SleepZone(noise: noise) == zone) }
+
+    /// Every minute is in one zone, so the zones add up to the night.
+    @Test func zonesCoverTheNight() {
+        let s = night([0, 0, 0.1, 0.1, 0.9, 0.9, 0.9, 0, 0, 0])
+        #expect(s.stretches.map(\.zone) == [.quiet, .stirring, .restless, .quiet])
+        let total = SleepZone.allCases.reduce(0) { $0 + s.time(in: $1) }
+        #expect(abs(total - s.minutes.last!.end.timeIntervalSince(s.start)) < 0.01)
+        #expect(night([]).stretches.isEmpty)
+    }
+
+    /// A call can stop the microphone. That time is in no zone, and the next minute isn't averaged with one from before.
+    @Test func timeNotHeardIsInNoZone() {
+        var s = night([0, 0, 0, 0])
+        for i in 2..<4 { s.minutes[i].start += 1800; s.minutes[i].activity = 0.1 }
+        #expect(s.stretches.map(\.zone) == [.quiet, .stirring])
+        #expect(SleepZone.allCases.reduce(0) { $0 + s.time(in: $1) } < 250)
+    }
+
+    /// The clock jumps from 2 to 3 AM on March 14, 2027. Bedtime and wake-up still read as the clock did.
+    @Test func hoursFollowTheClock() {
+        let day = DayKey(year: 2027, month: 3, day: 14)
+        #expect(SleepWeek.hours(of: at(3, 13, 22, 30), on: day, calendar: calendar) == -1.5)
+        #expect(SleepWeek.hours(of: at(3, 14, 0), on: day, calendar: calendar) == 0)
+        #expect(SleepWeek.hours(of: at(3, 14, 7, 15), on: day, calendar: calendar) == 7.25)
+    }
+
+    @Test func averagesAreForEachNight() {
+        let a = night([Double](repeating: 0, count: 100)), b = night([Double](repeating: 0, count: 50))
+        #expect(abs(SleepWeek.average(.quiet, of: [a, b]) - (a.time(in: .quiet) + b.time(in: .quiet)) / 2) < 0.01)
+        #expect(SleepWeek.average(.quiet, of: []) == 0)
+    }
+
     @Test func theWeekIsTodayAndTheSixDaysBefore() {
         let now = at(1, 2, 17, 30)
         let days = SleepWeek.days(now: now, calendar: calendar)

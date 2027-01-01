@@ -60,7 +60,52 @@ public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     public var snoreUnchecked: TimeInterval { TimeInterval(minutes.filter { $0.snoreMatch == nil }.count * 60) }
 }
 
+/// How noisy a stretch of the night was. An estimate from sound: a microphone can't measure sleep stages.
+public enum SleepZone: Int, CaseIterable, Sendable {
+    case quiet, stirring, restless
+
+    /// More noise than this is stirring: 3 seconds of a minute.
+    public static let stirringAbove = 0.05
+    /// More than this is restless: 9 seconds of a minute, where smart wake starts to listen up.
+    public static let restlessAbove = SmartWake.leastNoise
+
+    public init(noise: Double) {
+        self = noise > Self.restlessAbove ? .restless : noise > Self.stirringAbove ? .stirring : .quiet
+    }
+
+    /// Minutes in a row in one zone.
+    public struct Stretch: Equatable, Sendable {
+        public var zone: SleepZone
+        public var start: Date
+        public var end: Date
+    }
+}
+
 extension SleepSession {
+    /// The night in zones. Each minute is averaged with the one before it, as smart wake does.
+    /// Time the microphone didn't hear is left out.
+    public var stretches: [SleepZone.Stretch] {
+        var result: [SleepZone.Stretch] = []
+        var previous: SleepMinute?
+        for m in minutes {
+            // Minutes are a little over 60 seconds apart.
+            let before = previous.flatMap { m.start.timeIntervalSince($0.end) < 30 ? $0 : nil }
+            let zone = SleepZone(noise: before.map { ($0.activity + m.activity) / 2 } ?? m.activity)
+            if before != nil { result[result.count - 1].end = m.start }
+            if before != nil, result.last?.zone == zone {
+                result[result.count - 1].end = m.end
+            } else {
+                result.append(.init(zone: zone, start: m.start, end: m.end))
+            }
+            previous = m
+        }
+        return result
+    }
+
+    public func time(in zone: SleepZone) -> TimeInterval {
+        stretches.filter { $0.zone == zone }.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) }
+    }
+
     /// The morning it belongs to: from 6 PM on, the next day's.
     public func day(calendar: Calendar) -> DayKey {
         DayKey(calendar.date(byAdding: .hour, value: 6, to: start)!, calendar: calendar)
@@ -69,6 +114,9 @@ extension SleepSession {
 
 /// The last 7 days, for the history.
 public enum SleepWeek {
+    /// Anything shorter is a nap or a try-out, and would pull the averages down.
+    public static let shortestNight: TimeInterval = 3600
+
     /// Oldest first, today last.
     public static func days(now: Date, calendar: Calendar) -> [DayKey] {
         let today = DayKey(now, calendar: calendar)
@@ -79,6 +127,17 @@ public enum SleepWeek {
     public static func nights(_ nights: [SleepSession], now: Date, calendar: Calendar) -> [SleepSession] {
         guard let first = days(now: now, calendar: calendar).first else { return [] }
         return nights.filter { $0.day(calendar: calendar) >= first }.sorted { $0.start < $1.start }
+    }
+
+    /// Hours on the clock since midnight of `day`: -1.5 is 10:30 PM the evening before.
+    public static func hours(of date: Date, on day: DayKey, calendar: Calendar) -> Double {
+        let days = calendar.dateComponents([.day], from: day.startOfDay(calendar: calendar), to: calendar.startOfDay(for: date)).day ?? 0
+        let clock = calendar.dateComponents([.hour, .minute], from: date)
+        return Double(days * 24 + clock.hour!) + Double(clock.minute!) / 60
+    }
+
+    public static func average(_ zone: SleepZone, of nights: [SleepSession]) -> TimeInterval {
+        nights.isEmpty ? 0 : nights.reduce(0) { $0 + $1.time(in: zone) } / Double(nights.count)
     }
 }
 

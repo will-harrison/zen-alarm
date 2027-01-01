@@ -181,11 +181,14 @@ The rest of this section is iOS only for now.
   quiet room, with a time scale and Low, Mid and High. Minutes with snoring are orange.
 - **Snoring** is what Apple's detector is over 60% sure of. A night also says how sure it was at its
   surest, and for how long it gave no answer, so 0 episodes can be judged.
-- **What does this graph mean?** is closed until it's tapped. It explains the bars, the peaks and
-  snoring, and marks a good wake-up time on that night by smart wake's own rule: the first moment in
+- **What does this graph mean?** is closed until it's tapped. It explains the bars, the peaks, snoring
+  and the zones, and marks a good wake-up time on that night by smart wake's own rule: the first moment in
   the window before the alarm, or in the last hour of the night if smart wake was off. If there was
   none it says so, and marks the last one before that, if any.
 - **The last 7 days** are shown one night at a time. A night that starts at 6 PM or later belongs to the next day.
+- **Bedtime to wake-up** has a row for each of those days and the average time in each zone. The zones
+  come from sound: **quiet** (up to 5% noise), **stirring** (up to 15%) and **restless**. They are never
+  called sleep stages. Nights under an hour aren't counted.
 - **All saved nights** lists every night that's kept. Swiping one left offers Delete.
 
 ## 12. World clock
