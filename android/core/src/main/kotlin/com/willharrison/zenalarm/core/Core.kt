@@ -181,6 +181,10 @@ object Planner {
     /** The next ring that isn't skipped, silenced or not: where the alarm stands in the day. */
     fun nextDue(alarm: AlarmSpec, now: Instant, zone: ZoneId): ZonedDateTime? = nextRing(alarm.copy(silencedThrough = null), now, zone)
 
+    /** True while the next time it's set for is skipped. Skips of a later day don't count: it still rings before that. */
+    fun skipsNext(alarm: AlarmSpec, now: Instant, zone: ZoneId): Boolean = alarm.enabled && alarm.rule.isRepeating &&
+        occurrences(alarm, now, zone, horizonDays = 7, includeSkipped = true).firstOrNull()?.toLocalDate() in alarm.skipDays
+
     /** Null when neither the next ring nor tomorrow is skipped. */
     fun skipStatus(alarm: AlarmSpec, now: Instant, zone: ZoneId): String? {
         if (!alarm.enabled || !alarm.rule.isRepeating) return null

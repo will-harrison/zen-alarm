@@ -161,6 +161,13 @@ public enum Planner {
         return nextRing(of: alarm, after: now, calendar: calendar)
     }
 
+    /// True while the next time it's set for is skipped. Skips of a later day don't count: it still rings before that.
+    public static func skipsNext(_ alarm: AlarmSpec, now: Date, calendar: Calendar) -> Bool {
+        guard alarm.enabled, alarm.rule.isRepeating,
+              let next = occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 7, includeSkipped: true).first else { return false }
+        return alarm.skipDays.contains(DayKey(next, calendar: calendar))
+    }
+
     public static func plan(for alarm: AlarmSpec, now: Date, calendar: Calendar) -> SchedulePlan {
         guard alarm.enabled else { return .none }
         switch alarm.rule {

@@ -185,6 +185,8 @@ struct AlarmRow: View {
 
     var body: some View {
         let cal = model.calendar
+        // A skipped alarm is on but won't ring next: its time and switch are dimmed, the words that say so aren't.
+        let dimmed = Planner.skipsNext(alarm, now: now, calendar: cal) ? 0.5 : 1
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -194,6 +196,7 @@ struct AlarmRow: View {
                         .font(.zenMono(.title3, semibold: true))
                     if alarm.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                 }
+                .opacity(dimmed)
                 Text([alarm.label.isEmpty ? nil : alarm.label,
                       alarm.repeatSummary(calendar: cal),
                       alarm.zen.map { "Zen \($0.minutes) min" },
@@ -222,6 +225,7 @@ struct AlarmRow: View {
             Toggle(alarm.time.display, isOn: Binding(get: { alarm.enabled },
                                                      set: { on in Task { await model.setEnabled(alarm.id, on) } }))
                 .labelsHidden()
+                .opacity(dimmed)
         }
         .opacity(alarm.enabled ? 1 : 0.6)
         // The tap that opens the alarm would otherwise merge the switch into the row for VoiceOver.

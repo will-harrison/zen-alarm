@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -176,13 +177,15 @@ private fun GroupLine() = HorizontalDivider(Modifier.padding(vertical = 12.dp))
 private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val zone = Repository.zone
+    // A skipped alarm is on but won't ring next: its time and switch are dimmed, the words that say so aren't.
+    val dimmed = Modifier.alpha(if (Planner.skipsNext(a, now, zone)) 0.5f else 1f)
     Box {
         Row(
             Modifier.fillMaxWidth().combinedClickable(onClick = onEdit, onLongClick = { menu = true }).padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.Bottom) {
+                Row(dimmed, verticalAlignment = Alignment.Bottom) {
                     Text("${a.time.hour12}:%02d".format(a.time.minute), fontSize = 44.sp, fontFamily = Inconsolata)
                     Text(" " + a.time.meridiem.label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = Inconsolata, modifier = Modifier.padding(bottom = 6.dp))
                     if (a.pinned) Icon(Icons.Default.Star, contentDescription = "Pinned", tint = ZenColors.snooze)
@@ -200,7 +203,7 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                     Text(monoNumbers("Rings " + Format.relative(now, it.toInstant())), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Switch(checked = a.enabled, onCheckedChange = { on ->
+            Switch(checked = a.enabled, modifier = dimmed, onCheckedChange = { on ->
                 Repository.update { s ->
                     s.copy(alarms = s.alarms.map {
                         if (it.id != a.id) it else {

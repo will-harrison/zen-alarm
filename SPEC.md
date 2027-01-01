@@ -65,6 +65,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   - A skipped day counts, so a skipped alarm or set moves below what rings before it's back.
   - "I'm awake" doesn't count: the set stays where it is until its last alarm has passed.
 - A line separates the groups, and Recent from them.
+- An alarm whose next time is skipped is on but dimmed: its time and its switch.
 - **Recent**: disabled alarms used in the last 30 days.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). Setting a new alarm is as fast as finding an old one.
