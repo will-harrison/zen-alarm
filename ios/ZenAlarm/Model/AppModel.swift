@@ -553,8 +553,8 @@ final class AppModel {
         save()
     }
 
-    func deletePlaces(at offsets: IndexSet) {
-        state.places.remove(atOffsets: offsets)
+    func deletePlace(_ id: UUID) {
+        state.places.removeAll { $0.id == id }
         save()
     }
 }

@@ -1,0 +1,59 @@
+import XCTest
+
+/// The World screen by touch and as VoiceOver reads it. Finding a place needs Apple's server.
+@MainActor
+final class WorldUITests: XCTestCase {
+    private let app = XCUIApplication()
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app.launch()
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["Allow"]
+        for _ in 0..<2 where allow.waitForExistence(timeout: 4) { allow.tap() }
+        app.buttons["World"].firstMatch.tap()        // an iPad's tabs aren't a tab bar
+    }
+
+    private func row(_ name: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
+    }
+
+    private func add(_ place: String) throws {
+        app.buttons["Add place"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText(place + "\n")
+        let found = app.buttons.containing(NSPredicate(format: "label BEGINSWITH %@", place)).firstMatch
+        try XCTSkipUnless(found.waitForExistence(timeout: 20), "Apple's place search didn't answer")
+        found.tap()
+        XCTAssertTrue(app.navigationBars["Add place"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row(place).waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    private func delete(_ place: String) {
+        row(place).swipeLeft()
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(row(place).waitForNonExistence(timeout: 5), "\(place) is still there")
+    }
+
+    func testTheLargestTextStaysUsable() throws {
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        for tab in ["World", "Alarms", "World"] { app.buttons[tab].firstMatch.tap() }
+        try add("Tokyo")
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "World, largest text"
+        shot.lifetime = .keepAlways
+        add(shot)
+        delete("Tokyo")
+    }
+
+    /// Tokyo is added first. Wherever the two are shown, Delete takes the one that was swiped.
+    func testDeleteTakesThePlaceThatWasSwiped() throws {
+        try add("Tokyo")
+        try add("Honolulu")
+        delete("Honolulu")
+        XCTAssertTrue(row("Tokyo").exists)
+        delete("Tokyo")
+    }
+}

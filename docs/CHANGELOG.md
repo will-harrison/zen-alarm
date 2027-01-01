@@ -8,6 +8,16 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+
+
+
+- World's words are part of the shared rules, and a place is deleted by what it is, not where it is in the
+  list. Nothing looks different. ([#39](https://github.com/will-harrison/zen-alarm/pull/39))
+
+
+
+## 1.0 (152), December 31, 2026
+
 - iOS: Record loud moments, off by default and for one night at a time, saves short sounds that
   play from the graph. They stay on the device for 7 days. ([#37](https://github.com/will-harrison/zen-alarm/pull/37), [D71](decisions/README.md#d71))
 

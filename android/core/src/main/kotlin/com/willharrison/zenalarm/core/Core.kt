@@ -558,3 +558,16 @@ object TimerEnd {
         return "Ends at " + Format.timeAndDay(end, now, zone)
     }
 }
+
+/** The rules of the World screen. */
+object WorldClock {
+    /** How far the clock in [zone] is from the one at [home]. */
+    fun text(zone: ZoneId, home: ZoneId, now: Instant): String {
+        val hours = offsetSec(zone, home, now) / 3600.0
+        return if (hours == 0.0) "Same time" else "%+.1f h".format(hours).replace(".0", "")
+    }
+
+    /** Seconds the clock in [zone] is ahead of the one at [home]. */
+    fun offsetSec(zone: ZoneId, home: ZoneId, now: Instant): Int =
+        now.atZone(zone).offset.totalSeconds - now.atZone(home).offset.totalSeconds
+}

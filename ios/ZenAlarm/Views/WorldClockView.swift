@@ -1,5 +1,6 @@
 import CoreLocation
 import SwiftUI
+import ZenCore
 
 struct WorldClockView: View {
     @Environment(AppModel.self) private var model
@@ -12,19 +13,7 @@ struct WorldClockView: View {
                     if model.state.places.isEmpty {
                         EmptyStateButton(text: "Add any place: a city, a small town, an address.") { adding = true }
                     }
-                    ForEach(model.state.places) { place in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(place.name).font(.zen(.headline, semibold: true))
-                                Text(monoNumbers: offsetText(place.timeZone, now: context.date), style: .subheadline)
-                                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text(time(in: place.timeZone, now: context.date))
-                                .font(.zenMono(size: 36, relativeTo: .largeTitle))
-                        }
-                    }
-                    .onDelete { model.deletePlaces(at: $0) }
+                    ForEach(model.state.places) { saved($0, now: context.date) }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -37,26 +26,31 @@ struct WorldClockView: View {
         }
     }
 
+    private func saved(_ place: WorldPlace, now: Date) -> some View {
+        row(place.name, zone: place.timeZone, now: now)
+            .swipeActions {
+                Button("Delete", role: .destructive) { model.deletePlace(place.id) }
+            }
+    }
+
+    private func row(_ name: String, zone: TimeZone, now: Date) -> some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text(name).font(.zen(.headline, semibold: true))
+                Text(monoNumbers: WorldClock.text(zone, home: model.calendar.timeZone, now: now), style: .subheadline)
+                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(time(in: zone, now: now))
+                .font(.zenMono(size: 36, relativeTo: .largeTitle))
+        }
+    }
+
     private func time(in tz: TimeZone, now: Date) -> String {
         let f = DateFormatter()
         f.timeZone = tz
         f.dateFormat = "h:mm a"
         return f.string(from: now)
-    }
-
-    private func offsetText(_ tz: TimeZone, now: Date) -> String {
-        let diff = tz.secondsFromGMT(for: now) - TimeZone.current.secondsFromGMT(for: now)
-        let hours = Double(diff) / 3600
-        let day: String = {
-            let cal = Calendar.current
-            var other = cal
-            other.timeZone = tz
-            let a = cal.component(.day, from: now), b = other.component(.day, from: now)
-            return a == b ? "Today" : (b > a || (a > 25 && b < 3) ? "Tomorrow" : "Yesterday")
-        }()
-        if diff == 0 { return "\(day), same time" }
-        let h = hours == hours.rounded() ? String(Int(hours)) : String(format: "%.1f", hours)
-        return "\(day), \(diff > 0 ? "+" : "")\(h) h"
     }
 }
 

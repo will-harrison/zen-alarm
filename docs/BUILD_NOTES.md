@@ -6,6 +6,13 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+
+
+
+
+
+## 1.0 (152), December 31, 2026
+
 - New, and off until you turn it on: Record loud moments tonight, above Start sleep. Short sounds of loud moments show as play buttons on the graph, with a guess at what they are. They stay on your phone, are deleted after 7 days, and it's off again the next night. It can record anyone in the room, so tell them.
 
 ## 1.0 (151), December 31, 2026
