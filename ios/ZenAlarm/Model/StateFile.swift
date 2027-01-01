@@ -25,6 +25,13 @@ struct StateFile {
         // Zen countdowns had their own screen once. Now they're timers with a build-up.
         state.activeTimers += state.countdowns.filter { $0.end > now }.map { ActiveTimer($0, now: now) }
         state.countdowns = []
+        // Alarms and recent timers saved with the old default steepness get today's. A running timer keeps its own.
+        for i in state.alarms.indices {
+            if let saved = state.alarms[i].zen?.steepness { state.alarms[i].zen?.steepness = ZenCurve.current(saved) }
+        }
+        for i in state.timerRecents.indices {
+            if let saved = state.timerRecents[i].buildUp?.steepness { state.timerRecents[i].buildUp?.steepness = ZenCurve.current(saved) }
+        }
         return state
     }
 

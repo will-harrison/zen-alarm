@@ -448,10 +448,14 @@ object TimerRecents {
 /** Progressive chimes: chime k at end - D * r^k until gaps drop below max(2 s, 0.3% of D). */
 object ZenCurve {
     val GOLDEN = (sqrt(5.0) - 1) / 2
-    val STEEPNESS_RANGE = 0.40..0.85
+    val STEEPNESS_RANGE = 0.15..0.85
 
     /** Where the steepness slider starts, and what every alarm uses. */
-    val STANDARD = GOLDEN
+    // It gives 5 chimes, or fewer for a build-up under 2:51, which has no room for 5 with 2 seconds between them.
+    const val STANDARD = 0.25
+
+    /** What a saved steepness is now: one that was the default then follows the default. */
+    fun current(saved: Double): Double = if (saved == GOLDEN) STANDARD else saved
 
     fun chimeTimes(start: Instant, end: Instant, steepness: Double = STANDARD): List<Instant> {
         val d = Duration.between(start, end).toMillis() / 1000.0

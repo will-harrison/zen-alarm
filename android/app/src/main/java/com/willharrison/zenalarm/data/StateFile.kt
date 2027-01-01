@@ -11,6 +11,7 @@ import com.willharrison.zenalarm.core.TimerRecent
 import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.core.ZenCountdown
+import com.willharrison.zenalarm.core.ZenCurve
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -146,7 +147,7 @@ class StateFile(private val file: File) {
                 snoozeMinutes = j.getInt("snooze"),
                 skipDays = j.getJSONArray("skips").let { a -> (0 until a.length()).map { LocalDate.parse(a.getString(it)) }.toSet() },
                 wakeSetId = if (j.has("set")) UUID.fromString(j.getString("set")) else null,
-                zen = if (j.has("zenMin")) ZenBuildUp(j.getInt("zenMin"), j.getDouble("zenR")) else null,
+                zen = if (j.has("zenMin")) ZenBuildUp(j.getInt("zenMin"), ZenCurve.current(j.getDouble("zenR"))) else null,
                 pinned = j.getBoolean("pinned"),
                 lastUsed = Instant.ofEpochMilli(j.getLong("used")),
                 silencedThrough = if (j.has("silenced")) Instant.ofEpochMilli(j.getLong("silenced")) else null,
@@ -161,7 +162,9 @@ class StateFile(private val file: File) {
         }.onFailure { lost = true }.getOrDefault(emptyMap()),
         unreadable = o.optBoolean("unreadable"),
         timerRecents = o.entries("recents") {
-            TimerRecent(it.getLong("d"), it.getString("l"), Instant.ofEpochMilli(it.getLong("u")), it.getBoolean("p"), it.buildUp())
+            TimerRecent(it.getLong("d"), it.getString("l"), Instant.ofEpochMilli(it.getLong("u")), it.getBoolean("p"),
+                // Started again, it gets today's default. A running timer keeps its own.
+                it.buildUp()?.let { b -> b.copy(steepness = ZenCurve.current(b.steepness)) })
         },
         timers = o.entries("timers") {
             ActiveTimer(UUID.fromString(it.getString("id")), it.getLong("d"), it.getString("l"),

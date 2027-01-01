@@ -38,6 +38,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - A timer's "Label (optional)" is now Timer Name, with a label that stays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Zen starts with 5 chimes instead of 11, and the Steepness slider goes lower. Alarms and recent timers that had
+  the old default follow. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D62](decisions/README.md#d62))
 
 
 

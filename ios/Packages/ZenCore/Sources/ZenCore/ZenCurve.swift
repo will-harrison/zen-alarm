@@ -6,12 +6,16 @@ import Foundation
 /// chime k rings at `end - D * r^k` (D = build-up length, r = steepness).
 /// Chimes stop being added once the gap between them drops below
 /// max(2 s, 0.3% of D); then the real alarm rings at `end`.
-/// The rule is scale-free, so 10 minutes and 1 week both give about 11 chimes.
+/// The rule is scale-free: with the default, 3 minutes and 1 week both give 5 chimes.
 public enum ZenCurve {
     public static let golden = (sqrt(5.0) - 1) / 2   // 1/φ ≈ 0.618
-    public static let steepnessRange = 0.40...0.85
+    public static let steepnessRange = 0.15...0.85
     /// Where the Steepness slider starts, and what every alarm uses.
-    public static let standard = golden
+    /// It gives 5 chimes, or fewer for a build-up under 2:51, which has no room for 5 with 2 seconds between them.
+    public static let standard = 0.25
+
+    /// What a saved steepness is now: one that was the default until build 96 follows the default.
+    public static func current(_ saved: Double) -> Double { saved == golden ? standard : saved }
 
     public static func minGap(for duration: TimeInterval) -> TimeInterval {
         max(2, duration * 0.003)

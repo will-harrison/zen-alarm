@@ -147,14 +147,15 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 ## 10. Zen progressive alarm (any time scale)
 
 Based on the Now & Zen Zen Alarm Clock: instead of one loud alarm, a chime
-strikes once, then again at shorter and shorter intervals (golden-ratio
-spacing) until it rings continuously at the end time.
+strikes once, then again at shorter and shorter intervals until it rings
+continuously at the end time.
 
-- **Build-up on a regular alarm**: e.g. ring at 7:00 with a 10-minute build-up.
+- **Build-up on a regular alarm**: e.g. ring at 7:00 with a 10-minute build-up. It always uses the
+  default steepness.
 - **Build-up on a timer**, at any time scale: 10 minutes, an hour ("leave at
   5:00"), a day or a week ("flight Friday 6 AM"). One switch on the timer form,
   off until you turn it on. Settings: start of build-up (**right away**, or a
-  chosen time before the end) and steepness (default 1/φ ≈ 0.618). Starting
+  chosen time before the end) and steepness (0.15 to 0.85, default 0.25). Starting
   right away strikes the first chime at once.
 - **A build-up is never longer than the time left.** The timer form offers only the units that fit, and no
   unit picker when that's minutes alone. A start that no longer fits is shown and used as the most that does,
@@ -167,7 +168,9 @@ spacing) until it rings continuously at the end time.
   same end and the same chimes.
 - Chime k rings at `end − D·rᵏ` (D = build-up length, r = steepness).
   It stops adding chimes once the gap gets shorter than max(2 s, 0.3% of D),
-  then the real alarm rings at the end. This gives about 11 chimes at any scale.
+  then the real alarm rings at the end. The default gives 5 chimes at any scale: for 10 minutes, at
+  10:00, 2:30, 0:37, 0:09 and 0:02 before the end. Under 2:51 there is room for 4, under 43 seconds for 3.
+- Alarms and recent timers saved with an earlier default follow the new one. A running timer keeps its own.
 - Delivery: while the app is running (e.g. overnight sleep tracking) it plays
   the chimes itself, through silent mode. Otherwise the chimes are
   notifications, which are silent if the phone is muted. The end of the build-up is always a real

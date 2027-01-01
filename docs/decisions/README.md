@@ -128,6 +128,16 @@ Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is aver
   night. A second file for tonight, which then has to be merged back without losing or doubling a night.
 - **Limit:** a night cut short has no end time. It ends with the last minute saved, and says so.
 
+### D62
+**Zen starts with 5 chimes** · 2026-12-31
+
+Each gap is a quarter of the one before, instead of 62%. The slider reaches down to 0.15.
+- **Why:** 11 chimes bunch up at the end and sound like one. The old default was near the middle of the slider and
+  nobody had chosen it, so saved alarms and recent timers that have it follow.
+- **Turned down:** 7 chimes, which the slider could already do, but it was still more than wanted. Changing a timer that
+  is running.
+- **Limit:** in a 10 minute build-up, 7 and a half minutes are quiet after the first chime. Someone who chose the old
+  default on the slider by hand gets the new one too, because the two can't be told apart.
 
 
 ### D59
@@ -468,6 +478,7 @@ While sleep tracking runs, the app plays the chimes itself. Android plays them a
 **Zen countdowns work at any length** · 2026-12-11
 
 Chimes come closer together toward the end, spaced by the golden ratio, from 10 minutes to weeks.
+The spacing is replaced by [D62](#d62).
 - **Why:** it's modeled on the Zen Alarm Clock, whose build-up lasts about 10 minutes.
   Stretching it lets you hear a deadline coming.
 - **Turned down:** the fixed 10 minutes.

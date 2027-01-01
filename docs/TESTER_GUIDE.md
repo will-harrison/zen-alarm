@@ -31,7 +31,7 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - Let a timer ring with your phone locked. Is Stop the only button?
 - Pause a timer, then resume it. Does the end time make sense?
 - On an Always-On screen, start a timer, lock the phone and let the screen dim. Does it say when the timer rings?
-- Start a 10-minute timer with Zen build-up on. How does the build-up sound? Pause it for a minute: do the chimes wait too?
+- Start a 10-minute timer with Zen build-up on. Are 5 chimes too few? Pause it for a minute: do the chimes wait too?
 - Set a timer that ends tomorrow or later. Does it show the right day?
 - Add a few places on World. Is your own time easy to spot?
 - Turn on Smart wake and a bedtime reminder for a morning alarm, then tap Start sleep when it reminds you. Does its Snooze work? Keep your phone plugged in near the bed. Were you woken at or before your first alarm, and did your alarms still ring?

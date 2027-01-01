@@ -32,6 +32,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - A timer's label is now called Timer Name.
 
+- Zen starts with 5 chimes instead of 11, on your alarms too. For more on a timer, slide Steepness to the right.
 
 
 
