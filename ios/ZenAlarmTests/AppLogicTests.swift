@@ -134,7 +134,7 @@ final class AppLogicTests: XCTestCase {
             ("off", { await model.setEnabled(a.id, false) }),
             ("delete", { await model.delete(a.id) }),
             ("skip next", { await model.skipNext(a.id) }),
-            ("I'm up", { await model.imUp(wakeSetID: set) }),
+            ("I'm awake", { await model.imUp(wakeSetID: set) }),
             ("edit", { var later = a; later.time = ClockTime(Date() + 7200, calendar: model.calendar); await model.upsert(later, setName: "Work") }),
         ]
         for (name, change) in changes {

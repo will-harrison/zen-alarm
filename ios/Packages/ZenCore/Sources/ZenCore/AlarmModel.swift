@@ -74,7 +74,7 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var sound: String
     public var pinned: Bool
     public var lastUsed: Date
-    /// Rings at or before this moment are silenced ("I'm up" in a wake-up set).
+    /// Rings at or before this moment are silenced ("I'm awake" in a wake-up set).
     public var silencedThrough: Date?
     /// Minutes before the first alarm of its set (or before this one) that smart wake may ring. Nil is off.
     /// Shared by a whole set. Optional, so alarms saved before it existed still load.

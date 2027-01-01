@@ -21,6 +21,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - "I'm up" shows from an hour before a wake-up set's first alarm until its last, and while one of them is snoozed.
   ([D82](decisions/README.md#d82))
 - "I'm up" doesn't show while a wake-up set's next alarm is skipped.
+- "I'm up" is called "I'm awake", on the Lock Screen too.
 
 ## 1.0 (96), December 28, 2026
 

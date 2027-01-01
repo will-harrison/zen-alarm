@@ -18,7 +18,7 @@ private func alarm(_ h: Int, _ m: Int = 0, _ rule: RepeatRule = .weekly(RepeatRu
     AlarmSpec(time: ClockTime(hour24: h, minute: m), rule: rule, enabled: on, wakeSetID: set, lastUsed: used)
 }
 
-/// What "I'm up" silences, and for how long: section 8.
+/// What "I'm awake" silences, and for how long: section 8.
 struct AwakeTests {
     private let morning = [alarm(7, set: work), alarm(7, 30, set: work), alarm(7, 50, set: work)]
 

@@ -103,7 +103,7 @@ data class AlarmSpec(
     val zen: ZenBuildUp? = null,
     val pinned: Boolean = false,
     val lastUsed: Instant = Instant.now(),
-    val silencedThrough: Instant? = null,  // "I'm up" in a wake-up set
+    val silencedThrough: Instant? = null,  // "I'm awake" in a wake-up set
     val ringsNextTime: Boolean = false,    // repeat "None": rule is a Once whose day the app chose, not the user
     /** Minutes before the first alarm of its set (or before this one) that smart wake may ring. Null is off. Shared by a whole set. */
     val smartWake: Int? = null,

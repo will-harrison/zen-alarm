@@ -55,7 +55,7 @@ struct CancelSnoozeIntent: LiveActivityIntent {
 }
 
 struct ImUpIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "I'm Up"
+    static var title: LocalizedStringResource = "I'm Awake"
     static var description = IntentDescription("Ends the snooze and silences the rest of this wake-up set.")
 
     @Parameter(title: "Wake-up set ID") var wakeSetID: String

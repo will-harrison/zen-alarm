@@ -164,7 +164,7 @@ fun timeText(i: Instant): String =
 /** On while the set is silenced. Off, what's left of it rings again. */
 @Composable
 private fun AwakeSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
-    Text("I'm up", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 8.dp))
+    Text("I'm awake", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 8.dp))
     Switch(checked = on, colors = SwitchDefaults.colors(checkedTrackColor = ZenColors.success), onCheckedChange = onChange)
 }
 

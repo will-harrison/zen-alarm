@@ -169,7 +169,7 @@ private struct AwakeSwitch: View {
         Toggle(isOn: Binding(get: { model.isAwake(id, now: now) }, set: { awake in
             Task { if awake { await model.imUp(wakeSetID: id) } else { await model.ringAgain(wakeSetID: id) } }
         })) {
-            Text("I'm up").font(.zen(.body, semibold: true)).foregroundStyle(ZenStyle.text)
+            Text("I'm awake").font(.zen(.body, semibold: true)).foregroundStyle(ZenStyle.text)
         }
         .tint(ZenStyle.success)
         .fixedSize()

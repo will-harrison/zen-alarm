@@ -108,7 +108,7 @@ final class FumbleUITests: XCTestCase {
         launch()
         let soon = Calendar.current.dateComponents([.hour, .minute], from: Date() + 25 * 60), hour = soon.hour!
         addAlarm(hour: hour % 12 == 0 ? 12 : hour % 12, minute: soon.minute!, hour < 12 ? "AM" : "PM", set: "Early")
-        let label = "I'm up"
+        let label = "I'm awake"
         let header = app.staticTexts["EARLY"], silent = text(containing: "Early is silent through"), row = text(containing: "Silenced: you're awake")
         /// On the same line as the name.
         func awake() -> XCUIElement {

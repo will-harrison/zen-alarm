@@ -92,7 +92,7 @@ struct LockScreenTests {
         let activity = Activity(testDescription: label, kind: .alarm, label: label, wakeSetID: "Work")
         let (lines, height) = try draw(lockScreen(activity, state(endingAt: .now + 590)), dimmed: false, "Buttons \(label) \(size)", size: size)
         #expect(lines.contains { $0.contains("Cancelsnooze") }, "\(lines)")
-        #expect(lines.contains { $0.contains(#/m.?up$/#) }, "\(lines)")
+        #expect(lines.contains { $0.contains(#/m.?awake$/#) }, "\(lines)")
         #expect(lines.contains { $0.contains(#/9:[345]\d/#) }, "\(lines)")
         #expect(height <= 160)
     }
