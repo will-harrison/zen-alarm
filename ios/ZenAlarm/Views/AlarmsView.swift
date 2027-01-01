@@ -16,99 +16,89 @@ struct AlarmsView: View {
 
     var body: some View {
         @Bindable var model = model
-        let now = Date()
+        NavigationStack {
+            // What rings next, and in how long, depends on the time.
+            TimelineView(.everyMinute) { _ in list(now: Date()) }
+                .scrollContentBackground(.hidden)
+                .background(ZenStyle.background)
+                .zenScreenTitle("Alarms") {
+                    Button(action: newAlarm) { Image(systemName: "plus") }
+                        .accessibilityLabel("New alarm")
+                }
+                .sheet(item: $editing) { editing in
+                    let alarm = editing.alarm
+                    AlarmEditor(original: alarm, isNew: editing.isNew, setName: alarm.wakeSetID.flatMap { model.setNames[$0] } ?? "") { saved, setName in
+                        Task { await model.upsert(saved, setName: setName) }
+                    }
+                }
+                .sheet(item: $skipping) { alarm in
+                    SkipDaysSheet(alarm: alarm)
+                }
+                .sheet(item: $model.skipping) { day in
+                    DaySkipSheet(day: day, alarms: DaySkip.alarms(model.state.alarms, on: day, now: Date(), calendar: model.calendar))
+                }
+        }
+    }
+
+    private func list(now: Date) -> some View {
         let groups = AlarmList.groups(model.state.alarms, setNames: model.setNames, now: now, calendar: model.calendar)
         let day = DaySkip.day(for: model.state.alarms, now: now, calendar: model.calendar)
         let due = DaySkip.alarms(model.state.alarms, on: day, now: now, calendar: model.calendar)
-        NavigationStack {
-            List {
-                if model.state.unreadable {
-                    Section { UnreadableNotice().listRowBackground(ZenStyle.highlight) }
-                }
+        return List {
+            if model.state.unreadable {
+                Section { UnreadableNotice().listRowBackground(ZenStyle.highlight) }
+            }
 
-                if !model.state.snoozes.isEmpty {
-                    Section {
-                        ForEach(model.state.snoozes, id: \.osID) { snooze in
-                            SnoozeBanner(snooze: snooze)
-                                .listRowBackground(ZenStyle.highlight)
-                        }
+            if !model.state.snoozes.isEmpty {
+                Section {
+                    ForEach(model.state.snoozes, id: \.osID) { snooze in
+                        SnoozeBanner(snooze: snooze)
+                            .listRowBackground(ZenStyle.highlight)
                     }
                 }
+            }
 
-                if let next = groups.next {
-                    Section {
-                        Text(monoNumbers: "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .headline, semibold: true)
-                            .font(.zen(.headline, semibold: true))
-                            .foregroundStyle(ZenStyle.tint)
-                        if !due.isEmpty { DaySkipButton(day: day, alarms: due, now: now) }
-                    }
+            if let next = groups.next {
+                Section {
+                    Text(monoNumbers: "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .headline, semibold: true)
+                        .font(.zen(.headline, semibold: true))
+                        .foregroundStyle(ZenStyle.tint)
+                    if !due.isEmpty { DaySkipButton(day: day, alarms: due, now: now) }
                 }
+            }
 
-                ForEach(groups.sets) { set in
-                    Section {
-                        ForEach(set.alarms) { alarm in
-                            row(alarm, now: now)
-                        }
-                    } header: {
-                        HStack {
-                            ZenHeader(set.name)
-                            Spacer()
-                            if set.alarms.contains(where: { ($0.silencedThrough ?? now) > now }) {
-                                Button("Ring again") { Task { await model.ringAgain(wakeSetID: set.id) } }
-                                    .buttonStyle(.bordered)
-                            } else {
-                                Button("I'm up") { Task { await model.imUp(wakeSetID: set.id) } }
-                                    .buttonStyle(.borderedProminent)
-                                    .controlSize(.small)
-                                    .tint(ZenStyle.success)
-                            }
-                        }
+            ForEach(groups.active) { group in
+                Section {
+                    ForEach(group.alarms) { alarm in
+                        row(alarm, now: now)
                     }
-                }
-
-                if groups.sets.isEmpty || !groups.other.isEmpty {
-                    Section {
-                        if groups.other.isEmpty {
-                            EmptyStateButton(text: "No active alarms. Tap to add one.", action: newAlarm)
-                        }
-                        ForEach(groups.other) { alarm in
-                            row(alarm, now: now)
-                        }
-                    } header: {
+                } header: {
+                    VStack(alignment: .leading, spacing: 8) {
                         // Under named sets, a line is enough to set the rest apart.
-                        if groups.sets.isEmpty { ZenHeader("Active") } else { Divider().overlay(ZenStyle.icon) }
+                        if group.name == nil && group.id != groups.active.first?.id { GroupLine() }
+                        if let name = group.name { SetHeader(id: group.id, name: name, now: now) }
                     }
                 }
+            }
 
-                if !groups.recent.isEmpty {
-                    Section {
-                        ForEach(groups.recent) { alarm in
-                            row(alarm, now: now)
-                        }
-                    } header: {
-                        ZenHeader("Recent")
-                    } footer: {
-                        Text("Turned-off alarms you haven't used in 30 days are removed automatically. Pin one (★) to keep it.")
+            if groups.active.isEmpty {
+                Section {
+                    EmptyStateButton(text: "No active alarms. Tap to add one.", action: newAlarm)
+                } header: {
+                    ZenHeader("Active")
+                }
+            }
+
+            if !groups.recent.isEmpty {
+                Section {
+                    ForEach(groups.recent) { alarm in
+                        row(alarm, now: now)
                     }
+                } header: {
+                    ZenHeader("Recent")
+                } footer: {
+                    Text("Turned-off alarms you haven't used in 30 days are removed automatically. Pin one (★) to keep it.")
                 }
-            }
-            .scrollContentBackground(.hidden)
-            .background(ZenStyle.background)
-            .zenScreenTitle("Alarms") {
-                Button(action: newAlarm) { Image(systemName: "plus") }
-                    .accessibilityLabel("New alarm")
-            }
-            .sheet(item: $editing) { editing in
-                let alarm = editing.alarm
-                AlarmEditor(original: alarm, isNew: editing.isNew, setName: alarm.wakeSetID.flatMap { model.setNames[$0] } ?? "") { saved, setName in
-                    Task { await model.upsert(saved, setName: setName) }
-                }
-            }
-            .sheet(item: $skipping) { alarm in
-                SkipDaysSheet(alarm: alarm)
-            }
-            .sheet(item: $model.skipping) { day in
-                DaySkipSheet(day: day, alarms: DaySkip.alarms(model.state.alarms, on: day, now: Date(), calendar: model.calendar))
             }
         }
     }
@@ -145,6 +135,35 @@ struct AlarmsView: View {
                     .tint(.indigo)
                 }
             }
+    }
+}
+
+/// Sets a group of alarms apart from the one above it.
+private struct GroupLine: View {
+    var body: some View { Divider().overlay(ZenStyle.icon) }
+}
+
+/// A wake-up set's name, and what can be done with all of it.
+private struct SetHeader: View {
+    @Environment(AppModel.self) private var model
+    let id: UUID
+    let name: String
+    let now: Date
+
+    var body: some View {
+        HStack {
+            ZenHeader(name)
+            Spacer()
+            if model.state.alarms.contains(where: { $0.wakeSetID == id && ($0.silencedThrough ?? now) > now }) {
+                Button("Ring again") { Task { await model.ringAgain(wakeSetID: id) } }
+                    .buttonStyle(.bordered)
+            } else {
+                Button("I'm up") { Task { await model.imUp(wakeSetID: id) } }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                    .tint(ZenStyle.success)
+            }
+        }
     }
 }
 

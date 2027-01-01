@@ -178,6 +178,9 @@ object Planner {
         return occurrences(alarm, now, zone, horizonDays = 400).firstOrNull()
     }
 
+    /** The next ring that isn't skipped, silenced or not: where the alarm stands in the day. */
+    fun nextDue(alarm: AlarmSpec, now: Instant, zone: ZoneId): ZonedDateTime? = nextRing(alarm.copy(silencedThrough = null), now, zone)
+
     /** Null when neither the next ring nor tomorrow is skipped. */
     fun skipStatus(alarm: AlarmSpec, now: Instant, zone: ZoneId): String? {
         if (!alarm.enabled || !alarm.rule.isRepeating) return null
@@ -244,10 +247,11 @@ object WakeSet {
 object AlarmList {
     const val RECENT_DAYS = 30L
 
-    data class SetGroup(val id: UUID, val name: String, val alarms: List<AlarmSpec>)
+    /** A wake-up set, or alarms with no set: then id is the first alarm's and name is null. */
+    data class Group(val id: UUID, val name: String?, val alarms: List<AlarmSpec>)
 
-    /** next = the soonest ring of any alarm; other = enabled alarms with no wake-up set. */
-    data class Groups(val next: Instant?, val sets: List<SetGroup>, val other: List<AlarmSpec>, val recent: List<AlarmSpec>)
+    /** next = the soonest ring of any alarm. */
+    data class Groups(val next: Instant?, val active: List<Group>, val recent: List<AlarmSpec>)
 
     /** Repeat days from Monday (weekdays before weekends), one-time alarms last by date, then time. */
     private val order = compareBy<AlarmSpec>(
@@ -256,17 +260,38 @@ object AlarmList {
         { a -> a.time.localTime },
     )
 
-    /** Enabled alarms by wake-up set name, then repeat days, then time. */
+    /** Enabled alarms by wake-up set name, those with no set last. In each, by repeat days, then time. */
     fun groups(alarms: List<AlarmSpec>, setNames: Map<UUID, String>, now: Instant, zone: ZoneId): Groups {
         val active = alarms.filter { it.enabled }.sortedWith(order)
         val next = active.mapNotNull { Planner.nextRing(it, now, zone)?.toInstant() }.minOrNull()
-        val sets = active.filter { it.wakeSetId != null }.groupBy { it.wakeSetId!! }
-            .map { (id, members) -> SetGroup(id, setNames[id] ?: "Wake-up set", members) }
-            .sortedBy { it.name.lowercase() }
+
+        val sets = grouped(active.filter { it.wakeSetId != null }, setNames).sortedBy { it.name?.lowercase() }
+        val list = sets + grouped(active.filter { it.wakeSetId == null }, setNames)
+
+        return Groups(next, list, recent(alarms, now))
+    }
+
+    /** In the order given: a set comes where its first alarm is, and alarms with no set between two sets share a group. */
+    private fun grouped(alarms: List<AlarmSpec>, setNames: Map<UUID, String>): List<Group> {
+        val groups = mutableListOf<Group>()
+        for (a in alarms) {
+            val last = groups.lastOrNull()
+            when {
+                a.wakeSetId != null -> if (groups.none { it.id == a.wakeSetId }) {
+                    groups += Group(a.wakeSetId, setNames[a.wakeSetId] ?: "Wake-up set", alarms.filter { it.wakeSetId == a.wakeSetId })
+                }
+                last != null && last.name == null -> groups[groups.lastIndex] = last.copy(alarms = last.alarms + a)
+                else -> groups += Group(a.id, null, listOf(a))
+            }
+        }
+        return groups
+    }
+
+    /** Disabled alarms used in the last 30 days or pinned. Pinned first, then last used first. */
+    private fun recent(alarms: List<AlarmSpec>, now: Instant): List<AlarmSpec> {
         val cutoff = now - Duration.ofDays(RECENT_DAYS)
-        val recent = alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }
+        return alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }
             .sortedWith(compareByDescending<AlarmSpec> { it.pinned }.thenByDescending { it.lastUsed })
-        return Groups(next, sets, active.filter { it.wakeSetId == null }, recent)
     }
 
     fun ageOut(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<AlarmSpec> {

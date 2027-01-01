@@ -3,33 +3,54 @@ import Foundation
 public enum AlarmList {
     public static let recentDays = 30
 
-    public struct SetGroup: Equatable, Identifiable, Sendable {
+    /// A wake-up set, or alarms with no set.
+    public struct Group: Equatable, Identifiable, Sendable {
+        /// The set's, or that of the first alarm.
         public var id: UUID
-        public var name: String
+        /// Nil for alarms with no set.
+        public var name: String?
         public var alarms: [AlarmSpec]
     }
 
     public struct Groups: Equatable, Sendable {
         /// The soonest ring of any alarm, wherever it is in the list.
         public var next: Date?
-        public var sets: [SetGroup]
-        /// Enabled alarms with no wake-up set.
-        public var other: [AlarmSpec]
+        public var active: [Group]
         public var recent: [AlarmSpec]
     }
 
-    /// Enabled alarms by wake-up set name, then repeat days, then time.
-    /// Recent = disabled, used in the last 30 days, newest first.
+    /// Enabled alarms by wake-up set name, those with no set last. In each, by repeat days, then time.
     public static func groups(_ alarms: [AlarmSpec], setNames: [UUID: String], now: Date, calendar: Calendar) -> Groups {
         let active = alarms.filter(\.enabled).sorted(by: ordered)
         let next = active.compactMap { Planner.nextRing(of: $0, after: now, calendar: calendar) }.min()
-        let sets = Dictionary(grouping: active.filter { $0.wakeSetID != nil }, by: { $0.wakeSetID! })
-            .map { SetGroup(id: $0.key, name: setNames[$0.key] ?? "Wake-up set", alarms: $0.value) }
-            .sorted { $0.name.lowercased() < $1.name.lowercased() }
+
+        let sets = grouped(active.filter { $0.wakeSetID != nil }, setNames: setNames).sorted { ($0.name ?? "").lowercased() < ($1.name ?? "").lowercased() }
+        let list = sets + grouped(active.filter { $0.wakeSetID == nil }, setNames: setNames)
+
+        return Groups(next: next, active: list, recent: recent(alarms, now: now))
+    }
+
+    /// In the order given: a set comes where its first alarm is, and alarms with no set between two sets share a group.
+    public static func grouped(_ alarms: [AlarmSpec], setNames: [UUID: String]) -> [Group] {
+        var groups: [Group] = []
+        for alarm in alarms {
+            if let set = alarm.wakeSetID {
+                if groups.contains(where: { $0.id == set }) { continue }
+                groups.append(Group(id: set, name: setNames[set] ?? "Wake-up set", alarms: alarms.filter { $0.wakeSetID == set }))
+            } else if let last = groups.last, last.name == nil {
+                groups[groups.count - 1].alarms.append(alarm)
+            } else {
+                groups.append(Group(id: alarm.id, name: nil, alarms: [alarm]))
+            }
+        }
+        return groups
+    }
+
+    /// Disabled alarms used in the last 30 days or pinned. Pinned first, then last used first.
+    private static func recent(_ alarms: [AlarmSpec], now: Date) -> [AlarmSpec] {
         let cutoff = now.addingTimeInterval(-Double(recentDays) * 86400)
-        let recent = alarms.filter { !$0.enabled && ($0.pinned || $0.lastUsed >= cutoff) }
+        return alarms.filter { !$0.enabled && ($0.pinned || $0.lastUsed >= cutoff) }
             .sorted { ($0.pinned ? 1 : 0, $0.lastUsed) > ($1.pinned ? 1 : 0, $1.lastUsed) }
-        return Groups(next: next, sets: sets, other: active.filter { $0.wakeSetID == nil }, recent: recent)
     }
 
     /// Repeat days from Monday (weekdays before weekends), one-time alarms last by date, then time.

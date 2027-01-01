@@ -68,7 +68,7 @@ fun AlarmsScreen() {
     val state by Repository.state.collectAsState()
     var editing by remember { mutableStateOf<Pair<AlarmSpec, Boolean>?>(null) }
     var skipping by remember { mutableStateOf<AlarmSpec?>(null) }
-    val now = Instant.now()
+    val now = rememberNow(10_000)      // what rings next, and in how long, depends on the time
     val groups = AlarmList.groups(state.alarms, state.wakeSetNames, now, Repository.zone)
 
     val newAlarm = { editing = Repository.newAlarmTemplate() to true }
@@ -106,25 +106,28 @@ fun AlarmsScreen() {
             groups.next?.let { next ->
                 item { Text(monoNumbers("Next: " + Format.timeAndDay(next, now, Repository.zone)), color = ZenColors.tint, fontWeight = FontWeight.SemiBold) }
             }
-            groups.sets.forEach { set ->
-                item(key = "w${set.id}") {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { SectionTitle(set.name) }
-                        Button(
-                            onClick = { Repository.update { s -> s.imUp(set.id, Instant.now()) } },
-                            colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
-                        ) {
-                            Text("I'm up")
+            groups.active.forEachIndexed { i, group ->
+                item(key = "g${group.id}") {
+                    // Under named sets, a line is enough to set the rest apart.
+                    if (group.name == null && i > 0) GroupLine()
+                    group.name?.let { name ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { SectionTitle(name) }
+                            Button(
+                                onClick = { Repository.update { s -> s.imUp(group.id, Instant.now()) } },
+                                colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
+                            ) {
+                                Text("I'm up")
+                            }
                         }
                     }
                 }
-                items(set.alarms, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+                items(group.alarms, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
             }
-            // Under named sets, a line is enough to set the rest apart.
-            if (groups.sets.isEmpty()) item { SectionTitle("Active") }
-            else if (groups.other.isNotEmpty()) item { HorizontalDivider(Modifier.padding(vertical = 12.dp)) }
-            if (groups.sets.isEmpty() && groups.other.isEmpty()) item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
-            items(groups.other, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+            if (groups.active.isEmpty()) {
+                item { SectionTitle("Active") }
+                item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
+            }
             if (groups.recent.isNotEmpty()) {
                 item { SectionTitle("Recent") }
                 items(groups.recent, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
@@ -155,6 +158,10 @@ fun AlarmsScreen() {
 
 fun timeText(i: Instant): String =
     i.atZone(Repository.zone).toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))
+
+/** Sets a group of alarms apart from the one above it. */
+@Composable
+private fun GroupLine() = HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

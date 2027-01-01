@@ -150,8 +150,15 @@ public enum Planner {
     public static func nextRing(of alarm: AlarmSpec, after now: Date, calendar: Calendar) -> Date? {
         guard alarm.enabled else { return nil }
         if case .once = alarm.rule { return occurrences(of: alarm, after: now, calendar: calendar).first }
-        // Look far enough ahead to get past long skip ranges.
-        return occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 400).first
+        // Look far enough ahead to get past long skip ranges, but only when the week ahead has no ring.
+        return [7, 400].lazy.compactMap { occurrences(of: alarm, after: now, calendar: calendar, horizonDays: $0).first }.first
+    }
+
+    /// The next ring that isn't skipped, silenced or not: where the alarm stands in the day.
+    public static func nextDue(of alarm: AlarmSpec, after now: Date, calendar: Calendar) -> Date? {
+        var alarm = alarm
+        alarm.silencedThrough = nil
+        return nextRing(of: alarm, after: now, calendar: calendar)
     }
 
     public static func plan(for alarm: AlarmSpec, now: Date, calendar: Calendar) -> SchedulePlan {

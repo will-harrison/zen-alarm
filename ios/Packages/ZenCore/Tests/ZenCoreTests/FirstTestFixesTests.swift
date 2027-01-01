@@ -144,18 +144,29 @@ struct WakeSetNameTests {
         let loose = alarm(9), off = alarm(3, set: gym, enabled: false)
         let g = AlarmList.groups([once, weekend, loose, late, off, run, early],
                                  setNames: [work: "Work", gym: "gym"], now: now, calendar: cal)
-        #expect(g.sets.map(\.name) == ["gym", "Work"])
-        #expect(g.sets.map { $0.alarms.map(\.id) } == [[run.id], [early.id, late.id, weekend.id]])
-        #expect(g.other.map(\.id) == [loose.id, once.id])
+        #expect(g.active.map(\.name) == ["gym", "Work", nil])
+        #expect(g.active.map { $0.alarms.map(\.id) } == [[run.id], [early.id, late.id, weekend.id], [loose.id, once.id]])
         #expect(g.recent.map(\.id) == [off.id])
         // The next ring is found wherever it sits, and an off alarm never counts.
         #expect(g.next == cal.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 5, minute: 30)))
         #expect(Format.timeAndDay(try #require(g.next), now: now, calendar: cal) == "5:30 AM tomorrow")
     }
 
+    /// Most alarms ring within a week. One with a long skip range is looked for further ahead.
+    @Test func theNextRingIsFoundPastALongSkip() throws {
+        let now = try #require(cal.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 20)))
+        var a = alarm(7)
+        let first = try #require(Planner.nextRing(of: a, after: now, calendar: cal))
+        a.silencedThrough = first
+        #expect(Planner.nextDue(of: a, after: now, calendar: cal) == first)
+        #expect(Planner.nextRing(of: a, after: now, calendar: cal) == first + 86_400)
+        a.skipDays = Set((1...30).map { DayKey(now, calendar: cal).adding(days: $0, calendar: cal) })
+        #expect(Planner.nextDue(of: a, after: now, calendar: cal) == cal.date(from: DateComponents(year: 2027, month: 1, day: 25, hour: 7)))
+    }
+
     @Test func emptyListHasNothingNext() {
         let g = AlarmList.groups([], setNames: [:], now: Date(), calendar: cal)
-        #expect(g.next == nil && g.sets.isEmpty && g.other.isEmpty)
+        #expect(g.next == nil && g.active.isEmpty && g.recent.isEmpty)
     }
 
     @Test func setsFromEarlierBuildsGetTheNameTheAppShowed() {

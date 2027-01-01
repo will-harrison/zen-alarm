@@ -181,3 +181,10 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(model.state.snoozes.map(\.osID), [again.osID])
     }
 }
+
+extension ClockTime {
+    /// What a clock shows at `date`.
+    init(_ date: Date, calendar: Calendar) {
+        self.init(hour24: calendar.component(.hour, from: date), minute: calendar.component(.minute, from: date))
+    }
+}

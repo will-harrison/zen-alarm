@@ -86,7 +86,7 @@ class CoreTest {
         val aged = AlarmList.ageOut(listOf(old, pinned, recent, active), now, zone)
         assertEquals(setOf(pinned.id, recent.id, active.id), aged.map { it.id }.toSet())
         val g = AlarmList.groups(aged, emptyMap(), now, zone)
-        assertEquals(listOf(active.id), g.other.map { it.id })
+        assertEquals(listOf(listOf(active.id)), g.active.map { s -> s.alarms.map { it.id } })
         assertEquals(listOf(pinned.id, recent.id), g.recent.map { it.id })
     }
 
@@ -190,9 +190,8 @@ class CoreTest {
         val loose = alarm(9)
         val off = alarm(3, set = gym, enabled = false)
         val g = AlarmList.groups(listOf(once, weekend, loose, late, off, run, early), mapOf(work to "Work", gym to "gym"), now, zone)
-        assertEquals(listOf("gym", "Work"), g.sets.map { it.name })
-        assertEquals(listOf(listOf(run.id), listOf(early.id, late.id, weekend.id)), g.sets.map { s -> s.alarms.map { it.id } })
-        assertEquals(listOf(loose.id, once.id), g.other.map { it.id })
+        assertEquals(listOf("gym", "Work", null), g.active.map { it.name })
+        assertEquals(listOf(listOf(run.id), listOf(early.id, late.id, weekend.id), listOf(loose.id, once.id)), g.active.map { s -> s.alarms.map { it.id } })
         assertEquals(listOf(off.id), g.recent.map { it.id })
         assertEquals(at(2026, 12, 24, 5, 30), g.next)
         assertEquals("5:30 AM tomorrow", Format.timeAndDay(g.next!!, now, zone))
