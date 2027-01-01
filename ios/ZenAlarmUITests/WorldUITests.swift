@@ -52,6 +52,13 @@ final class WorldUITests: XCTestCase {
     func testDeleteTakesThePlaceThatWasSwiped() throws {
         try add("Tokyo")
         try add("Honolulu")
+
+        // All the way across, like a hand that slips. It still takes a tap.
+        let from = row("Honolulu").coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -app.frame.width, dy: 0)))
+        XCTAssertFalse(row("Honolulu").waitForNonExistence(timeout: 2), "a full swipe deleted it")
+        app.buttons["World"].firstMatch.tap()
+
         delete("Honolulu")
         XCTAssertTrue(row("Tokyo").exists)
         delete("Tokyo")

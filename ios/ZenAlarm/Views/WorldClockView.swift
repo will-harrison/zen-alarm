@@ -28,7 +28,7 @@ struct WorldClockView: View {
 
     private func saved(_ place: WorldPlace, now: Date) -> some View {
         row(place.name, zone: place.timeZone, now: now)
-            .swipeActions {
+            .swipeActions(allowsFullSwipe: false) {
                 Button("Delete", role: .destructive) { model.deletePlace(place.id) }
             }
     }

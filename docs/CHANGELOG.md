@@ -18,6 +18,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Fixed: after midnight on the first of a month, World said Tomorrow for a place where it was still yesterday.
 
+- On World, a swipe shows Delete and waits for a tap, like everywhere else.
 
 ## 1.0 (152), December 31, 2026
 
