@@ -48,6 +48,17 @@ final class WorldUITests: XCTestCase {
         delete("Tokyo")
     }
 
+    /// Color alone wouldn't tell everyone, so the row says it too. Abidjan has the clock of the machine the tests run on.
+    func testVoiceOverSaysWhichPlaceIsAtYourTime() throws {
+        try XCTSkipUnless(TimeZone.current.secondsFromGMT() == 0, "this Mac isn't on GMT")
+        try add("Abidjan")
+        try add("Tokyo")
+        XCTAssertTrue(row("Abidjan").label.hasPrefix("Your time"), row("Abidjan").label)
+        XCTAssertFalse(row("Tokyo").label.contains("Your time"), row("Tokyo").label)
+        delete("Tokyo")
+        delete("Abidjan")
+    }
+
     /// Tokyo is added first. Wherever the two are shown, Delete takes the one that was swiped.
     func testDeleteTakesThePlaceThatWasSwiped() throws {
         try add("Tokyo")

@@ -213,6 +213,7 @@ The rest of this section is iOS only for now.
 ## 12. World clock
 
 - Add any place by name ("Sandpoint, ID"), not just a fixed city list.
+- Places at your own time are highlighted and say `Your time`, so the highlight isn't color alone.
 - iOS resolves the place's time zone by geocoding. Android: name the place and
   pick its time zone from a searchable list.
 - Under each name: the day there and the difference in hours, like `Today, -2 hours` and

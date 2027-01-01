@@ -34,8 +34,13 @@ struct WorldClockView: View {
     }
 
     private func row(_ name: String, zone: TimeZone, now: Date) -> some View {
-        HStack {
+        let yours = WorldClock.offset(zone, home: model.calendar.timeZone, now: now) == 0
+        return HStack {
             VStack(alignment: .leading) {
+                if yours {
+                    Text("\(Image(systemName: "clock.fill")) Your time").accessibilityLabel("Your time")
+                        .font(.zen(.subheadline, semibold: true)).foregroundStyle(ZenStyle.tint)
+                }
                 Text(name).font(.zen(.headline, semibold: true))
                 Text(monoNumbers: WorldClock.text(zone, home: model.calendar.timeZone, now: now), style: .subheadline)
                     .font(.zen(.subheadline)).foregroundStyle(.secondary)
@@ -44,6 +49,8 @@ struct WorldClockView: View {
             Text(time(in: zone, now: now))
                 .font(.zenMono(size: 36, relativeTo: .largeTitle))
         }
+        .accessibilityElement(children: .combine)
+        .listRowBackground(yours ? ZenStyle.highlight : nil)
     }
 
     private func time(in tz: TimeZone, now: Date) -> String {

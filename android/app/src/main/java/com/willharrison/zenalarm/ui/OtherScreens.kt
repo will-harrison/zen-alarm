@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -409,12 +410,15 @@ private val WorldPlace.zone: ZoneId get() = runCatching { ZoneId.of(zoneId) }.ge
 
 @Composable
 private fun PlaceRow(name: String, zone: ZoneId, now: Instant, end: @Composable () -> Unit) {
+    val yours = WorldClock.offsetSec(zone, Repository.zone, now) == 0
     Row(
         Modifier.fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .background(if (yours) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, MaterialTheme.shapes.medium)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
+            if (yours) Text("Your time", color = ZenColors.tint, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
             Text(name, fontWeight = FontWeight.SemiBold)
             Text(monoNumbers(WorldClock.text(zone, Repository.zone, now)), style = MaterialTheme.typography.bodySmall)
         }

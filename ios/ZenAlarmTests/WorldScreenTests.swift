@@ -42,6 +42,16 @@ final class WorldScreenTests: XCTestCase {
         try XCTUnwrap(words.first { $0.text.contains(word) }, "\(word) in \(words)").y
     }
 
+    func testOnlyPlacesAtYourTimeSaySo() async throws {
+        for dark in [true, false] {
+            let words = try await read([place("Early", -120), place("Hereabouts", 0), place("Halfway", 345), place("Nearby", 0)],
+                                       "World, your time \(dark ? "dark" : "light")", dark: dark)
+            let marks = words.filter { $0.text.contains("Your time") }.map(\.y)
+            XCTAssertEqual(marks.count, 2, "\(words)")
+            for (mark, name) in zip(marks, ["Hereabouts", "Nearby"]) { XCTAssertTrue((0..<0.04).contains(try y(name, in: words) - mark), "\(words)") }
+        }
+    }
+
     func testAnEmptyListAsksForAPlace() async throws {
         let words = try await read([], "World, empty")
         XCTAssertLessThan(try y("Add any place", in: words), 0.3, "\(words)")

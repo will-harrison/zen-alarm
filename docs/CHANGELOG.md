@@ -9,6 +9,7 @@ Central. The Android app is in the same repo and isn't released yet.
 ## Unreleased
 
 
+- World highlights the places at your own time and says Your time on them. VoiceOver says it too. On Android as well.
 
 - World spells out the difference, like -2 hours, and says -0 hours instead of same time. Quarter hours are
   exact: +5.75 hours was rounded to +5.8. Android says the same, with the day.

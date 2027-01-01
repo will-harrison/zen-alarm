@@ -7,6 +7,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 ## Next build
 
 
+- World: a place at your own time is highlighted and says Your time.
 
 - World says how far apart you are in hours, like -2 hours. A place at your own time says -0 hours.
 
