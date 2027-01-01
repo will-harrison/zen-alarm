@@ -81,8 +81,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 6. Snooze
 
-- Snooze is a switch on each alarm, **off for new alarms**. Turned on, it starts
-  at 10 minutes and can be 1 to 60. Alarms saved before this keep their snooze.
+- Snooze is a switch on each alarm, **off for new alarms**. Turned on, it can be 1 to 60 minutes,
+  picked from a menu. Alarms saved before this keep their snooze.
+- **It starts at 10 minutes, or at your usual**: the length that at least two of the last three alarms
+  you used have, among those with a snooze. The app reads that from the alarms and keeps nothing else about it.
 - A snoozed alarm is always visible: in-app banner `Snoozed · rings 7:19 AM
   [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
   same button. Snoozing by accident is undoable. For an alarm in a wake-up set the Live

@@ -106,7 +106,7 @@ final class FirstTestFixesUITests: XCTestCase {
         let snooze = app.switches["Snooze"].firstMatch
         for _ in 0..<4 where !snooze.isHittable { app.swipeUp() }
         XCTAssertEqual(snooze.value as? String, "0")
-        XCTAssertFalse(anything("Snooze 10 min").exists)
+        XCTAssertFalse(anything("Snooze for").exists)
         shoot("New alarm snooze off")
         app.buttons["Save"].firstMatch.tap()
         noError(within: 4)      // an alarm with no snooze is really scheduled
@@ -119,7 +119,7 @@ final class FirstTestFixesUITests: XCTestCase {
         snooze.switches.firstMatch.tap()
         XCTAssertEqual(snooze.value as? String, "1")
         app.swipeUp()           // rows below the fold don't exist until they're on screen
-        XCTAssertTrue(anything("Snooze 10 min").waitForExistence(timeout: 5))
+        XCTAssertTrue(anything("10 min").waitForExistence(timeout: 5))
         shoot("Snooze on")
         XCTAssertFalse(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Pin'")).firstMatch.exists)
         app.buttons["Save"].firstMatch.tap()

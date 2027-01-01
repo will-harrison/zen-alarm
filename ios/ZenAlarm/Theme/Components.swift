@@ -111,6 +111,33 @@ struct UndoNotice: View {
     }
 }
 
+/// How long a snooze lasts. A menu, because 24 minutes is a long way on a stepper.
+struct SnoozePicker: View {
+    let title: String
+    @Binding var minutes: Int
+
+    var body: some View {
+        // Its own label, because a picker's ignores the font for numbers. It fills the row, so a tap anywhere on it works.
+        Menu {
+            Picker(title, selection: $minutes) {
+                ForEach(1...60, id: \.self) { Text("\($0) min").tag($0) }
+            }
+        } label: {
+            LabeledContent {
+                HStack(spacing: 4) {
+                    Text(monoNumbers: "\(minutes) min")
+                    Image(systemName: "chevron.up.chevron.down").font(.zen(.caption, semibold: true)).accessibilityHidden(true)
+                }
+                .foregroundStyle(ZenStyle.tint)
+            } label: {
+                Text(title).foregroundStyle(ZenStyle.text)
+            }
+            .frame(minHeight: 30)
+            .contentShape(Rectangle())
+        }
+    }
+}
+
 /// One choice in a row of equal-width choices; the selected one is filled.
 struct ChoiceButton: View {
     let title: String

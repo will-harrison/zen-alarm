@@ -172,9 +172,9 @@ struct AlarmEditor: View {
                 }
 
                 Section {
-                    Toggle("Snooze", isOn: Binding(get: { snoozeMinutes > 0 }, set: { snoozeMinutes = $0 ? 10 : 0 }))
+                    Toggle("Snooze", isOn: Binding(get: { snoozeMinutes > 0 }, set: { snoozeMinutes = $0 ? SnoozeHabit.alarm(model.state.alarms) : 0 }))
                     if snoozeMinutes > 0 {
-                        Stepper(value: $snoozeMinutes, in: 1...60) { Text(monoNumbers: "Snooze \(snoozeMinutes) min") }
+                        SnoozePicker(title: "Snooze for", minutes: $snoozeMinutes)
                     }
                 } footer: {
                     if snoozeMinutes > 0 {

@@ -132,6 +132,15 @@ Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is aver
 
 
 
+### D57
+**The usual snooze is read from the alarms, not recorded** · 2026-12-31
+
+Two of the last three used alarms with a snooze decide it, or else it's 10 minutes.
+- **Why:** choosing a length twice shows a habit and choosing it once doesn't. Three are few enough that a new habit takes over
+  quickly. Nothing has to be saved that isn't there already.
+- **Turned down:** keeping a history of choices, which is data about a person. The last length used, which one
+  unusual morning would change.
+- **Limit:** deleting alarms can lose the habit. It's back after two more.
 
 ### D56
 **An alarm can't be set for a later date any more** · 2026-12-31

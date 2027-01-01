@@ -9,7 +9,9 @@ no account, ads, analytics or tracking.
 
 I can't see any of this. If you back up your device, that backup can include it.
 
-- **Alarms, timers and world clocks:** saved so they can ring and show the time.
+- **Alarms, timers and world clocks:** saved so they can ring and show the time. When you turn on
+  a snooze, ZenAlarm looks at the alarms you have to start at the length you use most. It keeps no
+  record of that.
 - **Whether to ask before holidays:** saved if you change that switch. Until then it goes by
   the region your device is set to, which isn't saved or sent.
 - **Your last 30 nights of sleep:** when you started and stopped, when smart wake woke you, and

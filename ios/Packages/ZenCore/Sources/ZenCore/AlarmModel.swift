@@ -122,6 +122,19 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// Where a snooze starts when it's turned on: 10 minutes, or the length that two of the last three used
+/// alarms with a snooze share. Read from the alarms themselves, so nothing is kept about what was chosen.
+public enum SnoozeHabit {
+    public static func alarm(_ alarms: [AlarmSpec]) -> Int {
+        usual(alarms) { $0.snoozeMinutes > 0 ? $0.snoozeMinutes : nil }
+    }
+
+    private static func usual(_ alarms: [AlarmSpec], _ minutes: (AlarmSpec) -> Int?) -> Int {
+        let last = alarms.sorted { $0.lastUsed > $1.lastUsed }.compactMap(minutes).prefix(3)
+        return last.first { length in last.filter { $0 == length }.count > 1 } ?? 10
+    }
+}
+
 /// What the OS should have scheduled for one alarm.
 public enum SchedulePlan: Equatable, Sendable {
     case none

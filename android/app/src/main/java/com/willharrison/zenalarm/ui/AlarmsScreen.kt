@@ -57,6 +57,7 @@ import com.willharrison.zenalarm.core.Planner
 import com.willharrison.zenalarm.core.RepeatRule
 import com.willharrison.zenalarm.core.SmartWake
 import com.willharrison.zenalarm.core.SmartWakePlan
+import com.willharrison.zenalarm.core.SnoozeHabit
 import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.data.Repository
@@ -286,6 +287,18 @@ private fun SkipDateDialog(a: AlarmSpec, onDone: () -> Unit) {
     ) { DatePicker(picker) }
 }
 
+/** How long a snooze lasts, 1 to 60 minutes. */
+@Composable
+private fun MinutesMenu(minutes: Int, onChange: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }) { Text(monoNumbers("$minutes min")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            (1..60).forEach { m -> DropdownMenuItem(text = { Text(monoNumbers("$m min")) }, onClick = { onChange(m); open = false }) }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSave: (AlarmSpec, String) -> Unit) {
@@ -380,12 +393,9 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
 
                 SectionTitle("Snooze")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (snooze > 0) "Snooze $snooze min" else "Off", Modifier.weight(1f))
-                    if (snooze > 0) {
-                        TextButton(onClick = { snooze = (snooze - 1).coerceAtLeast(1) }) { Text("−") }
-                        TextButton(onClick = { snooze = (snooze + 1).coerceAtMost(60) }) { Text("+") }
-                    }
-                    Switch(checked = snooze > 0, onCheckedChange = { snooze = if (it) 10 else 0 })
+                    Text(if (snooze > 0) "Snooze for" else "Off", Modifier.weight(1f))
+                    if (snooze > 0) MinutesMenu(snooze) { snooze = it }
+                    Switch(checked = snooze > 0, onCheckedChange = { snooze = if (it) SnoozeHabit.alarm(Repository.state.value.alarms) else 0 })
                 }
 
                 SectionTitle("Zen build-up")

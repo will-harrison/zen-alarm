@@ -19,6 +19,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - Pin is gone from the edit screen, because it's done in the list. Editing a pinned alarm keeps it pinned.
   Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Snooze starts at 10 minutes, or at the length two of the last three alarms with a snooze have. The length is a
+  menu instead of a stepper. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D57](decisions/README.md#d57))
 
 
 

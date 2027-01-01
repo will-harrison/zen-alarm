@@ -16,6 +16,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - To pin an alarm, slide it left in the list. Pin is gone from the edit screen.
 
+- Snooze starts at 10 minutes, or at the length you use most.
 
 
 

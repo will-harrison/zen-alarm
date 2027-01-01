@@ -129,6 +129,19 @@ data class AlarmSpec(
     }
 }
 
+/**
+ * Where a snooze starts when it's turned on: 10 minutes, or the length that two of the last three used
+ * alarms with a snooze share. Read from the alarms themselves, so nothing is kept about what was chosen.
+ */
+object SnoozeHabit {
+    fun alarm(alarms: List<AlarmSpec>): Int = usual(alarms) { a -> a.snoozeMinutes.takeIf { it > 0 } }
+
+    private fun usual(alarms: List<AlarmSpec>, minutes: (AlarmSpec) -> Int?): Int {
+        val last = alarms.sortedByDescending { it.lastUsed }.mapNotNull(minutes).take(3)
+        return last.firstOrNull { length -> last.count { it == length } > 1 } ?: 10
+    }
+}
+
 object Format {
     private val dayFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)
     private val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
