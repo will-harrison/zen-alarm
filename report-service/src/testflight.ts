@@ -30,6 +30,9 @@ type Feedback = {
 
 /** The first line of each issue made here. It is how the next run knows what is already filed. */
 const MARK = /^From TestFlight, feedback `([^`]+)`/;
+/** Marks in a crash log that stay the same for one device, in Apple's plain and JSON forms. */
+const DEVICE_MARKS =
+  /^((?:CrashReporter Key|Beta Identifier): *)\S.*$|("(?:crashReporterKey|deviceIdentifierForVendor)"\s*:\s*")[^"]*/gm;
 /** More than testers send between two runs. The rest of a flood waits for the next ones. */
 const PER_RUN = 30;
 
@@ -120,7 +123,9 @@ export async function importFeedback({ apple, github, fetch: fetcher = fetch }: 
     ];
     if (kind === "Crash") {
       const log = (await read(`betaFeedbackCrashSubmissions/${id}/crashLog`))?.data.attributes.logText;
-      const page = log && (await store(call, repo, "crashes/*.txt", Buffer.from(log)));
+      const page =
+        log &&
+        (await store(call, repo, "crashes/*.txt", Buffer.from(log.replace(DEVICE_MARKS, "$1$2removed"))));
       lines.push("", page ? `[Open the crash log](${page})` : "Apple has no log for this crash.");
     }
     for (const { url } of attributes.screenshots ?? []) {

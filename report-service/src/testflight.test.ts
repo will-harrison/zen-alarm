@@ -28,6 +28,12 @@ const item = (id: string, attributes: object = {}): Item => ({
 
 type Call = { method: string; url: URL; auth: string; body: Record<string, unknown> };
 
+/** The two forms Apple gives a crash log in, each with the marks that stay the same for one device. */
+const plainLog =
+  "CrashReporter Key:   SAME-DEVICE\nBeta Identifier: SAME-DEVICE\nIdentifier: com.example.app\nThread 0";
+const jsonLog = `{"incident_id":"i1","crashReporterKey" : "SAME-DEVICE"}
+{"deviceIdentifierForVendor":"SAME-DEVICE","crashReporterKey":"SAME-DEVICE","bundleID":"com.example.app","faultingThread":0}`;
+
 /** A stand-in for Apple and GitHub. Issues opened in one run are there for the next. */
 function world({ screenshots = [], crashes = [] }: { screenshots?: Item[]; crashes?: Item[] }) {
   const calls: Call[] = [];
@@ -53,6 +59,8 @@ function world({ screenshots = [], crashes = [] }: { screenshots?: Item[]; crash
       if (pathname === "/v1/apps/a1/betaFeedbackScreenshotSubmissions") return json(page(screenshots));
       if (pathname === "/v1/apps/a1/betaFeedbackCrashSubmissions") return json(page(crashes));
       if (pathname.includes("/no-log/")) return json({}, 404);
+      if (pathname.includes("/plain-log/")) return json({ data: { attributes: { logText: plainLog } } });
+      if (pathname.includes("/json-log/")) return json({ data: { attributes: { logText: jsonLog } } });
       if (pathname.endsWith("/crashLog")) return json({ data: { attributes: { logText: "Thread 0" } } });
     }
     if (hostname === "api.github.com") {
@@ -136,6 +144,19 @@ describe("importFeedback", () => {
     const { issues, run } = world({ crashes: [item("c1", { comment: null })] });
     expect(await run()).toEqual({ filed: 1, failed: 0 });
     expect(issues[0]?.title).toBe("Crash: report");
+  });
+
+  it.each([
+    ["plain-log", ["Identifier: com.example.app", "Thread 0"]],
+    ["json-log", ['"incident_id":"i1"', '"bundleID":"com.example.app"', '"faultingThread":0']],
+  ])("takes the marks that identify a device out of a %s, and nothing else", async (id, kept) => {
+    const { calls, run } = world({ crashes: [item(id)] });
+    expect(await run()).toEqual({ filed: 1, failed: 0 });
+    const stored = calls.find(({ method }) => method === "PUT");
+    const log = Buffer.from(String(stored?.body.content), "base64").toString();
+    expect(log).not.toContain("SAME-DEVICE");
+    for (const part of kept) expect(log).toContain(part);
+    if (id === "json-log") for (const line of log.split("\n")) JSON.parse(line);
   });
 
   it("files a crash whose log Apple doesn't have", async () => {
