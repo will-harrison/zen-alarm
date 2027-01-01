@@ -19,30 +19,20 @@ This is an early test version, so please keep a second alarm set in another app 
 
 ## What to try
 
-Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
+Thank you for testing ZenAlarm. These help most:
 
 - Set an alarm a few minutes ahead, turn on silent mode and lock your phone. Did it ring on time?
-- Turn on Skip tomorrow before a day off, or tap Choose alarms to skip some. Did only those stay quiet, and did they ring again the day after?
-- If ZenAlarm asked you about a holiday, was the question useful, and was 8:00 PM a good time?
-- Turn an alarm off, then tap Undo at the bottom. Is it clear what's off?
-- Put two or more alarms in a wake-up set and name it. Are the groups clear, and is what rings next on top?
-- Snooze an alarm in a wake-up set, then tap I'm awake on the Lock Screen. Does the snooze go away, and does the alarm stay quiet?
-- Put a few alarms within the next hour in a wake-up set. Turn I'm awake on, then off before the last one. Do the rest still ring? Leave it on another time: do they all ring the next day?
-- Let a timer ring with your phone locked. Is Stop the only button?
-- Pause a timer, then resume it. Does the end time make sense?
-- On an Always-On screen, start a timer, lock the phone and let the screen dim. Does it say when the timer rings?
+- Snooze an alarm in a wake-up set, then tap I'm awake on the Lock Screen. Do the snooze and the rest of the set stay quiet, and does it all ring the next day?
+- Turn on Skip tomorrow before a day off. Did only those alarms stay quiet, and did they ring again the day after?
+- Start a timer, lock your phone and tap Cancel there. Is it gone from the app too?
 - Start a 10-minute timer with Zen build-up on. Are 5 chimes too few? Pause it for a minute: do the chimes wait too?
-- Set a timer that ends tomorrow or later. Does it show the right day?
-- Add a few places on World. Is your own time easy to spot?
-- Turn on Smart wake and a bedtime reminder for a morning alarm, then tap Start sleep when it reminds you. Does its Snooze work? Keep your phone plugged in near the bed. Were you woken at or before your first alarm, and did your alarms still ring?
-- Track a night with your phone locked. Does Sleep say how close anything came to snoring, or that it wasn't checked?
+- Turn on Smart wake and a bedtime reminder, then tap Start sleep when it comes. Were you woken at or before your first alarm, and did your alarms still ring?
+- While Sleep is tracking, take a call or connect headphones. Does it go on afterwards?
 - To test snoring quickly, tap Start sleep, lock your phone and play a snoring video next to it for 2 minutes. Is there an orange bar?
-- Curious what made a peak? Turn on Record loud moments before Start sleep, and tell anyone else in the room. Did it record the right moments?
-- Tap What does this graph mean? Is it clear, and does the marked wake-up time feel right?
+- Turn on Record loud moments before Start sleep, and tell anyone else in the room. Did it record the right moments?
+- Use ZenAlarm in the dark, half asleep. What did you tap by mistake?
 
-If you had alarms before an update, check they're all still there.
-
-Please keep a second alarm in another app while you test.
+If you had alarms before an update, check they're all still there. Please keep a second alarm in another app while you test.
 
 Tell me anything that confused you, even small things. Report back, at the top of every screen, is the quickest way.
 

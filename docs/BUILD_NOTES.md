@@ -6,6 +6,31 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## 1.0 (172), January 1, 2027
+
 - New Alarm opens on the next full hour. You still choose AM or PM.
 
 - New alarms start with no repeat.
