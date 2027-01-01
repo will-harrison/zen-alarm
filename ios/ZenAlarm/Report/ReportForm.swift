@@ -119,7 +119,7 @@ struct ReportForm: View {
                     """, style: .subheadline)
                     .font(.zen(.subheadline))
                 Text("Your name and email aren't sent unless you type them. A screenshot can show alarm names or sleep data, so check it first.")
-                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                    .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                 PrivacyLink()
             }
 

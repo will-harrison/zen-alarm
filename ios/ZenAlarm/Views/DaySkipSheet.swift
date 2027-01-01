@@ -21,7 +21,7 @@ struct DaySkipButton: View {
                              : "Skipping \(skipped) of \(alarms.count) \(word)", semibold: true)
                             .font(.zen(.body, semibold: true))
                         Text(monoNumbers: detail, style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(Color.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                         Text("Choose alarms").font(.zen(.footnote, semibold: true)).foregroundStyle(ZenStyle.tint)
                     }
                 } icon: { Image(systemName: "calendar.badge.minus") }
@@ -66,7 +66,7 @@ struct DaySkipSheet: View {
                          : "\(skipped.count) of \(alarms.count) won't ring on \(label). After that they ring as usual.")
                     ForEach(onlyThatDay) { alarm in
                         Text(monoNumbers: "\(alarm.time.display) \(alarm.displayLabel) still rings. It's set for this day only.", style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                 } header: {
                     if let holiday = Holidays.name(of: day, calendar: calendar) { ZenHeader(holiday) }
@@ -116,7 +116,7 @@ struct DaySkipSheet: View {
                 Text(monoNumbers: title)
                 Spacer()
                 Text(on ? "Skip" : ids.isDisjoint(with: skipped) ? "Rings" : "Some ring")
-                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                    .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
             }
             .contentShape(Rectangle())
         }

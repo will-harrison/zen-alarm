@@ -46,6 +46,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - The notes below settings are smaller, so the settings stand out.
 
+- Small gray words are easier to read.
 
 
 

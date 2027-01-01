@@ -215,7 +215,7 @@ struct AlarmRow: View {
                       alarm.enabled || alarm.wakeSetID == nil ? nil : "Wake-up set"]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.zen(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ZenStyle.icon)
                 if let plan { WakeZone(plan: plan, now: now) }
                 if let skip = Planner.skipStatus(of: alarm, now: now, calendar: cal) {
                     Label { Text(monoNumbers: skip, style: .footnote, semibold: true) } icon: { Image(systemName: "calendar.badge.minus") }
@@ -225,12 +225,12 @@ struct AlarmRow: View {
                 if let silenced = alarm.silencedThrough, let due = Planner.nextDue(of: alarm, after: now, calendar: cal), due <= silenced {
                     Label("Silenced: you're awake", systemImage: "bell.slash")
                         .font(.zen(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ZenStyle.icon)
                 }
                 if model.authorized, let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
                     Text(monoNumbers: "Rings " + Format.relative(from: now, to: next), style: .footnote)
                         .font(.zen(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ZenStyle.icon)
                 }
             }
             Spacer()
@@ -257,7 +257,7 @@ private struct WakeZone: View {
                  + Format.timeAndDay(plan.first, now: now, calendar: model.calendar), style: .footnote)
         } icon: { Image(systemName: "sunrise") }
             .font(.zen(.footnote))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(ZenStyle.icon)
     }
 }
 
@@ -290,7 +290,7 @@ struct SnoozeBanner: View {
                 Text("Snoozed · \(snooze.label)").font(.zen(.headline, semibold: true))
                 if let until = snooze.until {
                     Text(monoNumbers: "Rings again at \(until.formatted(date: .omitted, time: .shortened))", style: .subheadline)
-                        .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                        .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                 }
             }
             Spacer()
@@ -313,7 +313,7 @@ struct SkipDaysSheet: View {
                 MultiDatePicker("Days to skip", selection: $dates, in: Date()...)
                 Section {
                     Text("The alarm stays on and comes back by itself after these days. Past skip days are cleared automatically.")
-                        .font(.zen(.footnote)).foregroundStyle(.secondary)
+                        .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                 }
             }
             .scrollContentBackground(.hidden)

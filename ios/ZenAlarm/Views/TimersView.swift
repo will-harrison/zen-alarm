@@ -109,7 +109,7 @@ struct TimersView: View {
                                     VStack(alignment: .leading) {
                                         Text(r.durationText).font(.zenMono(.title3, semibold: true))
                                         let detail = [r.label, r.buildUp == nil ? "" : "Zen"].filter { !$0.isEmpty }.joined(separator: " · ")
-                                        if !detail.isEmpty { Text(detail).font(.zen(.subheadline)).foregroundStyle(.secondary) }
+                                        if !detail.isEmpty { Text(detail).font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon) }
                                     }
                                     if r.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                                     Spacer()
@@ -199,10 +199,10 @@ struct ActiveTimerRow: View {
                     }
                     Text(monoNumbers: (timer.label.isEmpty ? TimerRecents.format(timer.duration) : timer.label)
                          + " · " + TimerEnd.endsText(at: end, now: now, calendar: model.calendar), style: .subheadline)
-                        .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                        .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                     if !paused, let next = chimes.first(where: { $0 > now }) {
                         Text(monoNumbers: "Next chime at " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                 }
                 Spacer()

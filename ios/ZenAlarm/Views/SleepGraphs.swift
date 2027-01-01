@@ -56,7 +56,7 @@ struct NightGraph: View {
         let times = times
         if night.minutes.isEmpty {
             Text("No graph: it needs at least one full minute.")
-                .font(.zen(.footnote)).foregroundStyle(.secondary)
+                .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
         } else {
             Chart {
                 ForEach(night.minutes, id: \.start) { minute in
@@ -138,14 +138,14 @@ struct NightCard: View {
             HStack {
                 Text(monoNumbers: "\(clock(night.start)) to \(clock(night.lastMoment))", style: .subheadline).font(.zen(.subheadline))
                 Spacer()
-                Text(length(night.duration)).font(.zenMono(.subheadline)).foregroundStyle(.secondary)
+                Text(length(night.duration)).font(.zenMono(.subheadline)).foregroundStyle(ZenStyle.icon)
             }
             NightGraph(night: night, clips: clips)
             Text(monoNumbers: Self.snoring(night) + (night.wokeAt.map { " · smart wake at \(clock($0))" } ?? ""), style: .footnote)
-                .font(.zen(.footnote)).foregroundStyle(.secondary)
+                .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             if night.end == nil {
                 Text("ZenAlarm closed before you stopped this night, so the end may be missing.")
-                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             }
         }
     }
@@ -190,7 +190,7 @@ private struct ClipRow: View {
                     .font(.zen(.title2)).foregroundStyle(playing ? ZenStyle.stopColor : ZenStyle.success)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(clip.start.formatted(date: .omitted, time: .standard)).font(.zenMono(.body))
-                    Text(monoNumbers: sound ?? "Listening…", style: .footnote).font(.zen(.footnote)).foregroundStyle(.secondary)
+                    Text(monoNumbers: sound ?? "Listening…", style: .footnote).font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                 }
             }
         }
@@ -281,7 +281,7 @@ struct WeekGraph: View {
         let counted = nights.filter { $0.duration >= SleepWeek.shortestNight }
         VStack(alignment: .leading, spacing: 10) {
             if counted.isEmpty {
-                Text("Nights of an hour or more show up here.").font(.zen(.subheadline)).foregroundStyle(.secondary)
+                Text("Nights of an hour or more show up here.").font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
             } else {
                 let from = counted.map { hours($0.start, $0) }.min() ?? 0, to = counted.map { hours($0.lastMoment, $0) }.max() ?? 0
                 Chart {
@@ -324,7 +324,7 @@ struct WeekGraph: View {
                     .accessibilityElement(children: .combine)
                 }
                 Text("Estimated from sound. A microphone can't measure sleep stages such as REM or deep sleep.")
-                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             }
         }
     }
@@ -352,7 +352,7 @@ struct NightExplainer: View {
     private func part(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.zen(.subheadline, semibold: true)).accessibilityAddTraits(.isHeader)
-            Text(monoNumbers: text, style: .subheadline).font(.zen(.subheadline)).foregroundStyle(.secondary)
+            Text(monoNumbers: text, style: .subheadline).font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
         }
     }
 

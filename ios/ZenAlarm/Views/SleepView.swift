@@ -31,7 +31,7 @@ struct SleepView: View {
                                 NextAlarm()
                                 if let t = s.smartWakeTarget {
                                     Text(monoNumbers: "Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))", style: .subheadline)
-                                        .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                                        .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                                 }
                                 if !tracker.isListening {
                                     ProblemLabel("The microphone is in use, so smart wake can't hear you. Your alarms ring as set. Open ZenAlarm to try again.",
@@ -58,7 +58,7 @@ struct SleepView: View {
                     }
                     Section {
                         Text("Keep the phone plugged in, near the bed, with ZenAlarm left open or in the background. Don't force-quit it.")
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                 } else {
                     Section(header: ZenHeader("Tonight")) {
@@ -67,7 +67,7 @@ struct SleepView: View {
                         let plan = plans.first { $0.id == choice }
                         if plans.isEmpty {
                             Text("To be woken in light sleep, turn on Smart wake in an alarm.")
-                                .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                                .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                         } else {
                             Picker("Smart wake", selection: Binding(get: { plan?.id }, set: { picked = .some($0) })) {
                                 ForEach(plans) { p in
@@ -80,14 +80,14 @@ struct SleepView: View {
                             Text(monoNumbers: "Wakes you in light sleep between \(time(plan.first.addingTimeInterval(-plan.window))) and \(Format.timeAndDay(plan.first, now: Date(), calendar: model.calendar)). "
                                  + (plan.last > plan.first ? "If not, your alarms ring as set, the last at \(time(plan.last))." : "If not, your alarm rings at \(time(plan.first))."),
                                  style: .footnote)
-                                .font(.zen(.footnote)).foregroundStyle(.secondary)
+                                .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                         }
                         if model.nextRing == nil { NextAlarm() }
                         Toggle(isOn: $recordTonight) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Record loud moments tonight").font(.zen(.body))
                                 Text(monoNumbers: "Short sounds to play back from the graph. They stay on this device and are deleted after 7 days. Anyone in the room can be recorded, so tell them.", style: .footnote)
-                                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+                                    .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                             }
                         }
                         Button {

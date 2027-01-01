@@ -17,6 +17,11 @@ struct ContrastTests {
         return (pair[1] + 0.05) / (pair[0] + 0.05)
     }
 
+    /// When it rings, its days, and the notes: section 13 gives these their color.
+    @Test(arguments: [false, true]) func theSmallGrayWordsCanBeRead(dark: Bool) {
+        #expect(contrast(ZenStyle.icon, Color(.secondarySystemGroupedBackground), dark: dark) >= 4.5)
+    }
+
     @Test func theMeasureIsRight() {
         #expect(contrast(.white, .black, dark: false) > 20.9 && contrast(.white, .white, dark: false) == 1)
     }

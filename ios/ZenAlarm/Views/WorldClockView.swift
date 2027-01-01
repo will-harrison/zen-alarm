@@ -63,7 +63,7 @@ struct WorldClockView: View {
                 }
                 Text(name).font(.zen(.headline, semibold: true))
                 Text(monoNumbers: WorldClock.text(zone, home: model.calendar.timeZone, now: now), style: .subheadline)
-                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                    .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
             }
             Spacer()
             Text(time(in: zone, now: now))
@@ -117,12 +117,12 @@ struct PlaceSearch: View {
                     } label: {
                         VStack(alignment: .leading) {
                             Text(name(for: p))
-                            Text(p.timeZone?.identifier ?? "No time zone found").font(.zen(.caption)).foregroundStyle(.secondary)
+                            Text(p.timeZone?.identifier ?? "No time zone found").font(.zen(.caption)).foregroundStyle(ZenStyle.icon)
                         }
                     }
                     .disabled(p.timeZone == nil)
                 }
-                if let message { Text(message).foregroundStyle(.secondary) }
+                if let message { Text(message).foregroundStyle(ZenStyle.icon) }
             }
             .searchable(text: $query, prompt: "Sandpoint, ID")
             .onSubmit(of: .search) { Task { await search() } }

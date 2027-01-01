@@ -64,6 +64,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - The notes below alarms, timers and settings have one size. Some were larger than what they explained. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- Small gray words, such as when an alarm rings, have the gray of the spec. In light mode their contrast goes from
+  3.4 to 4.7 to 1. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

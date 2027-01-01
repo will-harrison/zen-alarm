@@ -176,7 +176,7 @@ struct AlarmEditor: View {
                     }
                     if preset == .next {
                         Text("Rings the next time that hour comes around, then turns off.")
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                     if preset == .custom {
                         VStack {
