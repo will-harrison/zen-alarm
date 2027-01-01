@@ -14,6 +14,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - World's words are part of the shared rules, and a place is deleted by what it is, not where it is in the
   list. Nothing looks different. ([#39](https://github.com/will-harrison/zen-alarm/pull/39))
 
+- Fixed: after midnight on the first of a month, World said Tomorrow for a place where it was still yesterday.
 
 
 ## 1.0 (152), December 31, 2026

@@ -9,6 +9,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 
 
+- Fixed: on the first of a month, World could say Tomorrow for a place where it was still yesterday.
 
 
 ## 1.0 (152), December 31, 2026

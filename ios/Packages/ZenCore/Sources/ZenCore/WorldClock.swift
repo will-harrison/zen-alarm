@@ -4,12 +4,14 @@ import Foundation
 public enum WorldClock {
     /// The day there and how far its clock is from the one here.
     public static func text(_ zone: TimeZone, home: TimeZone, now: Date) -> String {
+        // shortcut: where clocks are over 24 hours apart (American Samoa and Kiritimati), two days ahead
+        // reads as Tomorrow for an hour a day; say the weekday if that ever matters.
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = home
-        let here = calendar.component(.day, from: now)
+        let here = DayKey(now, calendar: calendar)
         calendar.timeZone = zone
-        let there = calendar.component(.day, from: now)
-        let day = there == here ? "Today" : there > here || (here > 25 && there < 3) ? "Tomorrow" : "Yesterday"
+        let there = DayKey(now, calendar: calendar)
+        let day = there == here ? "Today" : there > here ? "Tomorrow" : "Yesterday"
 
         let hours = Double(offset(zone, home: home, now: now)) / 3600
         if hours == 0 { return "\(day), same time" }
