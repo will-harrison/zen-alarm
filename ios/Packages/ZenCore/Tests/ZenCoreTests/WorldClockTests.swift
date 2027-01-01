@@ -29,7 +29,9 @@ struct WorldClockTests {
     }
 
     @Test(arguments: [
-        ("Europe/London", "same time"), ("America/New_York", "-5 h"), ("Asia/Tokyo", "+9 h"), ("Asia/Kolkata", "+5.5 h"),
+        ("Europe/London", "-0 hours"), ("Africa/Abidjan", "-0 hours"), ("America/New_York", "-5 hours"), ("Asia/Tokyo", "+9 hours"),
+        ("Europe/Paris", "+1 hour"), ("Atlantic/Azores", "-1 hour"), ("Asia/Kolkata", "+5.5 hours"), ("Asia/Kathmandu", "+5.75 hours"),
+        ("America/St_Johns", "-3.5 hours"), ("Pacific/Marquesas", "-9.5 hours"),
     ]) func theDifferenceIsInHours(zone: String, words: String) {
         #expect(text(zone, from: "Europe/London", at: at("Europe/London", 2027, 1, 15, 12)) == "Today, " + words)
     }

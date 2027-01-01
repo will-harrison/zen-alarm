@@ -8,6 +8,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 
 
+- World says how far apart you are in hours, like -2 hours. A place at your own time says -0 hours.
 
 - Fixed: on the first of a month, World could say Tomorrow for a place where it was still yesterday.
 

@@ -10,6 +10,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -561,10 +562,14 @@ object TimerEnd {
 
 /** The rules of the World screen. */
 object WorldClock {
-    /** How far the clock in [zone] is from the one at [home]. */
+    /** The day there and how far its clock is from the one at [home]. */
     fun text(zone: ZoneId, home: ZoneId, now: Instant): String {
         val hours = offsetSec(zone, home, now) / 3600.0
-        return if (hours == 0.0) "Same time" else "%+.1f h".format(hours).replace(".0", "")
+        val here = now.atZone(home).toLocalDate()
+        val there = now.atZone(zone).toLocalDate()
+        val day = if (there == here) "Today" else if (there > here) "Tomorrow" else "Yesterday"
+        val number = abs(hours).toString().removeSuffix(".0")
+        return "$day, ${if (hours > 0) "+" else "-"}$number ${if (abs(hours) == 1.0) "hour" else "hours"}"
     }
 
     /** Seconds the clock in [zone] is ahead of the one at [home]. */

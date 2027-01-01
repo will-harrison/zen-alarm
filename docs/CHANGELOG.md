@@ -10,6 +10,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 
 
+- World spells out the difference, like -2 hours, and says -0 hours instead of same time. Quarter hours are
+  exact: +5.75 hours was rounded to +5.8. Android says the same, with the day.
 
 - World's words are part of the shared rules, and a place is deleted by what it is, not where it is in the
   list. Nothing looks different. ([#39](https://github.com/will-harrison/zen-alarm/pull/39))

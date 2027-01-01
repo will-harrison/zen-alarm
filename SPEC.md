@@ -215,6 +215,8 @@ The rest of this section is iOS only for now.
 - Add any place by name ("Sandpoint, ID"), not just a fixed city list.
 - iOS resolves the place's time zone by geocoding. Android: name the place and
   pick its time zone from a searchable list.
+- Under each name: the day there and the difference in hours, like `Today, -2 hours` and
+  `Tomorrow, +5.75 hours`. At your own time it says `Today, -0 hours`.
 
 ## 13. Look
 

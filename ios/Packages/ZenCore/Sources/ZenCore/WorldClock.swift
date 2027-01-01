@@ -14,9 +14,7 @@ public enum WorldClock {
         let day = there == here ? "Today" : there > here ? "Tomorrow" : "Yesterday"
 
         let hours = Double(offset(zone, home: home, now: now)) / 3600
-        if hours == 0 { return "\(day), same time" }
-        let number = hours == hours.rounded() ? String(Int(hours)) : String(format: "%.1f", hours)
-        return "\(day), \(hours > 0 ? "+" : "")\(number) h"
+        return "\(day), \(hours > 0 ? "+" : "-")\(String(format: "%g", abs(hours))) \(abs(hours) == 1 ? "hour" : "hours")"
     }
 
     /// Seconds the clock in `zone` is ahead of the one at `home`.
