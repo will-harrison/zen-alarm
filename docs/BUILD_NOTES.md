@@ -6,6 +6,10 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New, and off until you turn it on: Record loud moments tonight, above Start sleep. Short sounds of loud moments show as play buttons on the graph, with a guess at what they are. They stay on your phone, are deleted after 7 days, and it's off again the next night. It can record anyone in the room, so tell them.
+
+## 1.0 (151), December 31, 2026
+
 - Fixed: a night you never stopped was lost if iOS closed the app, for example for an update. Nights are now saved every 5 minutes as they go. Nights that are already gone can't be brought back.
 - Snoring may have shown 0 because iOS stops the sound detector when the phone is locked. This build asks iOS to keep it running.
 - Each night now says how close anything came to snoring, and for how long it wasn't checked.
@@ -14,7 +18,6 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - New: swipe back through the last 7 days, one night at a time.
 - New: a week from bedtime to wake-up, with your average quiet, stirring and restless time. These are estimates from sound, not sleep stages.
 - Older nights moved to All saved nights, at the bottom of Sleep. Swipe one left there to delete it.
-- New, and off until you turn it on: Record loud moments tonight, above Start sleep. Short sounds of loud moments show as play buttons on the graph, with a guess at what they are. They stay on your phone, are deleted after 7 days, and it's off again the next night. It can record anyone in the room, so tell them.
 - Fixed: in light mode the words on Start sleep were too dark to read.
 - The privacy policy opens inside the app and works offline.
 

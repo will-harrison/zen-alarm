@@ -8,6 +8,11 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- iOS: Record loud moments, off by default and for one night at a time, saves short sounds that
+  play from the graph. They stay on the device for 7 days. ([#37](https://github.com/will-harrison/zen-alarm/pull/37), [D71](decisions/README.md#d71))
+
+## 1.0 (151), December 31, 2026
+
 - iOS: a night is saved when it starts and every 5 minutes, so one the app never got to stop isn't
   lost. It was only saved on "I'm awake: stop tracking". ([#36](https://github.com/will-harrison/zen-alarm/pull/36), [D48](decisions/README.md#d48))
 - iOS: the app asks for the `processing` background mode, because since iOS 18 Apple's sound
@@ -21,8 +26,6 @@ Central. The Android app is in the same repo and isn't released yet.
 - iOS: the last 7 days one night at a time. Older nights, and deleting one, moved to All saved nights.
 - iOS: a week from bedtime to wake-up in three zones estimated from sound, with averages.
   ([D50](decisions/README.md#d50))
-- iOS: Record loud moments, off by default and for one night at a time, saves short sounds that
-  play from the graph. They stay on the device for 7 days. ([#37](https://github.com/will-harrison/zen-alarm/pull/37), [D71](decisions/README.md#d71))
 - iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
 - iOS: the privacy policy is packed into the app instead of linked to this repo. ([D51](decisions/README.md#d51))
 
