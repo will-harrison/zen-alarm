@@ -271,4 +271,12 @@ class CoreTest {
         assertEquals(at(2027, 3, 10, 10), TimerEnd.endDate(ten, now, zone, LocalDate.of(2027, 3, 1)))
         assertEquals(at(2027, 3, 17, 6), TimerEnd.endDate(six, now, zone, LocalDate.of(2027, 3, 17)))
     }
+
+    /** Silenced with its set, a one-time alarm isn't over until its time has passed. */
+    @Test fun aSilencedOneTimeAlarmTurnsOffOnlyAfterItsTime() {
+        val now = at(2026, 12, 23, 22)
+        val once = alarm(6, 30, set = work).copy(rule = RepeatRule.Once(LocalDate.of(2026, 12, 24)), silencedThrough = at(2026, 12, 24, 10), lastUsed = now)
+        assertEquals(listOf(once), AlarmList.ageOut(listOf(once), now, zone))
+        assertFalse(AlarmList.ageOut(listOf(once), at(2026, 12, 24, 7), zone).single().enabled)
+    }
 }

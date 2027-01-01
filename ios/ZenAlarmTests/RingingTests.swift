@@ -129,4 +129,20 @@ struct RingingTests {
             #expect(model.lastError == nil)
         }
     }
+
+    /// Silenced with its set and taken back, an alarm that rings once is in iOS again.
+    @Test func aOneTimeAlarmComesBackWithItsSet() async throws {
+        let due = Date() + 3600
+        let once = AlarmSpec(time: ClockTime(due, calendar: model.calendar), rule: .once(DayKey(due, calendar: model.calendar)), snoozeMinutes: 0, wakeSetID: work)
+        try await with([once]) {
+            @MainActor func scheduled() throws -> Set<UUID> { Set(try AlarmManager.shared.alarms.map(\.id)) }
+            await model.sync()
+            let before = try scheduled()
+            await model.imUp(wakeSetID: work)
+            #expect(try scheduled().count == before.count - 1)
+            await model.ringAgain(wakeSetID: work)
+            #expect(try scheduled() == before)
+            #expect(model.lastError == nil)
+        }
+    }
 }

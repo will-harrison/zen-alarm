@@ -298,7 +298,8 @@ object AlarmList {
         val cutoff = now - Duration.ofDays(RECENT_DAYS)
         return alarms.mapNotNull { a0 ->
             var a = Planner.pruneSkips(a0, now, zone)
-            if (a.enabled && a.rule is RepeatRule.Once && Planner.nextRing(a, now, zone) == null) a = a.copy(enabled = false)
+            // Silenced isn't passed: the silence can still be taken back.
+            if (a.enabled && a.rule is RepeatRule.Once && Planner.nextDue(a, now, zone) == null) a = a.copy(enabled = false)
             if (!a.enabled && !a.pinned && a.lastUsed.isBefore(cutoff)) null else a
         }
     }

@@ -71,7 +71,8 @@ public enum AlarmList {
         let cutoff = now.addingTimeInterval(-Double(recentDays) * 86400)
         return alarms.compactMap { a in
             var a = a
-            if a.enabled, case .once = a.rule, Planner.nextRing(of: a, after: now, calendar: calendar) == nil {
+            // Silenced isn't passed: the silence can still be taken back.
+            if a.enabled, case .once = a.rule, Planner.nextDue(of: a, after: now, calendar: calendar) == nil {
                 a.enabled = false
             }
             Planner.pruneSkips(&a, now: now, calendar: calendar)

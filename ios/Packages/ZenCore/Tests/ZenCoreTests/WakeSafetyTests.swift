@@ -90,4 +90,13 @@ struct WakeSafetyTests {
         WakeSet.ringAgain(setID: work, alarms: &alarms)
         #expect(alarms.map { $0.silencedThrough == nil } == [true, true, false])
     }
+
+    /// Silenced with its set, a one-time alarm isn't over until its time has passed: Ring again must bring it back.
+    @Test func aSilencedOneTimeAlarmTurnsOffOnlyAfterItsTime() {
+        var once = AlarmSpec(time: base.time, rule: .once(dec(24)), wakeSetID: UUID())
+        once.silencedThrough = now + 12 * 3600
+        #expect(Planner.plan(for: once, now: now, calendar: cal) == .none)
+        #expect(AlarmList.ageOut([once], now: now, calendar: cal) == [once])
+        #expect(AlarmList.ageOut([once], now: now + 9 * 3600, calendar: cal).map(\.enabled) == [false])
+    }
 }

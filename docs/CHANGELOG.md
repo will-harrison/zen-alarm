@@ -10,6 +10,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - The Alarms screen follows the clock every minute while it's open, so what rings next and in how long stay true.
   ([#38](https://github.com/will-harrison/zen-alarm/pull/38))
+- Fixed: a one-time alarm in a silenced wake-up set was turned off for good, so it didn't come back with the others.
 
 ## 1.0 (96), December 28, 2026
 
