@@ -6,6 +6,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- World: places are now in order of time. Your own time is in the middle, with places behind you above it and places ahead below. If none of your places has your time, a row called Here does. It goes by your phone's clock and never asks where you are.
 
 - World: a place at your own time is highlighted and says Your time.
 

@@ -56,4 +56,28 @@ final class WorldScreenTests: XCTestCase {
         let words = try await read([], "World, empty")
         XCTAssertLessThan(try y("Add any place", in: words), 0.3, "\(words)")
     }
+
+    func testPlacesAreInOrderWithYourTimeInTheMiddle() async throws {
+        let places = [place("Ahead", 540), place("Hereabouts", 0), place("Early", -120), place("Far", -600), place("Halfway", 345)]
+        let words = try await read(places, "World, in order")
+        let order = try ["Far", "Early", "Hereabouts", "Halfway", "Ahead"].map { try y($0, in: words) }
+        XCTAssertEqual(order, order.sorted(), "\(words)")
+        XCTAssertEqual(order[2], 0.5, accuracy: 0.1, "\(words)")
+    }
+
+    func testALongListOpensAtYourTime() async throws {
+        let many = (1...9).flatMap { [place("Later \($0)", $0 * 60), place("Early \($0)", $0 * -60)] }
+        let words = try await read(many + [place("Hereabouts", 0)], "World, long list")
+        let order = try ["Early 1", "Hereabouts", "Later 1"].map { try y($0, in: words) }
+        XCTAssertEqual(order, order.sorted(), "\(words)")
+        XCTAssertEqual(order[1], 0.5, accuracy: 0.1, "\(words)")
+    }
+
+    /// No saved place has the phone's time, like on a trip: its own clock takes the same spot.
+    func testYourTimeIsThereWithoutAPlaceForIt() async throws {
+        for offsets in [[540, 60], [-120, -60], [-60, 60]] {
+            let words = try await read(offsets.map { place("Place \($0)", $0) }, "World, no place here \(offsets)")
+            XCTAssertEqual(try y("Here", in: words), 0.5, accuracy: 0.1, "\(words)")
+        }
+    }
 }

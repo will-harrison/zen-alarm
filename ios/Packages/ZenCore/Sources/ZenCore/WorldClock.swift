@@ -17,8 +17,22 @@ public enum WorldClock {
         return "\(day), \(hours > 0 ? "+" : "-")\(String(format: "%g", abs(hours))) \(abs(hours) == 1 ? "hour" : "hours")"
     }
 
+    /// Places around the time here.
+    public struct Lineup<Place> {
+        public var behind: [Place], same: [Place], ahead: [Place]
+    }
+
+    /// Furthest behind `home` first, furthest ahead last. Places at one offset stay in the order given.
+    public static func lineup<Place>(_ places: [Place], home: TimeZone, now: Date, zone: (Place) -> TimeZone) -> Lineup<Place> {
+        let sorted = places.map { (place: $0, offset: offset(zone($0), home: home, now: now)) }.sorted { $0.offset < $1.offset }
+        func only(_ isIn: (Int) -> Bool) -> [Place] { sorted.filter { isIn($0.offset) }.map(\.place) }
+        return Lineup(behind: only { $0 < 0 }, same: only { $0 == 0 }, ahead: only { $0 > 0 })
+    }
+
     /// Seconds the clock in `zone` is ahead of the one at `home`.
     public static func offset(_ zone: TimeZone, home: TimeZone, now: Date) -> Int {
         zone.secondsFromGMT(for: now) - home.secondsFromGMT(for: now)
     }
 }
+
+extension WorldClock.Lineup: Equatable where Place: Equatable {}

@@ -572,6 +572,16 @@ object WorldClock {
         return "$day, ${if (hours > 0) "+" else "-"}$number ${if (abs(hours) == 1.0) "hour" else "hours"}"
     }
 
+    /** Places around the time here. */
+    data class Lineup<P>(val behind: List<P>, val same: List<P>, val ahead: List<P>)
+
+    /** Furthest behind [home] first, furthest ahead last. Places at one offset stay in the order given. */
+    fun <P> lineup(places: List<P>, home: ZoneId, now: Instant, zone: (P) -> ZoneId): Lineup<P> {
+        val sorted = places.map { it to offsetSec(zone(it), home, now) }.sortedBy { it.second }
+        fun only(isIn: (Int) -> Boolean) = sorted.filter { isIn(it.second) }.map { it.first }
+        return Lineup(only { it < 0 }, only { it == 0 }, only { it > 0 })
+    }
+
     /** Seconds the clock in [zone] is ahead of the one at [home]. */
     fun offsetSec(zone: ZoneId, home: ZoneId, now: Instant): Int =
         now.atZone(zone).offset.totalSeconds - now.atZone(home).offset.totalSeconds

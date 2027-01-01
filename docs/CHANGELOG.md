@@ -8,6 +8,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- World puts places in order of their time difference, with your own time in the middle of the screen. On Android as
+  well. ([D85](decisions/README.md#d85))
 
 - World highlights the places at your own time and says Your time on them. VoiceOver says it too. On Android as well.
 

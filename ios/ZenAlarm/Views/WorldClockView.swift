@@ -5,16 +5,32 @@ import ZenCore
 struct WorldClockView: View {
     @Environment(AppModel.self) private var model
     @State private var adding = false
+    /// The row for the phone's own clock, when no saved place has its time.
+    @State private var hereID = UUID()
 
     var body: some View {
         NavigationStack {
             TimelineView(.everyMinute) { context in
-                List {
-                    if model.state.places.isEmpty {
-                        EmptyStateButton(text: "Add any place: a city, a small town, an address.") { adding = true }
+                let now = context.date, home = model.calendar.timeZone, places = model.state.places
+                let lineup = WorldClock.lineup(places, home: home, now: now, zone: \.timeZone)
+                GeometryReader { screen in
+                    ScrollViewReader { list in
+                        List {
+                            if places.isEmpty {
+                                EmptyStateButton(text: "Add any place: a city, a small town, an address.") { adding = true }
+                            }
+                            ForEach(lineup.behind) { saved($0, now: now) }
+                            if !places.isEmpty && lineup.same.isEmpty { row("Here", zone: home, now: now).id(hereID) }
+                            ForEach(lineup.same + lineup.ahead) { saved($0, now: now) }
+                        }
+                        // Room above and below, so your time can sit in the middle however few places there are.
+                        .contentMargins(.vertical, places.isEmpty ? nil : screen.size.height / 2, for: .scrollContent)
+                        .onAppear { center(lineup, in: list) }
+                        .onChange(of: lineup) { center(lineup, in: list) }
                     }
-                    ForEach(model.state.places) { saved($0, now: context.date) }
                 }
+                .padding(.top, 1)        // below the title bar, so no row shows through the title
+                .background(StillTitle())
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
@@ -24,6 +40,10 @@ struct WorldClockView: View {
             }
             .sheet(isPresented: $adding) { PlaceSearch() }
         }
+    }
+
+    private func center(_ lineup: WorldClock.Lineup<WorldPlace>, in list: ScrollViewProxy) {
+        list.scrollTo(lineup.same.isEmpty ? hereID : lineup.same[lineup.same.count / 2].id, anchor: .center)
     }
 
     private func saved(_ place: WorldPlace, now: Date) -> some View {
@@ -59,6 +79,21 @@ struct WorldClockView: View {
         f.dateFormat = "h:mm a"
         return f.string(from: now)
     }
+}
+
+/// Keeps the screen's title on the far left. iOS shrinks and centers it when the list is scrolled, and this
+/// one opens scrolled, so the title bar follows a scroll view that never moves instead.
+private struct StillTitle: UIViewControllerRepresentable {
+    final class Controller: UIViewController {
+        private let still = UIScrollView()
+
+        func follow() { navigationController?.topViewController?.setContentScrollView(still, for: .top) }
+        override func viewDidAppear(_ animated: Bool) { super.viewDidAppear(animated); follow() }
+        override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); follow() }
+    }
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) { controller.follow() }
 }
 
 /// Finds any place by name and uses its real time zone.

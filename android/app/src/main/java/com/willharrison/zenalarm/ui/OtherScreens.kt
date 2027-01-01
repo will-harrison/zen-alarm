@@ -10,7 +10,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -394,7 +397,18 @@ fun WorldScreen() {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         ScreenTitle("World", "Add place") { adding = true }
         if (state.places.isEmpty()) EmptyStateBox("Add any place, named however you like.") { adding = true }
-        state.places.forEach { SavedPlace(it, now) }
+        // Your time opens in the middle of the screen, however few places there are.
+        else BoxWithConstraints {
+            val lineup = WorldClock.lineup(state.places, Repository.zone, now) { it.zone }
+            key(lineup) {
+                val list = rememberLazyListState(lineup.behind.size + lineup.same.size / 2)
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(vertical = maxHeight / 2 - 32.dp)) {
+                    items(lineup.behind) { SavedPlace(it, now) }
+                    if (lineup.same.isEmpty()) item { PlaceRow("Here", Repository.zone, now) {} }
+                    items(lineup.same + lineup.ahead) { SavedPlace(it, now) }
+                }
+            }
+        }
     }
     if (adding) AddPlaceDialog { p -> p?.let { new -> Repository.update { st -> st.copy(places = st.places + new) } }; adding = false }
 }

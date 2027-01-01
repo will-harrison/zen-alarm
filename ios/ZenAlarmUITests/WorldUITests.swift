@@ -74,4 +74,23 @@ final class WorldUITests: XCTestCase {
         XCTAssertTrue(row("Tokyo").exists)
         delete("Tokyo")
     }
+
+    func testYourTimeIsBetweenWhatIsBehindAndAhead() throws {
+        try add("Tokyo")
+        try add("Honolulu")
+        let here = app.staticTexts.matching(NSPredicate(format: "label == 'Here' OR label CONTAINS 'Here, '")).firstMatch
+        XCTAssertLessThan(row("Honolulu").frame.midY, here.frame.midY)
+        XCTAssertLessThan(here.frame.midY, row("Tokyo").frame.midY)
+        // The title stays on the far left, though the list opens scrolled. An iPad has its tabs there.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertLessThan(app.navigationBars.staticTexts["World"].firstMatch.frame.midX, app.frame.width / 3)
+        }
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "World, two places"
+        shot.lifetime = .keepAlways
+        add(shot)
+        delete("Honolulu")
+        delete("Tokyo")
+        XCTAssertFalse(here.exists, "an empty list has nothing to compare with")
+    }
 }
