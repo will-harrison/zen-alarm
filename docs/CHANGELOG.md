@@ -31,6 +31,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - Start on Timers, Done in Report back and the button in the notice about unreadable alarms have white words. They
   were dark on dark blue in light mode. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- The weekday buttons under Custom take a tap anywhere in a 44 point high area. VoiceOver says the day's name and
+  whether it's on. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

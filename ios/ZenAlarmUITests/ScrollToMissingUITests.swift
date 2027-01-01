@@ -33,7 +33,7 @@ final class ScrollToMissingUITests: FormTestCase {
         reveal(app.switches["Smart wake"].firstMatch)
         blocked(by: "Choose at least one day")
         // A busy cloud Mac can drop a tap.
-        for _ in 0..<3 where app.staticTexts["Choose at least one day"].exists { app.buttons["W"].firstMatch.tap() }
+        for _ in 0..<3 where app.staticTexts["Choose at least one day"].exists { app.buttons["Wednesday"].firstMatch.tap() }
         blocked(by: "Name this set")
         app.textFields["Set name"].tap()
         app.textFields["Set name"].typeText("Early")

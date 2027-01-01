@@ -22,6 +22,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - The word on the timer's Start button is easy to read in light mode.
 
+- The day buttons under Custom are easier to hit, and VoiceOver says their names.
 
 
 

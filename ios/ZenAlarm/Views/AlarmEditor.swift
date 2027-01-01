@@ -306,9 +306,10 @@ struct DayToggles: View {
     @Binding var days: Set<Int>
     private let order = [2, 3, 4, 5, 6, 7, 1]
     private let letters = ["S", "M", "T", "W", "T", "F", "S"]
+    private static let names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             ForEach(order, id: \.self) { d in
                 let on = days.contains(d)
                 Button {
@@ -319,8 +320,12 @@ struct DayToggles: View {
                         .frame(width: 36, height: 36)
                         .background(on ? ZenStyle.accent : Color.secondary.opacity(0.12), in: Circle())
                         .foregroundStyle(on ? .white : .primary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Self.names[d - 1])
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .frame(maxWidth: .infinity)
