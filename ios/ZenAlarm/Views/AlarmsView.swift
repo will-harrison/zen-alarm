@@ -74,8 +74,7 @@ struct AlarmsView: View {
                     }
                 } header: {
                     VStack(alignment: .leading, spacing: 8) {
-                        // Under named sets, a line is enough to set the rest apart.
-                        if group.name == nil && group.id != groups.active.first?.id { GroupLine() }
+                        if group.id != groups.active.first?.id { GroupLine() }
                         if let name = group.name { SetHeader(id: group.id, name: name, now: now) }
                     }
                 }
@@ -95,7 +94,10 @@ struct AlarmsView: View {
                         row(alarm, now: now)
                     }
                 } header: {
-                    ZenHeader("Recent")
+                    VStack(alignment: .leading, spacing: 8) {
+                        GroupLine()
+                        ZenHeader("Recent")
+                    }
                 } footer: {
                     Text("Turned-off alarms you haven't used in 30 days are removed automatically. Pin one (★) to keep it.")
                 }

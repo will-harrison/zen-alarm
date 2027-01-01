@@ -109,8 +109,7 @@ fun AlarmsScreen() {
             }
             groups.active.forEachIndexed { i, group ->
                 item(key = "g${group.id}") {
-                    // Under named sets, a line is enough to set the rest apart.
-                    if (group.name == null && i > 0) GroupLine()
+                    if (i > 0) GroupLine()
                     group.name?.let { name ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { SectionTitle(name) }
@@ -131,7 +130,7 @@ fun AlarmsScreen() {
                 item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
             }
             if (groups.recent.isNotEmpty()) {
-                item { SectionTitle("Recent") }
+                item { GroupLine(); SectionTitle("Recent") }
                 items(groups.recent, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
                 item {
                     Text(
