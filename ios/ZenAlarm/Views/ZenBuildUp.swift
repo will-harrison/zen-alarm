@@ -19,7 +19,7 @@ struct ZenOptions {
     var rightAway = true
     var amount = 10
     var unit = Unit.minutes
-    var steepness = ZenCurve.golden
+    var steepness = ZenCurve.standard
 
     func buildUp(for duration: TimeInterval) -> TimerBuildUp? {
         guard on else { return nil }

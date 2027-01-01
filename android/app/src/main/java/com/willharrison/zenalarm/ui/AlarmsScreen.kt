@@ -326,7 +326,9 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
     val reminderSet = smartWake == null || !reminds || remindAt != null
     val result = if (time != null && rule != null && named && reminderSet) original.copy(
         time = time, rule = rule, ringsNextTime = preset == RepeatRule.Preset.NEXT, label = label, snoozeMinutes = snooze,
-        zen = if (zenOn) ZenBuildUp(zenMinutes) else null, wakeSetId = setId, pinned = pinned,
+        zen = if (zenOn) ZenBuildUp(zenMinutes) else null,
+        wakeSetId = setId,
+        pinned = pinned,
         smartWake = smartWake, bedtime = remindAt,
         enabled = true, silencedThrough = null,
     ) else null

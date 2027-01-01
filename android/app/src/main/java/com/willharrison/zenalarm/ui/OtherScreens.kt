@@ -206,6 +206,7 @@ fun TimersScreen() {
                 )
             }
             ZenFields(zen) { zen = it }
+
             OutlinedTextField(label, { label = it }, placeholder = { Text("Label (optional)") }, modifier = Modifier.fillMaxWidth())
             Button(
                 onClick = {
@@ -249,7 +250,7 @@ private val ZEN_UNITS = mapOf("minutes" to 60L, "hours" to 3600L, "days" to 8640
 /** The Zen settings of a timer being set. */
 private data class ZenOptions(
     val on: Boolean = false, val rightAway: Boolean = true, val amount: Long = 10, val unit: String = "minutes",
-    val steepness: Double = ZenCurve.GOLDEN,
+    val steepness: Double = ZenCurve.STANDARD,
 ) {
     fun buildUp(durationSec: Long): TimerBuildUp? =
         if (!on) null else TimerBuildUp.of(if (rightAway) null else Duration.ofSeconds(amount * ZEN_UNITS.getValue(unit)), durationSec, steepness)

@@ -4,9 +4,6 @@ import android.content.Context
 import com.willharrison.zenalarm.alarm.Scheduler
 import com.willharrison.zenalarm.core.AlarmList
 import com.willharrison.zenalarm.core.AlarmSpec
-import com.willharrison.zenalarm.core.ClockTime
-import com.willharrison.zenalarm.core.Meridiem
-import com.willharrison.zenalarm.core.RepeatRule
 import com.willharrison.zenalarm.core.TimerRecents
 import com.willharrison.zenalarm.core.WakeSet
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,5 +45,5 @@ object Repository {
         Scheduler.syncAll(appContext, s)
     }
 
-    fun newAlarmTemplate() = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS))
+    fun newAlarmTemplate() = AlarmSpec.new(Instant.now(), zone)
 }

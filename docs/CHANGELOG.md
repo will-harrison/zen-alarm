@@ -8,6 +8,26 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## 1.0 (157), December 31, 2026
+
 - World puts places in order of their time difference, with your own time in the middle of the screen. On Android as
   well. ([D85](decisions/README.md#d85))
 

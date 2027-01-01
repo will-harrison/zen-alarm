@@ -50,7 +50,7 @@ public enum RepeatRule: Codable, Hashable, Sendable {
 public struct ZenBuildUp: Codable, Hashable, Sendable {
     public var minutes: Int
     public var steepness: Double
-    public init(minutes: Int = 10, steepness: Double = ZenCurve.golden) {
+    public init(minutes: Int = 10, steepness: Double = ZenCurve.standard) {
         self.minutes = minutes
         self.steepness = steepness
     }
@@ -92,6 +92,13 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
         self.wakeSetID = wakeSetID; self.zen = zen; self.sound = sound
         self.pinned = pinned; self.lastUsed = lastUsed
         self.silencedThrough = nil
+    }
+
+    /// What the New Alarm screen opens with.
+    public static func new(now: Date, calendar: Calendar) -> AlarmSpec {
+        let first = calendar.nextDate(after: now, matching: DateComponents(hour: 7), matchingPolicy: .nextTime)!
+        let time = ClockTime(hour24: calendar.component(.hour, from: first), minute: 0)
+        return AlarmSpec(time: time, rule: .weekly(RepeatRule.weekdays))
     }
 
     public var preset: RepeatRule.Preset { ringsNextTime == true ? .next : rule.preset }

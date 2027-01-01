@@ -10,12 +10,14 @@ import Foundation
 public enum ZenCurve {
     public static let golden = (sqrt(5.0) - 1) / 2   // 1/φ ≈ 0.618
     public static let steepnessRange = 0.40...0.85
+    /// Where the Steepness slider starts, and what every alarm uses.
+    public static let standard = golden
 
     public static func minGap(for duration: TimeInterval) -> TimeInterval {
         max(2, duration * 0.003)
     }
 
-    public static func chimeTimes(start: Date, end: Date, steepness r: Double = golden) -> [Date] {
+    public static func chimeTimes(start: Date, end: Date, steepness r: Double = standard) -> [Date] {
         let d = end.timeIntervalSince(start)
         guard d > 0 else { return [] }
         let r = min(max(r, steepnessRange.lowerBound), steepnessRange.upperBound)
@@ -41,7 +43,7 @@ public struct ZenCountdown: Codable, Hashable, Identifiable, Sendable {
     public var end: Date
     public var steepness: Double
 
-    public init(id: UUID = UUID(), label: String, start: Date, end: Date, steepness: Double = ZenCurve.golden) {
+    public init(id: UUID = UUID(), label: String, start: Date, end: Date, steepness: Double = ZenCurve.standard) {
         self.id = id; self.label = label; self.start = start; self.end = end; self.steepness = steepness
     }
 }

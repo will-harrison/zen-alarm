@@ -8,6 +8,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.abs
@@ -90,7 +91,7 @@ sealed class RepeatRule {
     }
 }
 
-data class ZenBuildUp(val minutes: Int = 10, val steepness: Double = ZenCurve.GOLDEN)
+data class ZenBuildUp(val minutes: Int = 10, val steepness: Double = ZenCurve.STANDARD)
 
 data class AlarmSpec(
     val id: UUID = UUID.randomUUID(),
@@ -114,6 +115,15 @@ data class AlarmSpec(
     val preset: RepeatRule.Preset get() = if (ringsNextTime) RepeatRule.Preset.NEXT else rule.preset
     fun repeatSummary(): String = if (ringsNextTime) "No repeat" else rule.summary()
     val displayLabel: String get() = label.ifBlank { "Alarm" }
+
+    companion object {
+        /** What the New Alarm screen opens with. */
+        fun new(now: Instant, zone: ZoneId): AlarmSpec {
+            val first = now.atZone(zone).truncatedTo(ChronoUnit.DAYS).withHour(7).let { if (it.toInstant().isAfter(now)) it else it.plusDays(1) }
+            val time = ClockTime.of24(first.hour, 0)
+            return AlarmSpec(time = time, rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS))
+        }
+    }
 }
 
 object Format {
@@ -405,7 +415,10 @@ object ZenCurve {
     val GOLDEN = (sqrt(5.0) - 1) / 2
     val STEEPNESS_RANGE = 0.40..0.85
 
-    fun chimeTimes(start: Instant, end: Instant, steepness: Double = GOLDEN): List<Instant> {
+    /** Where the steepness slider starts, and what every alarm uses. */
+    val STANDARD = GOLDEN
+
+    fun chimeTimes(start: Instant, end: Instant, steepness: Double = STANDARD): List<Instant> {
         val d = Duration.between(start, end).toMillis() / 1000.0
         if (d <= 0) return emptyList()
         val r = min(max(steepness, STEEPNESS_RANGE.start), STEEPNESS_RANGE.endInclusive)
@@ -427,7 +440,7 @@ data class ZenCountdown(
     val label: String,
     val start: Instant,
     val end: Instant,
-    val steepness: Double = ZenCurve.GOLDEN,
+    val steepness: Double = ZenCurve.STANDARD,
 ) {
     val chimes: List<Instant> get() = ZenCurve.chimeTimes(start, end, steepness)
 }

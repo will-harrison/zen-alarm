@@ -128,6 +128,12 @@ Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is aver
   night. A second file for tonight, which then has to be merged back without losing or doubling a night.
 - **Limit:** a night cut short has no end time. It ends with the last minute saved, and says so.
 
+
+
+
+
+
+
 ### D47
 **"I'm up" ends every snooze in its set** · 2026-12-28
 

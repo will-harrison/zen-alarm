@@ -82,6 +82,8 @@ final class FirstTestFixesUITests: XCTestCase {
         app.buttons["New alarm"].tap()
         // Section 2, on the first alarm after opening the app: AM or PM isn't chosen for you.
         XCTAssertTrue(app.staticTexts["Choose AM or PM"].waitForExistence(timeout: 5))
+        shoot("New alarm as it opens")
+        app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "7")
         app.buttons["AM"].tap()
         XCTAssertTrue(text(containing: "7:00 AM\nin ").waitForExistence(timeout: 5))
         // 4.2 and 4.5: the two rows, and None needs no date.
@@ -116,8 +118,8 @@ final class FirstTestFixesUITests: XCTestCase {
 
     /// 4.4: a new set needs a name, then groups its alarms under it.
     func test3NamedSetGroupsItsAlarms() {
-        app.buttons["New alarm"].tap()
-        app.buttons["AM"].tap()
+        openNewAlarm()
+        app.buttons["Weekdays"].tap()
         let save = app.buttons["Save"].firstMatch
         let picker = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Wake-up set'")).firstMatch
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
@@ -133,7 +135,7 @@ final class FirstTestFixesUITests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.staticTexts["WORK"].waitForExistence(timeout: 5))
         XCTAssertTrue(text(containing: "Next: ").exists)
-        XCTAssertLessThan(app.staticTexts["WORK"].frame.minY, text(containing: "No repeat").frame.minY)
+        XCTAssertLessThan(app.staticTexts["WORK"].frame.minY, text(containing: "Weekdays").frame.minY)
         noError(within: 4)
         shoot("Alarms grouped")
     }
@@ -226,8 +228,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start sleep"].waitForExistence(timeout: 5))
         XCTAssertTrue(text(containing: "turn on Smart wake in an alarm").exists)
         open("Alarms")
-        app.buttons["New alarm"].tap()
-        app.buttons["AM"].firstMatch.tap()
+        openNewAlarm()
         let smart = app.switches["Smart wake"].firstMatch
         for _ in 0..<6 where !smart.isHittable { app.swipeUp() }
         XCTAssertEqual(smart.value as? String, "0")
@@ -254,9 +255,15 @@ final class FirstTestFixesUITests: XCTestCase {
         shoot("Start sleep")
     }
 
-    private func addDailyAlarm(set: String?) {
+    /// A new alarm for 7:00 AM.
+    private func openNewAlarm() {
         app.buttons["New alarm"].tap()
+        app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "7")
         app.buttons["AM"].firstMatch.tap()
+    }
+
+    private func addDailyAlarm(set: String?) {
+        openNewAlarm()
         for _ in 0..<4 where !app.buttons["Every day"].isHittable { app.swipeUp() }
         app.buttons["Every day"].tap()
         if let set {
