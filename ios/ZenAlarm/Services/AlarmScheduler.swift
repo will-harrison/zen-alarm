@@ -18,6 +18,8 @@ final class AlarmScheduler {
 
     private struct Desired {
         var at: Date
+        /// "the 6:30 AM alarm", for when iOS refuses it.
+        var name: String
         var config: () -> ZenConfiguration
     }
 
@@ -28,6 +30,7 @@ final class AlarmScheduler {
 
         for spec in model.state.alarms {
             var alarm = spec
+            let name = "the \(spec.time.display) alarm"
             switch Planner.plan(for: alarm, now: now, calendar: cal) {
             case .none:
                 break
@@ -37,12 +40,12 @@ final class AlarmScheduler {
                 let schedule = Alarm.Schedule.relative(.init(
                     time: .init(hour: hour, minute: minute),
                     repeats: .weekly(days.map(Self.weekday))))
-                desired[id] = Desired(at: now) { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: schedule) }
+                desired[id] = Desired(at: now, name: name) { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: schedule) }
             case .dates(let dates):
                 for date in dates {
                     alarm.snoozeMinutes = SmartWake.snoozeFits(spec, at: date, alarms: model.state.alarms, calendar: cal) ? spec.snoozeMinutes : 0
                     let id = Self.stableID(alarm.scheduleFingerprint + "|\(Int(date.timeIntervalSince1970))")
-                    desired[id] = Desired(at: date) { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: .fixed(date)) }
+                    desired[id] = Desired(at: date, name: name + " on " + Format.dayLabel(date, calendar: cal)) { [alarm] in Self.alarmConfig(alarm, osID: id, schedule: .fixed(date)) }
                 }
             }
         }
@@ -50,7 +53,7 @@ final class AlarmScheduler {
         // Other timers are iOS countdowns, started and paused as they are.
         for timer in model.state.activeTimers where timer.ringsAtDate == true && timer.pausedAt == nil && timer.endDate(at: now) > now {
             let id = Self.osID(timer)
-            desired[id] = Desired(at: timer.endDate(at: now)) { Self.dateTimerConfig(timer, osID: id) }
+            desired[id] = Desired(at: timer.endDate(at: now), name: "the timer that ends at " + Format.timeAndDay(timer.endDate(at: now), now: now, calendar: cal)) { Self.dateTimerConfig(timer, osID: id) }
         }
 
         let existing = Dictionary(((try? AlarmManager.shared.alarms) ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -69,11 +72,13 @@ final class AlarmScheduler {
 
         // Soonest first: iOS takes only so many alarms, and a skipped day turns one weekly alarm into
         // several dates. If it runs out, the furthest wait for the next refresh.
+        var refused: [String] = []
         for (id, want) in desired.sorted(by: { $0.value.at < $1.value.at }) where existing[id] == nil {
             do {
                 _ = try await AlarmManager.shared.schedule(id: id, configuration: want.config())
             } catch {
-                model.lastError = "Couldn't schedule an alarm: \(error.localizedDescription)"
+                refused.append(want.name)
+                model.lastError = Self.refusal(of: refused, error)
             }
         }
 
@@ -201,6 +206,12 @@ final class AlarmScheduler {
     }
 
     // MARK: Helpers
+
+    /// Says which ring is missing, the soonest first. `refused` has at least one.
+    static func refusal(of refused: [String], _ error: Error) -> String {
+        "iOS didn't accept \(refused[0])\(refused.count > 1 ? " and \(refused.count - 1) more" : ""), so it won't ring. "
+            + "Close ZenAlarm and open it again to retry. (\(error.localizedDescription))"
+    }
 
     /// Asks iOS to change an alarm, then looks whether it did: it can refuse, or agree and change nothing.
     /// Three tries in three seconds. False if the alarm still isn't as `wanted`, nil being gone.

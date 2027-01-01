@@ -60,6 +60,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - The arrows between nights don't slide when Reduce Motion is on. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- When iOS doesn't accept an alarm, the message names it and its day, and says how to try again. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

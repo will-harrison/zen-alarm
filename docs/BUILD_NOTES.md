@@ -42,6 +42,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Searching for a place tells you when there's no connection.
 
+- If iOS doesn't accept an alarm, ZenAlarm says which one won't ring.
 
 
 
