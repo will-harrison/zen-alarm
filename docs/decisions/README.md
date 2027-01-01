@@ -13,6 +13,15 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D83
+**Alarms are listed by what rings next** · 2026-12-31
+
+Replaces the order by set name, repeat days and time.
+- **Why:** the first thing to know is what rings next. A skipped alarm at the top reads as one that will ring.
+- **Turned down:** moving a set down when "I'm awake" is turned on, like a skip. The switch that takes it back would
+  leave from under the finger. All alarms with no set in one group, because one of them would then pull the rest up.
+- **Limit:** rows change place during the morning, as alarms ring.
+
 ### D82
 **"I'm up" shows from an hour before a set's first alarm until its last** · 2026-12-31
 

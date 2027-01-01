@@ -25,7 +25,7 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - The evening before a day off, turn on Skip tomorrow at the top of Alarms, or tap Choose alarms to skip only some. Did only those stay quiet, and did they ring again the day after?
 - If ZenAlarm asked you about a holiday, was the question useful, and was 8:00 PM a good time?
 - Turn an alarm off, then tap Undo in the line at the bottom. Is it clear what's off? Would you notice it half asleep?
-- Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear?
+- Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear, and is what rings next on top?
 - Turn on Snooze for an alarm in a wake-up set. When it rings, tap Snooze, then tap I'm awake on the Lock Screen. Does the snooze go away, and does the alarm stay quiet?
 - Put a few alarms within the next hour in a wake-up set. Turn on I'm awake, then turn it off before the last one. Do the rest still ring? Leave it on another time: is it off again after the last alarm, and do they all ring the next day?
 - Start a timer, pause it, then resume. Does the end time make sense?

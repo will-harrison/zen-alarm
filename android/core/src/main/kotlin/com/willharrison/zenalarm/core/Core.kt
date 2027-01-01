@@ -279,7 +279,7 @@ object WakeSet {
 object AlarmList {
     const val RECENT_DAYS = 30L
 
-    /** A wake-up set, or alarms with no set: then id is the first alarm's and name is null. */
+    /** A wake-up set, or alarms with no set that ring one after the other: then id is the first alarm's and name is null. */
     data class Group(val id: UUID, val name: String?, val alarms: List<AlarmSpec>)
 
     /** next = the soonest ring of any alarm. */
@@ -292,15 +292,13 @@ object AlarmList {
         { a -> a.time.localTime },
     )
 
-    /** Enabled alarms by wake-up set name, those with no set last. In each, by repeat days, then time. */
+    /**
+     * Enabled alarms by what rings next, a wake-up set standing where its soonest alarm does. A skipped day
+     * moves an alarm down. Silence doesn't, so a set doesn't leave from under the finger that said "I'm awake".
+     */
     fun groups(alarms: List<AlarmSpec>, setNames: Map<UUID, String>, now: Instant, zone: ZoneId): Groups {
-        val active = alarms.filter { it.enabled }.sortedWith(order)
-        val next = active.mapNotNull { Planner.nextRing(it, now, zone)?.toInstant() }.minOrNull()
-
-        val sets = grouped(active.filter { it.wakeSetId != null }, setNames).sortedBy { it.name?.lowercase() }
-        val list = sets + grouped(active.filter { it.wakeSetId == null }, setNames)
-
-        return Groups(next, list, recent(alarms, now))
+        val active = alarms.filter { it.enabled }.sortedWith(order).sortedBy { Planner.nextDue(it, now, zone)?.toInstant() ?: Instant.MAX }
+        return Groups(active.mapNotNull { Planner.nextRing(it, now, zone)?.toInstant() }.minOrNull(), grouped(active, setNames), recent(alarms, now))
     }
 
     /** In the order given: a set comes where its first alarm is, and alarms with no set between two sets share a group. */

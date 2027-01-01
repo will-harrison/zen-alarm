@@ -3,7 +3,7 @@ import Foundation
 public enum AlarmList {
     public static let recentDays = 30
 
-    /// A wake-up set, or alarms with no set.
+    /// A wake-up set, or alarms with no set that ring one after the other.
     public struct Group: Equatable, Identifiable, Sendable {
         /// The set's, or that of the first alarm.
         public var id: UUID
@@ -19,15 +19,15 @@ public enum AlarmList {
         public var recent: [AlarmSpec]
     }
 
-    /// Enabled alarms by wake-up set name, those with no set last. In each, by repeat days, then time.
+    /// Enabled alarms by what rings next, a wake-up set standing where its soonest alarm does. A skipped day
+    /// moves an alarm down. Silence doesn't, so a set doesn't leave from under the finger that said "I'm awake".
     public static func groups(_ alarms: [AlarmSpec], setNames: [UUID: String], now: Date, calendar: Calendar) -> Groups {
-        let active = alarms.filter(\.enabled).sorted(by: ordered)
-        let next = active.compactMap { Planner.nextRing(of: $0, after: now, calendar: calendar) }.min()
-
-        let sets = grouped(active.filter { $0.wakeSetID != nil }, setNames: setNames).sorted { ($0.name ?? "").lowercased() < ($1.name ?? "").lowercased() }
-        let list = sets + grouped(active.filter { $0.wakeSetID == nil }, setNames: setNames)
-
-        return Groups(next: next, active: list, recent: recent(alarms, now: now))
+        let dues: [(alarm: AlarmSpec, at: Date)] = alarms.filter(\.enabled).map {
+            ($0, Planner.nextDue(of: $0, after: now, calendar: calendar) ?? .distantFuture)
+        }
+        let active = dues.sorted { $0.at == $1.at ? ordered($0.alarm, $1.alarm) : $0.at < $1.at }.map(\.alarm)
+        return Groups(next: active.compactMap { Planner.nextRing(of: $0, after: now, calendar: calendar) }.min(),
+                      active: grouped(active, setNames: setNames), recent: recent(alarms, now: now))
     }
 
     /// In the order given: a set comes where its first alarm is, and alarms with no set between two sets share a group.

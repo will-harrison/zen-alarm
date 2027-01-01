@@ -60,9 +60,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 ## 5. Alarm list
 
 - One line at the top says what rings next: `Next: 6:30 AM tomorrow`.
-- Enabled alarms are grouped by wake-up set, under the set's name with its
-  "I'm awake" button. Alarms with no set come after a divider. Inside each group they
-  are sorted by repeat days (weekdays, then weekends, one-time alarms last), then time.
+- Enabled alarms are in the order they ring next. A wake-up set stays together under its name and
+  stands where its soonest alarm does. Alarms with no set go in between.
+  - A skipped day counts, so a skipped alarm or set moves below what rings before it's back.
+  - "I'm awake" doesn't count: the set stays where it is until its last alarm has passed.
 - **Recent**: disabled alarms used in the last 30 days.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). Setting a new alarm is as fast as finding an old one.

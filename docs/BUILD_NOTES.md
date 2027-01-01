@@ -14,6 +14,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - I'm up only shows from an hour before a wake-up set's first alarm until its last one, or while you've snoozed one of them.
 - I'm up doesn't show on a wake-up set whose next alarm you've skipped.
 - I'm up is now called I'm awake, on the Lock Screen too.
+- Alarms are in the order they ring next. One you've skipped moves down until it's back.
 
 ## 1.0 (96), December 28, 2026
 
