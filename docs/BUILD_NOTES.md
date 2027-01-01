@@ -6,6 +6,18 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- World: places are now in order of time. Your own time is in the middle, with places behind you above it and places ahead below. If none of your places has your time, a row called Here does. It goes by your phone's clock and never asks where you are.
+
+- World: a place at your own time is highlighted and says Your time.
+
+- World says how far apart you are in hours, like -2 hours. A place at your own time says -0 hours.
+
+- Fixed: on the first of a month, World could say Tomorrow for a place where it was still yesterday.
+
+- World: swiping a place shows Delete, and now needs a tap, so a stray swipe can't delete it.
+
+## 1.0 (152), December 31, 2026
+
 - New, and off until you turn it on: Record loud moments tonight, above Start sleep. Short sounds of loud moments show as play buttons on the graph, with a guess at what they are. They stay on your phone, are deleted after 7 days, and it's off again the next night. It can record anyone in the room, so tell them.
 
 ## 1.0 (151), December 31, 2026

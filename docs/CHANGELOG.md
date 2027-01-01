@@ -8,6 +8,23 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- World puts places in order of their time difference, with your own time in the middle of the screen. On Android as
+  well. ([D85](decisions/README.md#d85))
+
+- World highlights the places at your own time and says Your time on them. VoiceOver says it too. On Android as well.
+
+- World spells out the difference, like -2 hours, and says -0 hours instead of same time. Quarter hours are
+  exact: +5.75 hours was rounded to +5.8. Android says the same, with the day.
+
+- World's words are part of the shared rules, and a place is deleted by what it is, not where it is in the
+  list. Nothing looks different. ([#39](https://github.com/will-harrison/zen-alarm/pull/39))
+
+- Fixed: after midnight on the first of a month, World said Tomorrow for a place where it was still yesterday.
+
+- On World, a swipe shows Delete and waits for a tap, like everywhere else.
+
+## 1.0 (152), December 31, 2026
+
 - iOS: Record loud moments, off by default and for one night at a time, saves short sounds that
   play from the graph. They stay on the device for 7 days. ([#37](https://github.com/will-harrison/zen-alarm/pull/37), [D71](decisions/README.md#d71))
 

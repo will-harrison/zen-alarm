@@ -10,6 +10,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -557,4 +558,31 @@ object TimerEnd {
     fun endsText(end: Instant, now: Instant, zone: ZoneId): String {
         return "Ends at " + Format.timeAndDay(end, now, zone)
     }
+}
+
+/** The rules of the World screen. */
+object WorldClock {
+    /** The day there and how far its clock is from the one at [home]. */
+    fun text(zone: ZoneId, home: ZoneId, now: Instant): String {
+        val hours = offsetSec(zone, home, now) / 3600.0
+        val here = now.atZone(home).toLocalDate()
+        val there = now.atZone(zone).toLocalDate()
+        val day = if (there == here) "Today" else if (there > here) "Tomorrow" else "Yesterday"
+        val number = abs(hours).toString().removeSuffix(".0")
+        return "$day, ${if (hours > 0) "+" else "-"}$number ${if (abs(hours) == 1.0) "hour" else "hours"}"
+    }
+
+    /** Places around the time here. */
+    data class Lineup<P>(val behind: List<P>, val same: List<P>, val ahead: List<P>)
+
+    /** Furthest behind [home] first, furthest ahead last. Places at one offset stay in the order given. */
+    fun <P> lineup(places: List<P>, home: ZoneId, now: Instant, zone: (P) -> ZoneId): Lineup<P> {
+        val sorted = places.map { it to offsetSec(zone(it), home, now) }.sortedBy { it.second }
+        fun only(isIn: (Int) -> Boolean) = sorted.filter { isIn(it.second) }.map { it.first }
+        return Lineup(only { it < 0 }, only { it == 0 }, only { it > 0 })
+    }
+
+    /** Seconds the clock in [zone] is ahead of the one at [home]. */
+    fun offsetSec(zone: ZoneId, home: ZoneId, now: Instant): Int =
+        now.atZone(zone).offset.totalSeconds - now.atZone(home).offset.totalSeconds
 }

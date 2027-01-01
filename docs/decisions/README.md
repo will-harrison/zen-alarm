@@ -13,6 +13,17 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D85
+**World clocks line up around your own time** · 2026-12-31
+
+- **Why:** the order says who is behind and who is ahead before you read a number. Your time keeps one
+  spot, the middle of the screen, so there is always something to compare with.
+- **Your time without a place for it:** on a trip, no saved place may share the phone's time. A row called
+  Here fills in from the phone's clock, so nothing needs your location.
+- **Turned down:** keeping the order places were added in. Starting the list at the top of the screen, which
+  puts your time at the top when every place is ahead.
+- **Limit:** with few places, the top of the screen is empty.
+
 ### D71
 **Loud moments can be recorded, for one night at a time** · 2026-12-31
 

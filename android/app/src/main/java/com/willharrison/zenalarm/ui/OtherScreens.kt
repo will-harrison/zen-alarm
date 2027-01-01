@@ -6,10 +6,13 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +73,7 @@ import com.willharrison.zenalarm.core.SmartWake
 import com.willharrison.zenalarm.core.TimerBuildUp
 import com.willharrison.zenalarm.core.TimerEnd
 import com.willharrison.zenalarm.core.TimerRecents
+import com.willharrison.zenalarm.core.WorldClock
 import com.willharrison.zenalarm.core.ZenCurve
 import com.willharrison.zenalarm.data.Repository
 import com.willharrison.zenalarm.data.WorldPlace
@@ -392,23 +397,48 @@ fun WorldScreen() {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         ScreenTitle("World", "Add place") { adding = true }
         if (state.places.isEmpty()) EmptyStateBox("Add any place, named however you like.") { adding = true }
-        state.places.forEach { p ->
-            val z = runCatching { ZoneId.of(p.zoneId) }.getOrDefault(Repository.zone)
-            val local = now.atZone(z)
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(p.name, fontWeight = FontWeight.SemiBold)
-                    val diffH = (local.offset.totalSeconds - now.atZone(Repository.zone).offset.totalSeconds) / 3600.0
-                    Text(monoNumbers(if (diffH == 0.0) "Same time" else "%+.1f h".format(diffH).replace(".0", "")), style = MaterialTheme.typography.bodySmall)
-                }
-                Text(local.format(DateTimeFormatter.ofPattern("h:mm a")), fontSize = 32.sp, fontFamily = Inconsolata)
-                IconButton(onClick = { Repository.update { st -> st.copy(places = st.places.filter { it.id != p.id }) } }) {
-                    Icon(Icons.Default.Close, "Remove")
+        // Your time opens in the middle of the screen, however few places there are.
+        else BoxWithConstraints {
+            val lineup = WorldClock.lineup(state.places, Repository.zone, now) { it.zone }
+            key(lineup) {
+                val list = rememberLazyListState(lineup.behind.size + lineup.same.size / 2)
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(vertical = maxHeight / 2 - 32.dp)) {
+                    items(lineup.behind) { SavedPlace(it, now) }
+                    if (lineup.same.isEmpty()) item { PlaceRow("Here", Repository.zone, now) {} }
+                    items(lineup.same + lineup.ahead) { SavedPlace(it, now) }
                 }
             }
         }
     }
     if (adding) AddPlaceDialog { p -> p?.let { new -> Repository.update { st -> st.copy(places = st.places + new) } }; adding = false }
+}
+
+@Composable
+private fun SavedPlace(place: WorldPlace, now: Instant) = PlaceRow(place.name, place.zone, now) {
+    IconButton(onClick = { Repository.update { st -> st.copy(places = st.places.filter { it.id != place.id }) } }) {
+        Icon(Icons.Default.Close, "Remove")
+    }
+}
+
+private val WorldPlace.zone: ZoneId get() = runCatching { ZoneId.of(zoneId) }.getOrDefault(Repository.zone)
+
+@Composable
+private fun PlaceRow(name: String, zone: ZoneId, now: Instant, end: @Composable () -> Unit) {
+    val yours = WorldClock.offsetSec(zone, Repository.zone, now) == 0
+    Row(
+        Modifier.fillMaxWidth()
+            .background(if (yours) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, MaterialTheme.shapes.medium)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            if (yours) Text("Your time", color = ZenColors.tint, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
+            Text(name, fontWeight = FontWeight.SemiBold)
+            Text(monoNumbers(WorldClock.text(zone, Repository.zone, now)), style = MaterialTheme.typography.bodySmall)
+        }
+        Text(now.atZone(zone).format(DateTimeFormatter.ofPattern("h:mm a")), fontSize = 32.sp, fontFamily = Inconsolata)
+        end()
+    }
 }
 
 /**

@@ -212,9 +212,15 @@ The rest of this section is iOS only for now.
 
 ## 12. World clock
 
+- Places go from furthest behind your time to furthest ahead. Your time sits in the middle of the
+  screen, with earlier places above it and later ones below. If no saved place has your time, a row
+  called `Here` takes the middle. It goes by the phone's own clock, never its location.
 - Add any place by name ("Sandpoint, ID"), not just a fixed city list.
+- Places at your own time are highlighted and say `Your time`, so the highlight isn't color alone.
 - iOS resolves the place's time zone by geocoding. Android: name the place and
   pick its time zone from a searchable list.
+- Under each name: the day there and the difference in hours, like `Today, -2 hours` and
+  `Tomorrow, +5.75 hours`. At your own time it says `Today, -0 hours`.
 
 ## 13. Look
 
