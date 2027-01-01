@@ -8,6 +8,9 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+
+## 1.0 (96), December 28, 2026
+
 - "I'm up" ends a snooze in its wake-up set, on the Lock Screen and in the app. It only silenced
   the other alarms, so the snoozed one stayed and rang again. In the app, Undo brings the snooze
   back too. Android's button does the same. ([#33](https://github.com/will-harrison/zen-alarm/pull/33), [D47](decisions/README.md#d47))
