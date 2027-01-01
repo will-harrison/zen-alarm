@@ -14,6 +14,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Once is gone from Repeat. An alarm saved with a date keeps it and rings on it. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D56](decisions/README.md#d56))
 
+- An alarm's label comes before Repeat. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 

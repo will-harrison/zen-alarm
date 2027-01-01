@@ -146,6 +146,10 @@ struct AlarmEditor: View {
                     }
                 }
 
+                Section(header: ZenHeader("Label")) {
+                    TextField("Alarm", text: $label)
+                }
+
                 Section(header: ZenHeader("Repeat")) {
                     VStack(spacing: 8) {
                         ForEach(RepeatRule.presetRows, id: \.self) { row in
@@ -168,10 +172,6 @@ struct AlarmEditor: View {
                         DatePicker("Date", selection: $onceDate, in: Calendar.current.startOfDay(for: Date())...,
                                    displayedComponents: .date)
                     }
-                }
-
-                Section(header: ZenHeader("Label")) {
-                    TextField("Alarm", text: $label)
                 }
 
                 Section {

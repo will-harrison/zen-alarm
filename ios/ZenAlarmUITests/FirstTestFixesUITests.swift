@@ -91,6 +91,7 @@ final class FirstTestFixesUITests: XCTestCase {
         shoot("New alarm as it opens")
         app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "7")
         app.buttons["AM"].tap()
+        XCTAssertLessThan(app.textFields["Alarm"].frame.maxY, app.buttons["None"].frame.minY, "the label isn't above Repeat")
         XCTAssertTrue(text(containing: "7:00 AM\nin ").waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["None"].isSelected)
         // 4.2 and 4.5: the two rows, and None needs no date.

@@ -12,6 +12,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Once is gone from Repeat. Alarms you already set for a date still ring.
 
+- An alarm's label now comes before Repeat.
 
 
 

@@ -18,6 +18,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 2. Setting a time: the app never guesses AM/PM
 
+- An alarm's edit screen asks for its time, then its label, then its repeat.
 - The 12-hour picker has an AM/PM control that starts **empty**. You can't save
   until you tap AM or PM. Scrolling the hour never changes AM/PM.
 - A new alarm opens on the next full hour: at 6:14 it says 7:00. AM/PM stays empty. It rings at the

@@ -351,6 +351,9 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                     }
                 }
 
+                SectionTitle("Label")
+                OutlinedTextField(label, { label = it }, placeholder = { Text("Alarm") }, modifier = Modifier.fillMaxWidth())
+
                 SectionTitle("Repeat")
                 RepeatRule.PRESET_ROWS.forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -376,9 +379,6 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                         Text("Date: " + ((rule as? RepeatRule.Once)?.date?.let(Format::dayLabel) ?: "next time it comes around"))
                     }
                 }
-
-                SectionTitle("Label")
-                OutlinedTextField(label, { label = it }, placeholder = { Text("Alarm") }, modifier = Modifier.fillMaxWidth())
 
                 SectionTitle("Snooze")
                 Row(verticalAlignment = Alignment.CenterVertically) {
