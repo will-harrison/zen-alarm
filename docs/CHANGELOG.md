@@ -13,6 +13,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Fixed: a timer cancelled on the Lock Screen kept counting down in the app, although it wouldn't ring. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- Fixed: when iOS sends no sound at all for a moment, the next hour of the night no longer counts as loud. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

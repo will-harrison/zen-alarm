@@ -30,6 +30,16 @@ final class SleepTrackerTests {
         #expect(NightCard.snoring(part) == "0 snoring episodes · closest match 7% · not checked for 30 min")
     }
 
+    /// The microphone can send pure zeros while it starts, or for hours on a locked phone. That isn't a quiet room
+    /// to measure the rest of the night by: an ordinary minute after it isn't loud.
+    @Test func zerosFromTheMicrophoneDontMakeTheNightLoud() throws {
+        let acc = Accumulator()
+        for _ in 0..<60 { acc.addRMS(0) }
+        #expect(acc.drain() == nil)
+        for _ in 0..<60 { #expect(acc.addRMS(0.002) < LoudMoments.louderThan) }
+        #expect(try #require(acc.drain()).activity == 0)
+    }
+
     /// A call can take the microphone away. That's a gap in the night, not quiet minutes.
     @Test func timeNotHeardIsNotAQuietMinute() async throws {
         tracker.begin(plan: nil)

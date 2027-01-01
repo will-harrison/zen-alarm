@@ -189,6 +189,7 @@ continuously at the end time.
   coughing) plus loudness-based activity. Android: loudness and snoring
   heuristics (less accurate, no built-in classifier).
 - **Start sleep** is on the Sleep tab, with past nights and their graphs below it.
+- iOS: pure silence from the microphone means that iOS sent nothing. It's a gap in the night, not a quiet room.
 - iOS: a night is saved when it starts and every 5 minutes, so it isn't lost if the app closes. Such a
   night ends with its last saved minute and says that the end may be missing.
 - Smart wake is a setting of an alarm, or of its whole wake-up set: how long before

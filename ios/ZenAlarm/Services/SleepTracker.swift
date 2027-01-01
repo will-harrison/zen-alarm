@@ -18,6 +18,8 @@ final class Accumulator: @unchecked Sendable {
     @discardableResult
     func addRMS(_ v: Float) -> Float {
         lock.lock(); defer { lock.unlock() }
+        // No room is this silent: iOS sent nothing. As the quiet level it would make the next hour look loud.
+        guard v > 0 else { return 0 }
         rmsValues.append(v)
         // Slowly rising minimum = the room's quiet level.
         noiseFloor = min(noiseFloor * 1.0005 + 1e-7, max(v, 1e-6))

@@ -10,6 +10,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Fixed: a timer you cancel on the Lock Screen no longer keeps running in the app.
 
+- Fixed: after a moment with no sound from the microphone, the sleep graph could show an hour of noise, and smart wake could go by it.
 
 
 
