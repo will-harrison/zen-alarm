@@ -18,6 +18,10 @@ I can't see any of this. If you back up your device, that backup can include it.
   app closes. The noise draws your graphs and tells smart wake when you're sleeping lightly. The
   snoring is counted and shown to you, with how sure ZenAlarm was, so you can tell if it was
   listening. Nothing uses the breathing yet.
+- **Sounds you choose to record:** only on a night you turn on Record loud moments. ZenAlarm then
+  saves short sounds, up to 20 seconds each, when the room gets loud, so you can hear what it was.
+  They are left out of backups and never sent, not even with Report back. They can't be opened
+  while your device is locked with a passcode.
 
 ## The microphone
 
@@ -25,8 +29,11 @@ I can't see any of this. If you back up your device, that backup can include it.
 - It listens for how loud the room is and for two sounds: snoring and breathing. A sound detector
   that Apple builds into iOS tells them from others. It runs on your device. It can recognize
   many more sounds, such as talking, but ZenAlarm uses only those two.
-- Sound is analyzed on your device as it's heard. It is never recorded or sent anywhere.
-- It can't tell who made a sound, so other people in the room count too.
+- Sound is analyzed on your device as it's heard. It is never sent anywhere, and it isn't
+  recorded unless you turn on Record loud moments. That goes off again after each night, and the
+  Sleep screen shows it while it's on.
+- It can't tell who made a sound, so other people in the room count too. If you record loud
+  moments, they can be recorded as well, so tell them first.
 - To take back permission, turn off the microphone for ZenAlarm in the Settings app. Your
   alarms still ring.
 
@@ -71,8 +78,10 @@ testing. I use it only to find and fix problems. [Apple explains it here](https:
 
 - **On your device:** to delete one night, open All saved nights on the Sleep screen, swipe the
   night left and tap Delete.
-  After 30 nights, each new one replaces the oldest. Deleting ZenAlarm deletes everything it
+  Its recorded sounds go with it. After 30 nights, each new one replaces the oldest. Deleting ZenAlarm deletes everything it
   saved there. Backups are yours to delete.
+- **Recorded sounds:** ZenAlarm deletes them after 7 days, the next time it runs. To delete them
+  sooner, open Recorded sounds under that night.
 - **Reports you haven't sent:** they stay on your device until you send or delete them.
 - **Reports you sent:** I keep them until I delete them by hand. To have yours deleted, write
   to me with roughly when you sent it and what it said, because reports don't carry your name.

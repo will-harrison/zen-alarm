@@ -359,6 +359,12 @@ final class AppModel {
         clips = Dictionary(uniqueKeysWithValues: nights.map { ($0, SleepClips.clips(of: $0)) }).filter { !$0.value.isEmpty }
     }
 
+    func deleteClips(_ unwanted: [SleepClip]) {
+        ClipPlayer.shared.stop()
+        for clip in unwanted { try? FileManager.default.removeItem(at: clip.url) }
+        readClips()
+    }
+
     // MARK: Unreadable data
 
     /// Dismisses the notice; alarms iOS still has from the old file are turned off with it.

@@ -13,6 +13,23 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D71
+**Loud moments can be recorded, for one night at a time** · 2026-12-31
+
+Until now no sound was ever recorded. This is the one exception, and it has to be asked for each night.
+- **Why:** a graph can't say what a peak was. Hearing it can.
+- **What's kept:** up to 20 seconds from when it gets 5 times as loud as the quiet room, with 2 seconds from
+  before. One every 2 minutes at most and 240 a night, which is at most about 45 MB, and covers 8 hours.
+- **Why one night:** a switch that stays on is forgotten, and then records people who weren't told.
+- **Protected:** left out of backups and Report back, and unreadable while the phone is locked with a passcode.
+  Deleted after 7 days, with their night, or by hand.
+- **The name of a sound is guessed when someone looks,** because the detector may not answer on a locked phone
+  ([D49](#d49)). Apple's list has no rustling sheets, so below 60% it says it isn't sure.
+- **Turned down:** the whole night, which records far more than anyone will play. Recording only what
+  the detector knows as snoring, which misses whatever it can't name. A setting for the loudness, until a real night shows
+  it's needed.
+- **Limit:** a clip can hold a conversation. The screen and the policy say so.
+
 ### D51
 **The app shows its own copy of the privacy policy** · 2026-12-31
 
@@ -341,7 +358,8 @@ the Tally palette, dark mode the original theme, with blue buttons.
 ### D15
 **Sleep tracking listens with the microphone, on the phone only** · 2026-12-11
 
-Sound is never recorded or uploaded. A real alarm at the set time is always there too.
+Sound is never uploaded. Since [D71](#d71) it can be recorded, if someone asks for it. A real alarm
+at the set time is always there too.
 - **Why:** it needs no other device, and a missed light-sleep wake-up can't make you late.
 - **Turned down:** relying on an Apple Watch.
 

@@ -48,7 +48,7 @@ targets:
           [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown,
            UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSAlarmKitUsageDescription: "ZenAlarm schedules the alarms and timers you create so they ring even in silent mode and Focus."
-        NSMicrophoneUsageDescription: "Sleep tracking listens overnight for snoring, breathing and movement. Audio is analyzed on your phone and never recorded or uploaded."
+        NSMicrophoneUsageDescription: "Sleep tracking listens overnight for snoring, breathing and movement. Sound is analyzed on your device and never uploaded. It is recorded only on a night you turn that on."
         NSSupportsLiveActivities: true
         # processing: without it iOS stops the sound detector while the phone is locked (D49).
         UIBackgroundModes: [audio, fetch, processing]

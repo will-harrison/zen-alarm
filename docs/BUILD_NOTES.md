@@ -14,6 +14,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - New: swipe back through the last 7 days, one night at a time.
 - New: a week from bedtime to wake-up, with your average quiet, stirring and restless time. These are estimates from sound, not sleep stages.
 - Older nights moved to All saved nights, at the bottom of Sleep. Swipe one left there to delete it.
+- New, and off until you turn it on: Record loud moments tonight, above Start sleep. Short sounds of loud moments show as play buttons on the graph, with a guess at what they are. They stay on your phone, are deleted after 7 days, and it's off again the next night. It can record anyone in the room, so tell them.
 - Fixed: in light mode the words on Start sleep were too dark to read.
 - The privacy policy opens inside the app and works offline.
 

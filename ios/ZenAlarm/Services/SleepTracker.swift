@@ -14,11 +14,14 @@ final class Accumulator: @unchecked Sendable {
     private var breathing = false
     private var noiseFloor: Float = 1
 
-    func addRMS(_ v: Float) {
+    /// Returns how many times the room's quiet level it is.
+    @discardableResult
+    func addRMS(_ v: Float) -> Float {
         lock.lock(); defer { lock.unlock() }
         rmsValues.append(v)
         // Slowly rising minimum = the room's quiet level.
         noiseFloor = min(noiseFloor * 1.0005 + 1e-7, max(v, 1e-6))
+        return v / noiseFloor
     }
 
     func mark(snoreMatch s: Double, breathing b: Bool) {
@@ -49,8 +52,8 @@ final class ClassifierObserver: NSObject, SNResultsObserving {
     }
 }
 
-/// Overnight microphone tracking with smart wake. Audio is analyzed on the
-/// phone and discarded; nothing is recorded to disk.
+/// Overnight microphone tracking with smart wake. Audio is analyzed on the phone and discarded,
+/// except short clips of loud moments on a night someone turned them on for.
 @MainActor
 @Observable
 final class SleepTracker {
@@ -59,6 +62,9 @@ final class SleepTracker {
     private(set) var isRunning = false
     private(set) var session: SleepSession?
     private(set) var smartWakeFired = false
+    /// Loud moments are being recorded. Off again with every new night.
+    private(set) var isRecording = false
+    let recorder = ClipRecorder()
     var error: String?
 
     private let engine = AVAudioEngine()
@@ -80,7 +86,7 @@ final class SleepTracker {
         await start(plan: AppModel.shared.smartWakePlans.first)
     }
 
-    func start(plan: SmartWakePlan?) async {
+    func start(plan: SmartWakePlan?, recording: Bool = false) async {
         guard !isRunning else { return }
         error = nil
         let granted = await AVAudioApplication.requestRecordPermission()
@@ -101,7 +107,7 @@ final class SleepTracker {
             self.observer = observer
 
             input.installTap(onBus: 0, bufferSize: 8192, format: format,
-                             block: Self.makeTap(acc: acc, queue: analysisQueue, analyzer: analyzer,
+                             block: Self.makeTap(acc: acc, recorder: recorder, queue: analysisQueue, analyzer: analyzer,
                                                  sampleRate: format.sampleRate))
             try engine.start()
         } catch {
@@ -110,7 +116,7 @@ final class SleepTracker {
             return
         }
 
-        begin(plan: plan)
+        begin(plan: plan, recording: recording)
         await AppModel.shared.sync()   // hands Zen chimes to the in-app player
 
         tick = Task { @MainActor in
@@ -122,7 +128,7 @@ final class SleepTracker {
     }
 
     /// A night starts: what `start` does once the microphone is listening.
-    func begin(plan: SmartWakePlan?) {
+    func begin(plan: SmartWakePlan?, recording: Bool = false) {
         _ = acc.drain()     // what was left of the last night
         let s = SleepSession(start: Date(), smartWakeTarget: plan?.first, smartWakeWindow: plan?.window ?? 0)
         session = s
@@ -130,20 +136,31 @@ final class SleepTracker {
         planID = plan?.id
         smartWakeFired = false
         isRunning = true
+        isRecording = recording
+        if recording { recorder.start(night: s.id) }
+    }
+
+    /// Ends the recording, not the night.
+    func stopRecording() {
+        guard isRecording else { return }
+        isRecording = false
+        recorder.stop()
+        AppModel.shared.readClips()
     }
 
     /// Built outside the main actor: the tap runs on the audio thread.
-    nonisolated static func makeTap(acc: Accumulator, queue: DispatchQueue,
-                                            analyzer: SNAudioStreamAnalyzer,
-                                            sampleRate: Double) -> AVAudioNodeTapBlock {
+    nonisolated static func makeTap(acc: Accumulator, recorder: ClipRecorder, queue: DispatchQueue,
+                                    analyzer: SNAudioStreamAnalyzer, sampleRate: Double) -> AVAudioNodeTapBlock {
         var pending: [Float] = []
         let perSecond = max(Int(sampleRate), 1)
         return { buffer, time in
             if let ch = buffer.floatChannelData?[0] {
                 pending.append(contentsOf: UnsafeBufferPointer(start: ch, count: Int(buffer.frameLength)))
                 while pending.count >= perSecond {
-                    let sumSquares = pending.prefix(perSecond).reduce(Float(0)) { $0 + $1 * $1 }
-                    acc.addRMS(sqrt(sumSquares / Float(perSecond)))
+                    let second = Array(pending.prefix(perSecond))
+                    let sumSquares = second.reduce(Float(0)) { $0 + $1 * $1 }
+                    let loudness = acc.addRMS(sqrt(sumSquares / Float(perSecond)))
+                    queue.async { recorder.hear(second, loudness: loudness, rate: sampleRate) }
                     pending.removeFirst(perSecond)
                 }
             }
@@ -163,6 +180,7 @@ final class SleepTracker {
         session = s
         // iOS can close the app at any time. Every minute would write hundreds of megabytes a night.
         if s.minutes.count % 5 == 0 { AppModel.shared.keep(s) }
+        if isRecording { AppModel.shared.readClips() }
 
         if !smartWakeFired, let target = s.smartWakeTarget,
            SmartWake.shouldWake(minutes: s.minutes, now: Date(), target: target, window: s.smartWakeWindow) {
@@ -192,6 +210,7 @@ final class SleepTracker {
         earlyID = nil
         planID = nil
         isRunning = false
+        stopRecording()
 
         if var s = session {
             s.end = Date()
