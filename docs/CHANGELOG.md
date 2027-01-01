@@ -56,6 +56,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - The button that ends a night is called Stop tracking, keep alarms on. It said I'm awake, which silences a wake-up
   set elsewhere in the app, and here it doesn't. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- Add place says when the search didn't work, for example with no connection. It used to say that nothing was found. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

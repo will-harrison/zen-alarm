@@ -148,7 +148,12 @@ struct PlaceSearch: View {
             message = results.isEmpty ? "Nothing found" : nil
         } catch {
             results = []
-            message = "Nothing found for “\(query)”"
+            message = Self.message(for: error, query)
         }
+    }
+
+    /// Without a connection every place would otherwise look misspelled.
+    static func message(for error: Error, _ query: String) -> String {
+        (error as? CLError)?.code == .geocodeFoundNoResult ? "Nothing found for “\(query)”" : "The search didn't work. Check your connection and try again."
     }
 }

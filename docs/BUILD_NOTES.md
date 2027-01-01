@@ -40,6 +40,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - The button that ends a night now says that your alarms stay on.
 
+- Searching for a place tells you when there's no connection.
 
 
 
