@@ -154,6 +154,12 @@ spacing) until it rings continuously at the end time.
   off until you turn it on. Settings: start of build-up (**right away**, or a
   chosen time before the end) and steepness (default 1/φ ≈ 0.618). Starting
   right away strikes the first chime at once.
+- **A build-up is never longer than the time left.** The timer form offers only the units that fit, and no
+  unit picker when that's minutes alone. A start that no longer fits is shown and used as the most that does,
+  in its own unit or the next smaller one. What was chosen comes back if the timer gets longer. With under a
+  minute left, the build-up starts right away.
+  - An alarm that rings once works the same. A repeating one keeps the length it was given: only its
+    first build-up can be cut short.
 - Pausing a timer stops its chimes, and resuming moves them with the end time.
 - Zen used to be its own screen. Countdowns saved then are now timers with the
   same end and the same chimes.

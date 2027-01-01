@@ -91,6 +91,12 @@ struct AlarmEditor: View {
         _bedtimeSnooze = State(initialValue: original.bedtimeSnooze)
     }
 
+    /// The most minutes a build-up can have: an alarm that rings once has only the time left.
+    private var mostZen: Int {
+        guard let time = draft.resolved else { return ZenBuildUp.most }
+        return ZenBuildUp.most(for: AlarmSpec(time: time, rule: rule), now: Date(), calendar: model.calendar)
+    }
+
     private var rule: RepeatRule {
         switch preset {
         case .next:
@@ -120,7 +126,7 @@ struct AlarmEditor: View {
         a.rule = rule
         a.ringsNextTime = preset == .next ? true : nil
         a.snoozeMinutes = snoozeMinutes
-        a.zen = zenOn ? ZenBuildUp(minutes: zenMinutes) : nil
+        a.zen = zenOn ? ZenBuildUp(minutes: min(zenMinutes, mostZen)) : nil
         a.wakeSetID = wakeSetID
         a.smartWake = smartWake
         a.bedtime = smartWake != nil && reminds ? bedtime.resolved : nil
@@ -202,7 +208,10 @@ struct AlarmEditor: View {
                 Section {
                     Toggle("Zen build-up", isOn: $zenOn)
                     if zenOn {
-                        Stepper(value: $zenMinutes, in: 2...60) { Text(monoNumbers: "Chimes start \(zenMinutes) min before") }
+                        let most = mostZen
+                        Stepper(value: Binding(get: { min(zenMinutes, most) }, set: { zenMinutes = $0 }), in: min(2, most)...most) {
+                            Text(monoNumbers: "Chimes start \(min(zenMinutes, most)) min before")
+                        }
                     }
                 } footer: {
                     Text("Chimes get closer together until the alarm rings. Build-up chimes follow the silent switch unless sleep tracking is running.")

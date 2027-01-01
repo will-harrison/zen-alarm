@@ -55,6 +55,15 @@ public struct ZenBuildUp: Codable, Hashable, Sendable {
         self.minutes = minutes
         self.steepness = steepness
     }
+
+    public static let most = 60
+
+    /// The most minutes `alarm` can have. One that rings once has only the time left until then. A repeating
+    /// one keeps what was chosen, because only its first build-up could be cut short.
+    public static func most(for alarm: AlarmSpec, now: Date, calendar: Calendar) -> Int {
+        guard !alarm.rule.isRepeating, let ring = Planner.nextRing(of: alarm, after: now, calendar: calendar) else { return most }
+        return min(max(Int(ring.timeIntervalSince(now) / 60), 1), most)
+    }
 }
 
 public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {

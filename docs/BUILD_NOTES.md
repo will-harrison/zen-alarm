@@ -24,6 +24,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Save, Start and Send take you to what's missing, so you don't have to look for it.
 
+- A Zen build-up can't be longer than the time left, and you only see the units that fit.
 
 
 

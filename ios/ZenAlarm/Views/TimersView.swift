@@ -83,8 +83,7 @@ struct TimersView: View {
                             }
                         }
 
-                        let now = Date()
-                        ZenFields(options: $zen, end: plannedEnd(now: now), now: now)
+                        ZenFields(options: $zen, end: plannedEnd)
 
                         TextField("Label (optional)", text: $label)
                         Button {

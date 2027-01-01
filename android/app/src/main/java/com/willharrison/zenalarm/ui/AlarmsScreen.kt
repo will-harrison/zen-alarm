@@ -67,6 +67,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.UUID
+import kotlin.math.min
 
 @Composable
 fun AlarmsScreen() {
@@ -334,12 +335,13 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
         RepeatRule.Preset.EVERY_DAY -> RepeatRule.Weekly(RepeatRule.EVERY_DAY)
         RepeatRule.Preset.CUSTOM -> custom.takeIf { it.isNotEmpty() }?.let { RepeatRule.Weekly(it) }
     }
+    val mostZen = if (time != null && rule != null) ZenBuildUp.most(AlarmSpec(time = time, rule = rule), Instant.now(), Repository.zone) else ZenBuildUp.MOST
     val named = setId == null || WakeSet.cleanName(setName) != null
     val remindAt = if (smartWake != null && reminds) bedtime.resolved else null
     val reminderSet = smartWake == null || !reminds || remindAt != null
     val result = if (time != null && rule != null && named && reminderSet) original.copy(
         time = time, rule = rule, ringsNextTime = preset == RepeatRule.Preset.NEXT, label = label, snoozeMinutes = snooze,
-        zen = if (zenOn) ZenBuildUp(zenMinutes) else null,
+        zen = if (zenOn) ZenBuildUp(min(zenMinutes, mostZen)) else null,
         wakeSetId = setId,
         smartWake = smartWake, bedtime = remindAt,
         bedtimeSnooze = if (remindAt != null) bedtimeSnooze else null,
@@ -402,10 +404,10 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
 
                 SectionTitle("Zen build-up")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (zenOn) "Chimes start $zenMinutes min before" else "Off", Modifier.weight(1f))
+                    Text(if (zenOn) "Chimes start ${min(zenMinutes, mostZen)} min before" else "Off", Modifier.weight(1f))
                     if (zenOn) {
-                        TextButton(onClick = { zenMinutes = (zenMinutes - 1).coerceAtLeast(2) }) { Text("−") }
-                        TextButton(onClick = { zenMinutes = (zenMinutes + 1).coerceAtMost(60) }) { Text("+") }
+                        TextButton(onClick = { zenMinutes = (min(zenMinutes, mostZen) - 1).coerceAtLeast(min(2, mostZen)) }) { Text("−") }
+                        TextButton(onClick = { zenMinutes = (zenMinutes + 1).coerceAtMost(mostZen) }) { Text("+") }
                     }
                     Switch(checked = zenOn, onCheckedChange = { zenOn = it })
                 }

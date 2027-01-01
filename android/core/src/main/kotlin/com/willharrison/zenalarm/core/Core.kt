@@ -94,7 +94,20 @@ sealed class RepeatRule {
     }
 }
 
-data class ZenBuildUp(val minutes: Int = 10, val steepness: Double = ZenCurve.STANDARD)
+data class ZenBuildUp(val minutes: Int = 10, val steepness: Double = ZenCurve.STANDARD) {
+    companion object {
+        const val MOST = 60
+
+        /**
+         * The most minutes [alarm] can have. One that rings once has only the time left until then. A repeating
+         * one keeps what was chosen, because only its first build-up could be cut short.
+         */
+        fun most(alarm: AlarmSpec, now: Instant, zone: ZoneId): Int {
+            val ring = if (alarm.rule.isRepeating) null else Planner.nextRing(alarm, now, zone)
+            return ring?.let { Duration.between(now, it.toInstant()).toMinutes().toInt().coerceIn(1, MOST) } ?: MOST
+        }
+    }
+}
 
 data class AlarmSpec(
     val id: UUID = UUID.randomUUID(),
@@ -549,6 +562,28 @@ object SmartWake {
             lastEnd = m.start.plusSeconds(60)
         }
         return count
+    }
+}
+
+/** How long before a timer's end its build-up starts, as the timer form sets it: "10 minutes". */
+data class ZenLead(val amount: Int, val unit: Unit) {
+    enum class Unit(val label: String, val seconds: Long) {
+        MINUTES("minutes", 60), HOURS("hours", 3600), DAYS("days", 86400), WEEKS("weeks", 604800);
+
+        /** The most of this unit that fits in [leftSec]. Null is a timer whose end isn't set yet. */
+        fun most(leftSec: Long?): Int = min((leftSec ?: Long.MAX_VALUE) / seconds, 120L).toInt()
+    }
+
+    val seconds: Long get() = amount * unit.seconds
+    val text: String get() = "$amount " + if (amount == 1) unit.label.dropLast(1) else unit.label
+
+    /**
+     * The same, lowered to fit in [leftSec]: in its own unit if one of those fits, or else in the next smaller one
+     * that does. Null when less than a minute is left.
+     */
+    fun fitted(leftSec: Long?): ZenLead? {
+        val fits = Unit.values().lastOrNull { it <= unit && it.most(leftSec) > 0 } ?: return null
+        return ZenLead(if (fits == unit) min(amount, unit.most(leftSec)) else fits.most(leftSec), fits)
     }
 }
 
