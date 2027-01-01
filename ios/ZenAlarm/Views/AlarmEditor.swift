@@ -200,8 +200,10 @@ struct AlarmEditor: View {
                         SnoozePicker(title: "Snooze for", minutes: $snoozeMinutes)
                     }
                 } footer: {
-                    if snoozeMinutes > 0 {
-                        Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.")
+                    if snoozeMinutes > 0 && smartWake != nil && wakeSetID == nil {
+                        ProblemLabel("This alarm won't have a Snooze button, because Smart wake is on and nothing may ring after it.", systemImage: "zzz", blocks: nil)
+                    } else if snoozeMinutes > 0 {
+                        Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.").font(.zen(.footnote))
                     }
                 }
 
@@ -246,7 +248,7 @@ struct AlarmEditor: View {
                         }
                     }
                 } footer: {
-                    Text("Stopping any alarm in a set silences the rest of the set for 4 hours. Snooze doesn't.")
+                    Text("Stopping any alarm in a set silences the set's other alarms in the next 4 hours. Snooze doesn't.").font(.zen(.footnote))
                 }
 
                 Section {
