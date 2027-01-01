@@ -163,6 +163,7 @@ struct AlarmEditor: View {
                     if preset == .custom {
                         DayToggles(days: $customDays)
                     }
+                    // Only for an alarm saved with a date, back when one could be chosen.
                     if preset == .once {
                         DatePicker("Date", selection: $onceDate, in: Calendar.current.startOfDay(for: Date())...,
                                    displayedComponents: .date)

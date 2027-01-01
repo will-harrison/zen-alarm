@@ -133,6 +133,13 @@ Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is aver
 
 
 
+### D56
+**An alarm can't be set for a later date any more** · 2026-12-31
+
+Takes Once out of [D25](#d25).
+- **Why:** most alarms are for the next time that hour comes around, or repeat. One choice fewer on every new alarm.
+- **Turned down:** changing alarms that were saved with a date, because they have to ring on it.
+- **Limit:** an alarm for one day next week isn't possible. A timer with an end time on that day is.
 
 ### D47
 **"I'm up" ends every snooze in its set** · 2026-12-28
@@ -350,7 +357,7 @@ alarms with no set. Groups are sorted by repeat days, then time. A set must have
 **Repeat has two rows: None, Once, Custom, then Weekdays, Weekends, Every day** · 2026-12-23
 
 None rings the next time that hour comes around, then turns off. Once rings on a date you
-pick. Adds to [D7](#d7).
+pick. Adds to [D7](#d7). Once is gone again since [D56](#d56).
 - **Why:** there was no plain way to say "don't repeat".
 - **Turned down:** a single "Never" option next to the old presets.
 

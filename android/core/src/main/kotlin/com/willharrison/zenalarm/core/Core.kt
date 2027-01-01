@@ -54,7 +54,10 @@ sealed class RepeatRule {
     data class Once(val date: LocalDate) : RepeatRule()
     data class Weekly(val days: Set<DayOfWeek>) : RepeatRule()
 
-    /** NEXT rings the next time that hour comes around; ONCE on a date the user picks. */
+    /**
+     * NEXT rings the next time that hour comes around. ONCE rings on a date; it can't be chosen any more,
+     * but alarms saved with it keep their date.
+     */
     enum class Preset(val label: String) {
         NEXT("None"), ONCE("Once"), CUSTOM("Custom"), WEEKDAYS("Weekdays"), WEEKENDS("Weekends"), EVERY_DAY("Every day")
     }
@@ -87,7 +90,7 @@ sealed class RepeatRule {
         val EVERY_DAY = DayOfWeek.values().toSet()
 
         /** How the editor lays the choices out. */
-        val PRESET_ROWS = Preset.values().toList().chunked(3)
+        val PRESET_ROWS = listOf(listOf(Preset.NEXT, Preset.CUSTOM), listOf(Preset.WEEKDAYS, Preset.WEEKENDS, Preset.EVERY_DAY))
     }
 }
 

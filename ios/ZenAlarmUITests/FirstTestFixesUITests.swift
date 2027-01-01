@@ -96,7 +96,8 @@ final class FirstTestFixesUITests: XCTestCase {
         // 4.2 and 4.5: the two rows, and None needs no date.
         let row = { (names: [String]) in Set(names.map { self.app.buttons[$0].firstMatch.frame.midY.rounded() }) }
         for _ in 0..<4 where !app.buttons["Every day"].isHittable { app.swipeUp() }
-        XCTAssertEqual(row(["None", "Once", "Custom"]).count, 1)
+        XCTAssertFalse(app.buttons["Once"].exists)
+        XCTAssertEqual(row(["None", "Custom"]).count, 1)
         XCTAssertEqual(row(["Weekdays", "Weekends", "Every day"]).count, 1)
         app.buttons["None"].tap()
         XCTAssertTrue(text(containing: "Rings the next time").waitForExistence(timeout: 5))

@@ -370,6 +370,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                         }
                     }
                 }
+                // Only for an alarm saved with a date, back when one could be chosen.
                 if (preset == RepeatRule.Preset.ONCE) {
                     TextButton(onClick = { pickingDate = true }) {
                         Text("Date: " + ((rule as? RepeatRule.Once)?.date?.let(Format::dayLabel) ?: "next time it comes around"))

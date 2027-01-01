@@ -24,14 +24,13 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   start of the minute. The timer form and the bedtime reminder keep their own start.
 - Under the picker, a plain-language line confirms the result:
   `Rings Tue, Dec 15 at 3:00 AM`, with `in 6 h 12 m` on the next line.
-- A one-time alarm can be set for any date, not just the next 24 hours.
 
 ## 3. Repeat
 
-- One-tap choices in two rows: **None, Once, Custom**, then **Weekdays,
-  Weekends, Every day**.
-  - **None** rings the next time that hour comes around, then turns off.
-  - **Once** rings on a date you pick. **Custom** has a toggle for each day.
+- One-tap choices in two rows: **None, Custom**, then **Weekdays, Weekends, Every day**.
+  - **None** rings the next time that hour comes around, then turns off. **Custom** has a toggle for each day.
+- Setting an alarm for a later date is gone. One saved with a date still rings on it, and its
+  edit screen still shows the date.
 - The summary uses the preset's name. You never tap five days to get "Weekdays".
 - New alarms start with None.
 

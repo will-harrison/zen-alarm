@@ -163,7 +163,7 @@ class CoreTest {
     }
 
     @Test fun noneRingsOnceThenTurnsOffAndIsNotOnce() {
-        assertEquals(listOf(listOf("None", "Once", "Custom"), listOf("Weekdays", "Weekends", "Every day")),
+        assertEquals(listOf(listOf("None", "Custom"), listOf("Weekdays", "Weekends", "Every day")),
             RepeatRule.PRESET_ROWS.map { row -> row.map { it.label } })
         val once = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Once(LocalDate.of(2026, 12, 24)))
         val none = once.copy(ringsNextTime = true)

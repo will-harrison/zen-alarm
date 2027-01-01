@@ -11,12 +11,13 @@ public enum RepeatRule: Codable, Hashable, Sendable {
     public static let everyDay: Set<Int> = Set(1...7)
 
     public enum Preset: String, CaseIterable, Sendable {
-        /// `next` rings the next time that hour comes around; `once` on a date the user picks.
+        /// `next` rings the next time that hour comes around. `once` rings on a date; it can't be chosen
+        /// any more, but alarms saved with it keep their date.
         case next = "None", once = "Once", custom = "Custom", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day"
     }
 
     /// How the editor lays the choices out.
-    public static let presetRows: [[Preset]] = [[.next, .once, .custom], [.weekdays, .weekends, .everyDay]]
+    public static let presetRows: [[Preset]] = [[.next, .custom], [.weekdays, .weekends, .everyDay]]
 
     public var preset: Preset {
         switch self {

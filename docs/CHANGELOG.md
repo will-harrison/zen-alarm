@@ -12,6 +12,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - A new alarm starts with no repeat. It was weekdays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Once is gone from Repeat. An alarm saved with a date keeps it and rings on it. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D56](decisions/README.md#d56))
 
 
 

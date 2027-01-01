@@ -10,6 +10,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - New alarms start with no repeat.
 
+- Once is gone from Repeat. Alarms you already set for a date still ring.
 
 
 
