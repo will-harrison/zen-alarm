@@ -62,6 +62,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - When iOS doesn't accept an alarm, the message names it and its day, and says how to try again. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- The notes below alarms, timers and settings have one size. Some were larger than what they explained. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

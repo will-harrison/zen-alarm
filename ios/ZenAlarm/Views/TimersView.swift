@@ -132,7 +132,7 @@ struct TimersView: View {
                         } header: {
                             ZenHeader("Recent")
                         } footer: {
-                            Text("Slide left to pin a timer. Unpinned timers drop off after 14 days unused.")
+                            Text("Slide left to pin a timer. Unpinned timers drop off after 14 days unused.").font(.zen(.footnote))
                         }
                     }
                 }

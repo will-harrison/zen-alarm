@@ -84,7 +84,7 @@ struct DaySkipSheet: View {
                                                                    set: { on in Task { await model.askBeforeHolidays(on) } }))
                     if model.asksBeforeHolidays { NotificationsOff() }
                 } footer: {
-                    Text(monoNumbers: "At \(Holidays.reminderTime.display) the evening before, if your alarms would ring. A notification with no sound.", style: .footnote)
+                    Text(monoNumbers: "At \(Holidays.reminderTime.display) the evening before, if your alarms would ring. A notification with no sound.", style: .footnote).font(.zen(.footnote))
                 }
             }
             .scrollContentBackground(.hidden)

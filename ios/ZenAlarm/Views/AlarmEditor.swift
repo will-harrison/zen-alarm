@@ -217,7 +217,7 @@ struct AlarmEditor: View {
                         NotificationsOff()
                     }
                 } footer: {
-                    Text("Chimes get closer together until the alarm rings. In silent mode you hear them only while sleep tracking is running. The alarm itself always rings.")
+                    Text("Chimes get closer together until the alarm rings. In silent mode you hear them only while sleep tracking is running. The alarm itself always rings.").font(.zen(.footnote))
                 }
 
                 Section {
@@ -276,6 +276,7 @@ struct AlarmEditor: View {
                         Text((wakeSetID == nil ? "Rings early if you sleep lightly just before this alarm, once you've tapped Start sleep. The alarm can't be snoozed."
                               : "Goes for the whole set. Rings early if you sleep lightly just before its first alarm, once you've tapped Start sleep. Nothing rings after its last alarm, snoozes included.")
                              + (reminds ? " The reminder has a Start sleep button" + (bedtimeSnooze == nil ? "." : " and a Snooze button.") : ""))
+                            .font(.zen(.footnote))
                     }
                 }
             }

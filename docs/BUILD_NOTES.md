@@ -44,6 +44,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - If iOS doesn't accept an alarm, ZenAlarm says which one won't ring.
 
+- The notes below settings are smaller, so the settings stand out.
 
 
 
