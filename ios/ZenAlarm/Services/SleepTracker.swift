@@ -7,7 +7,7 @@ import UIKit
 import ZenCore
 
 /// Collects per-second audio facts from the audio thread; drained once a minute.
-private final class Accumulator: @unchecked Sendable {
+final class Accumulator: @unchecked Sendable {
     private let lock = NSLock()
     private var rmsValues: [Float] = []
     private var snoring = false
@@ -66,7 +66,7 @@ final class SleepTracker {
     private let engine = AVAudioEngine()
     private var analyzer: SNAudioStreamAnalyzer?
     private var observer: ClassifierObserver?
-    private let acc = Accumulator()
+    let acc = Accumulator()
     private let analysisQueue = DispatchQueue(label: "zen.sleep.analysis")
     private var tick: Task<Void, Never>?
     /// What smart wake is waiting for, and the early alarm once it's set. The alarms themselves
@@ -112,11 +112,7 @@ final class SleepTracker {
             return
         }
 
-        session = SleepSession(start: Date(), smartWakeTarget: plan?.first, smartWakeWindow: plan?.window ?? 0)
-        planID = plan?.id
-        smartWakeFired = false
-        isRunning = true
-
+        begin(plan: plan)
         await AppModel.shared.sync()   // hands Zen chimes to the in-app player
 
         tick = Task { @MainActor in
@@ -125,6 +121,17 @@ final class SleepTracker {
                 self.minuteTick()
             }
         }
+    }
+
+    /// A night starts: what `start` does once the microphone is listening.
+    func begin(plan: SmartWakePlan?) {
+        _ = acc.drain()     // what was left of the last night
+        let s = SleepSession(start: Date(), smartWakeTarget: plan?.first, smartWakeWindow: plan?.window ?? 0)
+        session = s
+        AppModel.shared.keep(s)
+        planID = plan?.id
+        smartWakeFired = false
+        isRunning = true
     }
 
     /// Built outside the main actor: the tap runs on the audio thread.
@@ -146,7 +153,7 @@ final class SleepTracker {
         }
     }
 
-    private func minuteTick() {
+    func minuteTick() {
         guard var s = session else { return }
         let d = acc.drain()
         s.minutes.append(SleepMinute(start: Date().addingTimeInterval(-60), activity: d.activity,
@@ -158,6 +165,8 @@ final class SleepTracker {
             s.smartWakeWindow = plan?.window ?? 0
         }
         session = s
+        // iOS can close the app at any time. Every minute would write hundreds of megabytes a night.
+        if s.minutes.count % 5 == 0 { AppModel.shared.keep(s) }
 
         if !smartWakeFired, let target = s.smartWakeTarget,
            SmartWake.shouldWake(minutes: s.minutes, now: Date(), target: target, window: s.smartWakeWindow) {
@@ -190,10 +199,7 @@ final class SleepTracker {
 
         if var s = session {
             s.end = Date()
-            let model = AppModel.shared
-            model.state.sleepSessions.insert(s, at: 0)
-            model.state.sleepSessions = Array(model.state.sleepSessions.prefix(30))
-            model.save()
+            AppModel.shared.keep(s)
         }
         session = nil
         await AppModel.shared.sync()   // chimes go back to notifications

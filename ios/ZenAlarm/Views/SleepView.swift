@@ -68,9 +68,10 @@ struct SleepView: View {
 
                 Section { PrivacyLink() }
 
-                if !model.state.sleepSessions.isEmpty {
+                let nights = model.nights
+                if !nights.isEmpty {
                     Section(header: ZenHeader("Past nights")) {
-                        ForEach(model.state.sleepSessions) { s in
+                        ForEach(nights) { s in
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
                                     Text(monoNumbers: s.start.formatted(date: .abbreviated, time: .shortened), style: .headline, semibold: true).font(.zen(.headline, semibold: true))
@@ -82,9 +83,13 @@ struct SleepView: View {
                                      + (s.wokeAt.map { " · smart wake at \($0.formatted(date: .omitted, time: .shortened))" } ?? ""),
                                      style: .footnote)
                                     .font(.zen(.footnote)).foregroundStyle(.secondary)
+                                if s.end == nil {
+                                    Text("ZenAlarm closed before you stopped this night, so the end may be missing.")
+                                        .font(.zen(.footnote)).foregroundStyle(.secondary)
+                                }
                             }
                         }
-                        .onDelete { model.deleteNights(at: $0) }
+                        .onDelete { for night in $0.map({ nights[$0] }) { model.deleteNight(night.id) } }
                     }
                 }
             }

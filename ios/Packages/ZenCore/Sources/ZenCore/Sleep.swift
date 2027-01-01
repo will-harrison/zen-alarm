@@ -3,7 +3,7 @@ import Foundation
 /// One minute of overnight audio, already reduced to numbers.
 public struct SleepMinute: Codable, Hashable, Sendable {
     public var start: Date
-    /// Loudness-based activity, 0...1 (movement, rustling, talking).
+    /// How much of the minute was clearly louder than the room's quiet level, 0...1. Any noise counts.
     public var activity: Double
     public var snoring: Bool
     public var breathingHeard: Bool
@@ -11,11 +11,14 @@ public struct SleepMinute: Codable, Hashable, Sendable {
     public init(start: Date, activity: Double, snoring: Bool, breathingHeard: Bool) {
         self.start = start; self.activity = activity; self.snoring = snoring; self.breathingHeard = breathingHeard
     }
+
+    var end: Date { start.addingTimeInterval(60) }
 }
 
 public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var start: Date
+    /// Nil while it's tracked, and for good when the app was closed before it was stopped.
     public var end: Date?
     public var minutes: [SleepMinute]
     public var smartWakeTarget: Date?
@@ -31,17 +34,18 @@ public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     public var snoreEpisodes: [ClosedRange<Date>] {
         var episodes: [ClosedRange<Date>] = []
         for m in minutes where m.snoring {
-            let mEnd = m.start.addingTimeInterval(60)
             if let last = episodes.last, m.start.timeIntervalSince(last.upperBound) <= 120 {
-                episodes[episodes.count - 1] = last.lowerBound...mEnd
+                episodes[episodes.count - 1] = last.lowerBound...m.end
             } else {
-                episodes.append(m.start...mEnd)
+                episodes.append(m.start...m.end)
             }
         }
         return episodes
     }
 
-    public var duration: TimeInterval { (end ?? minutes.last?.start ?? start).timeIntervalSince(start) }
+    /// When it was stopped or, if it never was, the last moment heard.
+    public var lastMoment: Date { end ?? minutes.last?.end ?? start }
+    public var duration: TimeInterval { lastMoment.timeIntervalSince(start) }
 }
 
 /// When smart wake may ring: in the `window` before the first alarm of a set, or of one alarm by itself.
@@ -104,7 +108,7 @@ public enum SmartWake {
         min(now.addingTimeInterval(180), target)
     }
 
-    /// Light-sleep proxy: the last 3 minutes are clearly more active than the
+    /// Light-sleep proxy: the last 2 minutes are clearly more active than the
     /// person's own baseline for the previous hour.
     public static func shouldWake(minutes: [SleepMinute], now: Date, target: Date, window: TimeInterval) -> Bool {
         guard now >= target.addingTimeInterval(-window), now < target else { return false }

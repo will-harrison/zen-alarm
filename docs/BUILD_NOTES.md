@@ -6,6 +6,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Fixed: a night you never stopped was lost if iOS closed the app, for example for an update. Nights are now saved every 5 minutes as they go. Nights that are already gone can't be brought back.
 - Fixed: in light mode the words on Start sleep were too dark to read.
 
 ## 1.0 (96), December 28, 2026

@@ -13,6 +13,15 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D48
+**A night is saved as it goes, every 5 minutes** · 2026-12-31
+
+- **Why:** iOS can close the app at any time, and the whole night was in memory until it was stopped.
+  Five minutes is the most that can be lost.
+- **Turned down:** saving every minute, which writes the whole file, with every alarm in it, hundreds of times a
+  night. A second file for tonight, which then has to be merged back without losing or doubling a night.
+- **Limit:** a night cut short has no end time. It ends with the last minute saved, and says so.
+
 ### D47
 **"I'm up" ends every snooze in its set** · 2026-12-28
 

@@ -104,7 +104,7 @@ final class AppLogicTests: XCTestCase {
         let file = StateFile(url: .applicationSupportDirectory.appending(path: "zenalarm-state.json"))
         XCTAssertEqual(try file.load().sleepSessions.map(\.id), nights.map(\.id))
 
-        model.deleteNights(at: [1])
+        model.deleteNight(nights[1].id)
         XCTAssertEqual(try file.load().sleepSessions.map(\.id), [nights[0].id, nights[2].id])
     }
 

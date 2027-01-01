@@ -1,6 +1,6 @@
 # ZenAlarm privacy policy
 
-For ZenAlarm on iPhone and iPad. Last updated December 25, 2026.
+For ZenAlarm on iPhone and iPad. Last updated December 31, 2026.
 
 ZenAlarm itself collects nothing about you except what you choose to send with Report back. It has
 no account, ads, analytics or tracking.
@@ -14,6 +14,7 @@ I can't see any of this. If you back up your device, that backup can include it.
   the region your device is set to, which isn't saved or sent.
 - **Your last 30 nights of sleep:** when you started and stopped, when smart wake woke you, and
   for each minute how much noise there was and whether ZenAlarm heard snoring or breathing.
+  A night is saved while it's going on, so it isn't lost if the app closes.
   The noise draws your graph and tells smart wake when you're sleeping lightly. The snoring is
   counted and shown to you. Nothing uses the breathing yet.
 
