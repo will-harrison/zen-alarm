@@ -96,7 +96,7 @@ struct TimersView: View {
                             // End-time timers aren't added to Recent: "1:17:03" isn't worth reusing.
                             Task { await model.startTimer(duration: length, label: label, buildUp: zen.buildUp(for: length), recordRecent: !byEndTime) }
                         } label: {
-                            Text("Start").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
+                            Text("Start").font(.zen(.headline, semibold: true)).foregroundStyle(.white).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                     }

@@ -267,7 +267,7 @@ struct UnreadableNotice: View {
                  : "\(held) not in the list below will still ring. Set them again, then turn the old ones off. A copy of the old file is kept.",
                  style: .subheadline)
                 .font(.zen(.subheadline))
-            Button(held == 0 ? "OK" : "Turn off the old ones") { model.dismissUnreadable() }
+            Button { model.dismissUnreadable() } label: { Text(held == 0 ? "OK" : "Turn off the old ones").foregroundStyle(.white) }
                 .buttonStyle(.borderedProminent)
         }
     }

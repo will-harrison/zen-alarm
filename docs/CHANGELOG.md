@@ -28,6 +28,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - The small orange words, such as Choose AM or PM, are dark enough to read in light mode. Their contrast was 2.2 to
   1. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- Start on Timers, Done in Report back and the button in the notice about unreadable alarms have white words. They
+  were dark on dark blue in light mode. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

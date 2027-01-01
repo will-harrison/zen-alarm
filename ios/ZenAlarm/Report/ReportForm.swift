@@ -144,7 +144,7 @@ struct ReportForm: View {
                 .font(.zen(size: 56, relativeTo: .largeTitle)).foregroundStyle(ZenStyle.success)
                 .accessibilityHidden(true)
             Text("Sent. Thank you!").font(.zen(.title2, semibold: true))
-            Button("Done") { center.close() }.buttonStyle(.borderedProminent)
+            Button { center.close() } label: { Text("Done").foregroundStyle(.white) }.buttonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

@@ -20,6 +20,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Choose AM or PM and other small orange words are easier to read in light mode.
 
+- The word on the timer's Start button is easy to read in light mode.
 
 
 
