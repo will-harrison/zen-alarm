@@ -112,7 +112,7 @@ final class FirstTestFixesUITests: XCTestCase {
         noError(within: 4)      // an alarm with no snooze is really scheduled
 
         // Reopened, it's still None. Then snooze can be turned on.
-        app.staticTexts["7:00"].firstMatch.tap()
+        app.buttons["7:00 AM"].firstMatch.tap()
         XCTAssertTrue(app.buttons["None"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["None"].isSelected)
         for _ in 0..<4 where !snooze.isHittable { app.swipeUp() }

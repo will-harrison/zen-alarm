@@ -119,7 +119,7 @@ struct ReportForm: View {
                     """, style: .subheadline)
                     .font(.zen(.subheadline))
                 Text("Your name and email aren't sent unless you type them. A screenshot can show alarm names or sleep data, so check it first.")
-                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                    .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                 PrivacyLink()
             }
 
@@ -144,7 +144,7 @@ struct ReportForm: View {
                 .font(.zen(size: 56, relativeTo: .largeTitle)).foregroundStyle(ZenStyle.success)
                 .accessibilityHidden(true)
             Text("Sent. Thank you!").font(.zen(.title2, semibold: true))
-            Button("Done") { center.close() }.buttonStyle(.borderedProminent)
+            Button { center.close() } label: { Text("Done").foregroundStyle(.white) }.buttonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

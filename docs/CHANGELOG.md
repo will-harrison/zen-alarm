@@ -8,6 +8,73 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Fixed: two changes at once could leave alarms in iOS that the app didn't know about, so an alarm turned off right
+  after it was turned on still rang. Opening the app could also show "Something went wrong" although nothing had. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Fixed: a timer cancelled on the Lock Screen kept counting down in the app, although it wouldn't ring. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Fixed: when iOS sends no sound at all for a moment, the next hour of the night no longer counts as loud. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- While alarms aren't allowed in Settings, every screen says that nothing will ring, below its title. That notice
+  used to lie on top of the title, and Alarms still said when an alarm would ring. Saving an alarm or starting a
+  timer says so too. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Sleep tracking starts listening again after a call, an alarm or new headphones stopped it. Until then it says so,
+  and Zen chimes come as notifications. Start sleep during a call says that there's no microphone. It could close
+  the app. ([#41](https://github.com/will-harrison/zen-alarm/pull/41), [D86](decisions/README.md#d86))
+
+- Swiping New Alarm or Edit Alarm down no longer closes it once something was changed. Cancel still does. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- The small orange words, such as Choose AM or PM, are dark enough to read in light mode. Their contrast was 2.2 to
+  1. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Start on Timers, Done in Report back and the button in the notice about unreadable alarms have white words. They
+  were dark on dark blue in light mode. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- The weekday buttons under Custom take a tap anywhere in a 44 point high area. VoiceOver says the day's name and
+  whether it's on. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- VoiceOver says which timer the play button in Recent starts. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- VoiceOver reads an alarm's time as one thing and says that it opens the alarm. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- VoiceOver reads out the line with Undo when it appears. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- A long swipe no longer deletes a night or a recorded sound, or pins a timer, by itself. It shows the button. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- An alarm with Snooze and Smart wake on, and no wake-up set, says under Snooze that it won't have the button. The
+  note on wake-up sets says more exactly what Stop silences. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Zen build-up, the bedtime reminder and the holiday question say so when notifications are turned off, and open
+  that setting. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- While a night is tracked, Sleep says what rings next. With no alarm on, it says that nothing will wake you, before
+  and after Start sleep. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- While a night is tracked and the device isn't charging, Sleep says that no alarm rings once the battery is empty. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- The button that ends a night is called Stop tracking, keep alarms on. It said I'm awake, which silences a wake-up
+  set elsewhere in the app, and here it doesn't. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Add place says when the search didn't work, for example with no connection. It used to say that nothing was found. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- The arrows between nights don't slide when Reduce Motion is on. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- When iOS doesn't accept an alarm, the message names it and its day, and says how to try again. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- The notes below alarms, timers and settings have one size. Some were larger than what they explained. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Small gray words, such as when an alarm rings, have the gray of the spec. In light mode their contrast goes from
+  3.4 to 4.7 to 1. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- At the largest text sizes, Weekdays and Weekends are whole words on rows of their own, graph labels don't cover
+  each other, and Skip tomorrow, the names of wake-up sets and places in World aren't broken in the middle of a
+  word. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+- Pause, Resume and Cancel on a running timer are at least 44 points high and wide. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
+
+## 1.0 (172), January 1, 2027
+
 - New Alarm opens on the next full hour. AM and PM still start empty. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 - A new alarm starts with no repeat. It was weekdays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))

@@ -88,20 +88,6 @@ struct RootView: View {
         .tint(ZenStyle.accent)
         .font(.zen(.body))
         .foregroundStyle(ZenStyle.text)
-        .safeAreaInset(edge: .top) {
-            if !model.authorized {
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                } label: {
-                    Label("Alarms are off: allow ZenAlarm to schedule alarms in Settings", systemImage: "exclamationmark.triangle.fill")
-                        .font(.zen(.footnote, semibold: true))
-                        .frame(maxWidth: .infinity)
-                        .padding(10)
-                        .background(.red.opacity(0.15))
-                }
-                .buttonStyle(.plain)
-            }
-        }
         .alert("Something went wrong", isPresented: Binding(get: { model.lastError != nil },
                                                             set: { if !$0 { model.lastError = nil } })) {
             Button("OK") { model.lastError = nil }

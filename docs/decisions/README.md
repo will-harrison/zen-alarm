@@ -13,6 +13,15 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D86
+**Sleep tracking starts listening again by itself** · 2027-01-01
+
+- **Why:** a call stops the microphone and iOS doesn't start it again. The night, smart wake and the Zen chimes the
+  app plays were then gone without a word. The alarms themselves never depended on it.
+- **Turned down:** ending the night at the first interruption, which loses the rest of it. A notification that asks
+  to open the app, because it could wake someone.
+- **Limit:** iOS can refuse to start the microphone while the app is in the background. Then it waits until the app is opened.
+
 ### D85
 **World clocks line up around your own time** · 2026-12-31
 

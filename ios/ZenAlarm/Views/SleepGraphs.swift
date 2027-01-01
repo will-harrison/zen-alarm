@@ -56,7 +56,7 @@ struct NightGraph: View {
         let times = times
         if night.minutes.isEmpty {
             Text("No graph: it needs at least one full minute.")
-                .font(.zen(.footnote)).foregroundStyle(.secondary)
+                .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
         } else {
             Chart {
                 ForEach(night.minutes, id: \.start) { minute in
@@ -109,6 +109,7 @@ struct NightGraph: View {
                 }
             }
             .frame(height: 120)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)        // larger labels lie on top of each other
             .padding(.top, moment == nil ? 0 : momentHeight)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Noise from \(clock(night.start)) to \(clock(night.lastMoment)). "
@@ -138,14 +139,14 @@ struct NightCard: View {
             HStack {
                 Text(monoNumbers: "\(clock(night.start)) to \(clock(night.lastMoment))", style: .subheadline).font(.zen(.subheadline))
                 Spacer()
-                Text(length(night.duration)).font(.zenMono(.subheadline)).foregroundStyle(.secondary)
+                Text(length(night.duration)).font(.zenMono(.subheadline)).foregroundStyle(ZenStyle.icon)
             }
             NightGraph(night: night, clips: clips)
             Text(monoNumbers: Self.snoring(night) + (night.wokeAt.map { " · smart wake at \(clock($0))" } ?? ""), style: .footnote)
-                .font(.zen(.footnote)).foregroundStyle(.secondary)
+                .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             if night.end == nil {
                 Text("ZenAlarm closed before you stopped this night, so the end may be missing.")
-                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             }
         }
     }
@@ -160,8 +161,10 @@ struct ClipList: View {
         let clips = model.clips[night] ?? []
         List {
             Section {
-                ForEach(clips) { ClipRow(clip: $0) }
-                    .onDelete { model.deleteClips($0.map { clips[$0] }) }
+                ForEach(clips) { clip in
+                    ClipRow(clip: clip)
+                        .swipeActions(allowsFullSwipe: false) { Button("Delete", role: .destructive) { model.deleteClips([clip]) } }
+                }
             } footer: {
                 Text(monoNumbers: "Kept only on this device, and deleted after 7 days. Anyone in the room can be heard.", style: .footnote).font(.zen(.footnote))
             }
@@ -188,7 +191,7 @@ private struct ClipRow: View {
                     .font(.zen(.title2)).foregroundStyle(playing ? ZenStyle.stopColor : ZenStyle.success)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(clip.start.formatted(date: .omitted, time: .standard)).font(.zenMono(.body))
-                    Text(monoNumbers: sound ?? "Listening…", style: .footnote).font(.zen(.footnote)).foregroundStyle(.secondary)
+                    Text(monoNumbers: sound ?? "Listening…", style: .footnote).font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                 }
             }
         }
@@ -216,11 +219,12 @@ struct NightPager: View {
     let nights: [SleepSession]
     @Binding var shown: UUID?
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var index: Int { nights.firstIndex { $0.id == shown } ?? nights.count - 1 }
 
     private func arrow(_ name: String, _ icon: String, by step: Int) -> some View {
-        Button(name, systemImage: icon) { withAnimation { shown = nights[index + step].id } }
+        Button(name, systemImage: icon) { withAnimation(reduceMotion ? nil : .default) { shown = nights[index + step].id } }
             .labelStyle(.iconOnly).buttonStyle(.borderless)
             .foregroundStyle(ZenStyle.tint.opacity(nights.indices.contains(index + step) ? 1 : 0.25))
             .frame(minWidth: 44, minHeight: 44)
@@ -278,7 +282,7 @@ struct WeekGraph: View {
         let counted = nights.filter { $0.duration >= SleepWeek.shortestNight }
         VStack(alignment: .leading, spacing: 10) {
             if counted.isEmpty {
-                Text("Nights of an hour or more show up here.").font(.zen(.subheadline)).foregroundStyle(.secondary)
+                Text("Nights of an hour or more show up here.").font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
             } else {
                 let from = counted.map { hours($0.start, $0) }.min() ?? 0, to = counted.map { hours($0.lastMoment, $0) }.max() ?? 0
                 Chart {
@@ -306,6 +310,7 @@ struct WeekGraph: View {
                     }
                 }
                 .frame(height: 190)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(counted.map { "\(label($0.day(calendar: calendar))): \(clock($0.start)) to \(clock($0.lastMoment))" }.joined(separator: ". "))
 
@@ -318,10 +323,11 @@ struct WeekGraph: View {
                         Spacer()
                         Text(length(SleepWeek.average(zone, of: counted))).font(.zenMono(.subheadline))
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)     // any larger and Restless breaks
                     .accessibilityElement(children: .combine)
                 }
                 Text("Estimated from sound. A microphone can't measure sleep stages such as REM or deep sleep.")
-                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             }
         }
     }
@@ -349,7 +355,7 @@ struct NightExplainer: View {
     private func part(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.zen(.subheadline, semibold: true)).accessibilityAddTraits(.isHeader)
-            Text(monoNumbers: text, style: .subheadline).font(.zen(.subheadline)).foregroundStyle(.secondary)
+            Text(monoNumbers: text, style: .subheadline).font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
         }
     }
 

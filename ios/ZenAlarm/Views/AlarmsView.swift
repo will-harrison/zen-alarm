@@ -61,9 +61,10 @@ struct AlarmsView: View {
 
             if let next = groups.next {
                 Section {
-                    Text(monoNumbers: "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .headline, semibold: true)
+                    Text(monoNumbers: model.authorized ? "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar)
+                         : "Nothing will ring until alarms are allowed.", style: .headline, semibold: true)
                         .font(.zen(.headline, semibold: true))
-                        .foregroundStyle(ZenStyle.tint)
+                        .foregroundStyle(model.authorized ? ZenStyle.tint : ZenStyle.stopColor)
                     if !due.isEmpty { DaySkipButton(day: day, alarms: due, now: now) }
                 }
             }
@@ -101,7 +102,8 @@ struct AlarmsView: View {
                         ZenHeader("Recent")
                     }
                 } footer: {
-                    Text(monoNumbers: "Turned-off alarms you haven't used in 30 days are removed automatically. To keep one, slide it left and tap Pin (★).")
+                    Text(monoNumbers: "Turned-off alarms you haven't used in 30 days are removed automatically. To keep one, slide it left and tap Pin (★).", style: .footnote)
+                        .font(.zen(.footnote))
                 }
             }
         }
@@ -144,20 +146,21 @@ struct AlarmsView: View {
 
 /// Sets a group of alarms apart from the one above it.
 private struct GroupLine: View {
-    var body: some View { Divider().overlay(ZenStyle.icon) }
+    var body: some View { Divider().overlay(ZenStyle.icon).accessibilityHidden(true) }
 }
 
 /// A wake-up set's name, and what can be done with all of it.
 private struct SetHeader: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let id: UUID
     let name: String
     let now: Date
 
     var body: some View {
-        HStack {
-            ZenHeader(name)
-            Spacer()
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
+            ZenHeader(name).frame(maxWidth: .infinity, alignment: .leading)
             if model.offersAwake(id, now: now) { AwakeSwitch(id: id, now: now) }
         }
     }
@@ -201,6 +204,11 @@ struct AlarmRow: View {
                     if alarm.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                 }
                 .opacity(dimmed)
+                // The row opens with a tap, which VoiceOver and Voice Control would otherwise never mention.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(alarm.time.display + (alarm.pinned ? ", pinned" : ""))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Opens this alarm")
                 Text([alarm.label.isEmpty ? nil : alarm.label,
                       alarm.repeatSummary(calendar: cal),
                       alarm.zen.map { "Zen \($0.minutes) min" },
@@ -208,7 +216,7 @@ struct AlarmRow: View {
                       alarm.enabled || alarm.wakeSetID == nil ? nil : "Wake-up set"]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.zen(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(ZenStyle.icon)
                 if let plan { WakeZone(plan: plan, now: now) }
                 if let skip = Planner.skipStatus(of: alarm, now: now, calendar: cal) {
                     Label { Text(monoNumbers: skip, style: .footnote, semibold: true) } icon: { Image(systemName: "calendar.badge.minus") }
@@ -218,12 +226,12 @@ struct AlarmRow: View {
                 if let silenced = alarm.silencedThrough, let due = Planner.nextDue(of: alarm, after: now, calendar: cal), due <= silenced {
                     Label("Silenced: you're awake", systemImage: "bell.slash")
                         .font(.zen(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ZenStyle.icon)
                 }
-                if let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
+                if model.authorized, let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
                     Text(monoNumbers: "Rings " + Format.relative(from: now, to: next), style: .footnote)
                         .font(.zen(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(ZenStyle.icon)
                 }
             }
             Spacer()
@@ -250,7 +258,7 @@ private struct WakeZone: View {
                  + Format.timeAndDay(plan.first, now: now, calendar: model.calendar), style: .footnote)
         } icon: { Image(systemName: "sunrise") }
             .font(.zen(.footnote))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(ZenStyle.icon)
     }
 }
 
@@ -266,7 +274,7 @@ struct UnreadableNotice: View {
                  : "\(held) not in the list below will still ring. Set them again, then turn the old ones off. A copy of the old file is kept.",
                  style: .subheadline)
                 .font(.zen(.subheadline))
-            Button(held == 0 ? "OK" : "Turn off the old ones") { model.dismissUnreadable() }
+            Button { model.dismissUnreadable() } label: { Text(held == 0 ? "OK" : "Turn off the old ones").foregroundStyle(.white) }
                 .buttonStyle(.borderedProminent)
         }
     }
@@ -283,7 +291,7 @@ struct SnoozeBanner: View {
                 Text("Snoozed · \(snooze.label)").font(.zen(.headline, semibold: true))
                 if let until = snooze.until {
                     Text(monoNumbers: "Rings again at \(until.formatted(date: .omitted, time: .shortened))", style: .subheadline)
-                        .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                        .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                 }
             }
             Spacer()
@@ -306,7 +314,7 @@ struct SkipDaysSheet: View {
                 MultiDatePicker("Days to skip", selection: $dates, in: Date()...)
                 Section {
                     Text("The alarm stays on and comes back by itself after these days. Past skip days are cleared automatically.")
-                        .font(.zen(.footnote)).foregroundStyle(.secondary)
+                        .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                 }
             }
             .scrollContentBackground(.hidden)

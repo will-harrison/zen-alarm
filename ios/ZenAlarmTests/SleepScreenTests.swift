@@ -28,6 +28,20 @@ struct SleepScreenTests {
         return s
     }
 
+    /// Start sleep by itself wakes nobody.
+    @Test func itSaysWhetherAnythingWillRing() throws {
+        let model = AppModel.shared, before = model.state.alarms
+        defer { model.state.alarms = before }
+        model.state.alarms = []
+        #expect(model.nextRing == nil)
+        var alarm = AlarmSpec(time: ClockTime(hour24: 6, minute: 30), rule: .weekly(RepeatRule.everyDay))
+        model.state.alarms = [alarm]
+        #expect(try read(NextAlarm(), "Next alarm").contains("Next alarm: 6:30 AM"))
+        alarm.enabled = false
+        model.state.alarms = [alarm]
+        #expect(model.nextRing == nil, "the only alarm is off")
+    }
+
     private func read(_ view: some View, _ name: String, dark: Bool = true, size: DynamicTypeSize = .large, scale: CGFloat = 3) throws -> String {
         let renderer = ImageRenderer(content: view
             .font(.zen(.body)).foregroundStyle(ZenStyle.text)
@@ -77,6 +91,11 @@ struct SleepScreenTests {
     @Test func thePolicyIsReadable() throws {
         let text = try read(PolicyText(), "Privacy policy", scale: 2)
         #expect(text.contains("What stays on your device"), "\(text.prefix(300))")
+    }
+
+    @Test func onlyAPhoneThatIsntChargingIsWarnedAbout() {
+        #expect(SleepView.warning(for: .unplugged)?.contains("no alarm will ring") == true)
+        for fine in [UIDevice.BatteryState.charging, .full, .unknown] { #expect(SleepView.warning(for: fine) == nil) }
     }
 }
 

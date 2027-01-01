@@ -19,6 +19,13 @@ final class AppLogicTests: XCTestCase {
         XCTAssertNotEqual(before, alarm.scheduleFingerprint)
     }
 
+    func testARefusedAlarmIsNamed() {
+        let one = AlarmScheduler.refusal(of: ["the 6:30 AM alarm on Fri, Jan 8"], CocoaError(.fileNoSuchFile))
+        XCTAssertTrue(one.hasPrefix("iOS didn't accept the 6:30 AM alarm on Fri, Jan 8, so it won't ring."), one)
+        let three = AlarmScheduler.refusal(of: ["the 6:30 AM alarm", "b", "c"], CocoaError(.fileNoSuchFile))
+        XCTAssertTrue(three.contains("the 6:30 AM alarm and 2 more"), three)
+    }
+
     func testWeekdayMapping() {
         XCTAssertEqual(AlarmScheduler.weekday(1), .sunday)
         XCTAssertEqual(AlarmScheduler.weekday(2), .monday)

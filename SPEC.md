@@ -62,7 +62,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 5. Alarm list
 
-- One line at the top says what rings next: `Next: 6:30 AM tomorrow`.
+- One line at the top says what rings next: `Next: 6:30 AM tomorrow`. iOS: while alarms aren't allowed in Settings,
+  every screen says that nothing will ring, and none says when something would.
 - Enabled alarms are in the order they ring next. A wake-up set stays together under its name and
   stands where its soonest alarm does. Alarms with no set go in between.
   - A skipped day counts, so a skipped alarm or set moves below what rings before it's back.
@@ -189,8 +190,11 @@ continuously at the end time.
   coughing) plus loudness-based activity. Android: loudness and snoring
   heuristics (less accurate, no built-in classifier).
 - **Start sleep** is on the Sleep tab, with past nights and their graphs below it.
+- iOS: pure silence from the microphone means that iOS sent nothing. It's a gap in the night, not a quiet room.
 - iOS: a night is saved when it starts and every 5 minutes, so it isn't lost if the app closes. Such a
   night ends with its last saved minute and says that the end may be missing.
+- iOS: when a call, an alarm or new headphones stop the microphone, the app listens again as soon as iOS lets it, at the
+  latest when it's opened. Until then the Sleep screen says that it can't hear, and Zen chimes are notifications.
 - Smart wake is a setting of an alarm, or of its whole wake-up set: how long before
   the set's **first** alarm it may ring (10 to 60 min). In that window, rising
   activity (a proxy for light sleep) starts a 3-minute Zen build-up, then an early
@@ -211,7 +215,9 @@ continuously at the end time.
     usual, like an alarm's (section 6), but goes by reminders only. A wake-up set has one reminder, so it counts once.
   - A snoozed reminder never comes once its alarm has rung, or when that alarm was turned off or skipped
     since. If there's no time for another, it has no Snooze button.
+- iOS: while it's tracking on battery, Sleep warns that no alarm rings once the battery is empty.
 - If sleep can't start, the app says why.
+- iOS: while it's tracking, Sleep says what rings next. With no alarm on, it says that nothing will wake you.
 - Morning summary: time in bed, snoring episodes, activity graph.
 
 The rest of this section is iOS only for now.
@@ -273,6 +279,7 @@ Carried over from the original Expo version of this repo.
 | Dividers | `#e2e5ea` | system |
 | Snooze banner | `#cdd5ea` | `#1f2a37` |
 | "I'm awake" (success) | `#4c8a1a` | `#6fb43a` |
+| Small words on what's wrong or missing | `#8f4700` | `#F59E0B` |
 | Stop | `#b4462f` | `#DC2626` |
 | Snooze | `#F59E0B` | `#F59E0B` |
 
@@ -324,7 +331,8 @@ must have it before its first release.
 - **So does saving an edit** that takes away a ring that was due at its time, turns snooze off or
   makes it longer: `Saved. It won't ring at 6:30 AM tomorrow any more.` An earlier time counts
   too: 1:30 instead of 6:30 rings in the night, not in the morning.
-- **A swipe never acts by itself.** It shows its buttons, and one of them takes a tap.
+- **A swipe never acts by itself.** It shows its buttons, and one of them takes a tap. An alarm being set or changed
+  can't be swiped away, only cancelled.
 - **No Undo:** pausing a timer and stopping sleep tracking, because Resume and Start sleep are right
   there. Alarms the app can't read, because it can't set them again.
 - **Not covered:** a stray tap that nobody notices. iOS also draws Stop and Snooze on a ringing

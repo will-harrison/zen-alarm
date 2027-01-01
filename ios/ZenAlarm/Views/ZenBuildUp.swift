@@ -24,13 +24,14 @@ struct ZenFields: View {
     var body: some View {
         Toggle("Zen build-up", isOn: $options.on)
         if options.on {
+            NotificationsOff()
             Text("A chime, then another a little sooner, then sooner again, until the timer rings.")
-                .font(.zen(.footnote)).foregroundStyle(.secondary)
+                .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             Toggle("Start right away", isOn: $options.rightAway)
             let left = self.left(at: Date())
             if !options.rightAway && options.lead.fitted(to: left) == nil {
                 Text("Under a minute is left, so it starts right away.")
-                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+                    .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             } else if !options.rightAway {
                 live { _, left in
                     let lead = options.lead.fitted(to: left) ?? ZenLead(1, .minutes)
@@ -52,7 +53,7 @@ struct ZenFields: View {
             VStack(alignment: .leading) {
                 Text("Steepness")
                 Slider(value: $options.steepness, in: ZenCurve.steepnessRange).accessibilityLabel("Steepness")
-                Text("Lower = chimes bunch up near the end.").font(.zen(.footnote)).foregroundStyle(.secondary)
+                Text("Lower = chimes bunch up near the end.").font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
             }
             if left != nil { live { now, left in
                 if let left, let zen = options.buildUp(for: left) {
@@ -63,7 +64,7 @@ struct ZenFields: View {
                         Text(monoNumbers: "\(chimes.count) chimes, the first "
                              + (start <= now ? "right away" : "at " + Format.timeAndDay(start, now: now, calendar: .autoupdatingCurrent)),
                              style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                 }
             } }

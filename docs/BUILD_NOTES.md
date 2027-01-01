@@ -6,6 +6,54 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Fixed: an alarm you turned off right after turning it on could still ring. Opening the app could also say that something went wrong when nothing had.
+
+- Fixed: a timer you cancel on the Lock Screen no longer keeps running in the app.
+
+- Fixed: after a moment with no sound from the microphone, the sleep graph could show an hour of noise, and smart wake could go by it.
+
+- If alarms are turned off for ZenAlarm in Settings, every screen says that nothing will ring.
+
+- Sleep tracking goes on after a phone call or when you connect headphones. Before, it stopped listening and didn't tell you.
+
+- Swiping down on an alarm you're setting no longer throws it away. Use Cancel for that.
+
+- Choose AM or PM and other small orange words are easier to read in light mode.
+
+- The word on the timer's Start button is easy to read in light mode.
+
+- The day buttons under Custom are easier to hit, and VoiceOver says their names.
+
+- VoiceOver says an alarm's time in one piece, and that a tap opens it.
+
+- VoiceOver reads out what you just turned off.
+
+- A long swipe no longer deletes a night or a recorded sound by itself. Tap Delete after the swipe.
+
+- An alarm says under Snooze when Smart wake takes the Snooze button away.
+
+- If notifications are off, Zen build-up and reminders say that they can't reach you, and take you to the setting.
+
+- Sleep tells you your next alarm while it's tracking, and warns you if no alarm is on.
+
+- Sleep warns you when your phone isn't charging.
+
+- The button that ends a night now says that your alarms stay on.
+
+- Searching for a place tells you when there's no connection.
+
+- If iOS doesn't accept an alarm, ZenAlarm says which one won't ring.
+
+- The notes below settings are smaller, so the settings stand out.
+
+- Small gray words are easier to read.
+
+- With very large text, Alarms, the repeat choices, sleep graphs and World no longer cut off words.
+
+- Pause and Cancel on a timer are bigger.
+
+## 1.0 (172), January 1, 2027
+
 - New Alarm opens on the next full hour. You still choose AM or PM.
 
 - New alarms start with no repeat.

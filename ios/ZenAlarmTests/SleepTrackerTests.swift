@@ -2,6 +2,7 @@ import AVFoundation
 import Foundation
 import SoundAnalysis
 import Testing
+import UserNotifications
 @testable import ZenAlarm
 import ZenCore
 
@@ -30,6 +31,16 @@ final class SleepTrackerTests {
         #expect(NightCard.snoring(part) == "0 snoring episodes · closest match 7% · not checked for 30 min")
     }
 
+    /// The microphone can send pure zeros while it starts, or for hours on a locked phone. That isn't a quiet room
+    /// to measure the rest of the night by: an ordinary minute after it isn't loud.
+    @Test func zerosFromTheMicrophoneDontMakeTheNightLoud() throws {
+        let acc = Accumulator()
+        for _ in 0..<60 { acc.addRMS(0) }
+        #expect(acc.drain() == nil)
+        for _ in 0..<60 { #expect(acc.addRMS(0.002) < LoudMoments.louderThan) }
+        #expect(try #require(acc.drain()).activity == 0)
+    }
+
     /// A call can take the microphone away. That's a gap in the night, not quiet minutes.
     @Test func timeNotHeardIsNotAQuietMinute() async throws {
         tracker.begin(plan: nil)
@@ -39,6 +50,36 @@ final class SleepTrackerTests {
         tracker.minuteTick()
         #expect(tracker.session?.minutes.count == 1)
         await finish()
+    }
+
+    /// A call takes the microphone and iOS may stop the app, which plays the chimes. Then they have to be notifications.
+    @Test func whenACallTakesTheMicrophoneTheChimesStillCome() async throws {
+        let center = UNUserNotificationCenter.current(), timers = model.state.activeTimers
+        @MainActor func chimes() async -> Int { await center.pendingNotificationRequests().filter { $0.identifier.hasPrefix(ChimeNotifications.prefix) }.count }
+        /// iOS answers a moment later.
+        @MainActor func wait(for wanted: (Int) -> Bool) async throws -> Bool {
+            for _ in 0..<50 { if wanted(await chimes()) { return true }; try await Task.sleep(for: .milliseconds(100)) }
+            return false
+        }
+        func interruption(_ type: AVAudioSession.InterruptionType) {
+            NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil, userInfo: [AVAudioSessionInterruptionTypeKey: type.rawValue])
+        }
+        model.state.activeTimers = [ActiveTimer(id: UUID(), duration: 3600, label: "", startedAt: Date(), buildUp: TimerBuildUp(lead: 1800, of: 3600, steepness: 0.5), ringsAtDate: true)]
+        tracker.begin(plan: nil)
+        await model.sync()
+        #expect(try await wait { $0 == 0 }, "both would chime")
+        #expect(tracker.isListening)
+        interruption(.began)
+        #expect(try await wait { $0 > 2 }, "no chime would come")
+        #expect(!tracker.isListening && tracker.isRunning)
+        // Afterwards it listens again if iOS lets it, which a test Mac may not. Chimes follow either way.
+        interruption(.ended)
+        try await Task.sleep(for: .seconds(1))
+        let listening = tracker.isListening
+        #expect(try await wait { listening ? $0 == 0 : $0 > 2 })
+        model.state.activeTimers = timers
+        await finish()
+        await model.sync()
     }
 
     /// iOS can end the app at any moment of the night. Whatever was heard by then has to be in the file.

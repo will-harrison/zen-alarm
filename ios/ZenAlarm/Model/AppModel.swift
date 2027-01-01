@@ -2,6 +2,7 @@ import AlarmKit
 import Foundation
 import Observation
 import SwiftUI
+import UserNotifications
 import ZenCore
 
 struct SnoozeInfo: Codable, Hashable {
@@ -54,13 +55,17 @@ final class AppModel {
     static let shared = AppModel()
 
     var state: PersistedState
-    var authorized = AlarmManager.shared.authorizationState == .authorized
+    var permission = AlarmManager.shared.authorizationState
+    var authorized: Bool { permission == .authorized }
     var lastError: String?
     /// Live AlarmKit states, refreshed from `alarmUpdates`.
     var osStates: [UUID: Alarm.State] = [:]
 
     let calendarProvider: () -> Calendar = { Calendar.autoupdatingCurrent }
     var calendar: Calendar { calendarProvider() }
+
+    /// Notifications are turned off in Settings, so chimes and reminders never come.
+    var notificationsOff = false
 
     private let file: StateFile = {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -103,8 +108,21 @@ final class AppModel {
         }
     }
 
+    /// The last sync asked for. The next waits for it: two at once leave iOS with alarms the app doesn't know about.
+    @ObservationIgnored private var syncing: Task<Void, Never>?
+
     /// Applies list housekeeping, persists, and brings the OS schedule in line.
     func sync() async {
+        let last = syncing
+        let this = Task {
+            await last?.value
+            await syncNow()
+        }
+        syncing = this
+        await this.value
+    }
+
+    private func syncNow() async {
         load()
         guard loaded else {
             lastError = "Your saved alarms can't be opened right now. Nothing was erased, but changes won't be kept. Try again in a moment."
@@ -130,6 +148,7 @@ final class AppModel {
         HolidayReminder.sync(model: self, now: now)
         readClips()
         BackgroundRefresh.schedule()
+        notificationsOff = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
     }
 
     // MARK: AlarmKit observation
@@ -151,7 +170,7 @@ final class AppModel {
         }
         Task { @MainActor in
             for await auth in AlarmManager.shared.authorizationUpdates {
-                self.authorized = auth == .authorized
+                self.permission = auth
             }
         }
     }
@@ -162,7 +181,7 @@ final class AppModel {
 
     func requestAuthorization() async {
         do {
-            authorized = try await AlarmManager.shared.requestAuthorization() == .authorized
+            permission = try await AlarmManager.shared.requestAuthorization()
         } catch {
             lastError = "Alarm permission request failed: \(error.localizedDescription)"
         }
@@ -176,7 +195,9 @@ final class AppModel {
         var restore: @MainActor () async -> Void
     }
 
-    var undo: Undo?
+    var undo: Undo? {
+        didSet { if let undo { AccessibilityNotification.Announcement(undo.text).post() } }
+    }
 
     func takeBack() async {
         let taken = undo
@@ -209,6 +230,8 @@ final class AppModel {
 
     // MARK: Alarms
 
+    private static let notAllowed = "ZenAlarm isn't allowed to set alarms. Turn on Alarms for it in the Settings app."
+
     /// `setName` names the alarm's wake-up set; a name already in use joins that set.
     func upsert(_ alarm: AlarmSpec, setName: String) async {
         var a = alarm
@@ -222,6 +245,7 @@ final class AppModel {
         if !authorized { await requestAuthorization() }
         let old = state.alarms.first { $0.id == a.id }
         let warning = old.flatMap { WakeSafety.warning(from: $0, to: a, now: Date(), calendar: calendar) }
+        if !authorized { lastError = "Saved, but it won't ring. " + Self.notAllowed }
         await change(undo: warning.map { "Saved. " + $0 }) {
             if let i = state.alarms.firstIndex(where: { $0.id == a.id }) {
                 state.alarms[i] = a
@@ -359,6 +383,9 @@ final class AppModel {
     /// The screen that's showing. Alarms is always the landing screen.
     var tab = Tab.alarms
 
+    /// The next ring of any alarm.
+    var nextRing: Date? { state.alarms.compactMap { Planner.nextRing(of: $0, after: Date(), calendar: calendar) }.min() }
+
     /// What smart wake can wake for, the next to ring first.
     var smartWakePlans: [SmartWakePlan] { SmartWake.plans(alarms: state.alarms, now: Date(), calendar: calendar) }
 
@@ -445,7 +472,10 @@ final class AppModel {
         load()
         switch action {
         case .cancelSnooze(let id):
-            if let uuid = UUID(uuidString: id) { state.snoozes.removeAll { $0.osID == uuid } }
+            if let uuid = UUID(uuidString: id) {
+                state.snoozes.removeAll { $0.osID == uuid }
+                state.activeTimers.removeAll { AlarmScheduler.osID($0) == uuid }     // a timer's Cancel is the same button
+            }
         case .imUp(let id):
             if let uuid = UUID(uuidString: id) { quiet(uuid, now: Date()) }
         }
@@ -493,6 +523,7 @@ final class AppModel {
         let asked = Date()
         undo = nil
         if !authorized { await requestAuthorization() }
+        guard authorized else { lastError = "The timer didn't start. " + Self.notAllowed; return }
         do {
             let timer: ActiveTimer
             if ActiveTimer.needsDate(duration: duration) {

@@ -27,7 +27,7 @@ struct ProblemLabel: View {
     var body: some View {
         Label(text, systemImage: icon)
             .font(.zen(.footnote, semibold: true))
-            .foregroundStyle(.orange)
+            .foregroundStyle(ZenStyle.warning)
             .accessibilityFocused($focused)
             .task(id: blocks) {
                 // VoiceOver can't move to a row that is still on its way in.

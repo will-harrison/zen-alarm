@@ -4,6 +4,7 @@ import ZenCore
 
 struct WorldClockView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var adding = false
     /// The row for the phone's own clock, when no saved place has its time.
     @State private var hereID = UUID()
@@ -55,7 +56,9 @@ struct WorldClockView: View {
 
     private func row(_ name: String, zone: TimeZone, now: Date) -> some View {
         let yours = WorldClock.offset(zone, home: model.calendar.timeZone, now: now) == 0
-        return HStack {
+        // Side by side, the largest sizes break a name in the middle of a word.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        return layout {
             VStack(alignment: .leading) {
                 if yours {
                     Text("\(Image(systemName: "clock.fill")) Your time").accessibilityLabel("Your time")
@@ -63,7 +66,7 @@ struct WorldClockView: View {
                 }
                 Text(name).font(.zen(.headline, semibold: true))
                 Text(monoNumbers: WorldClock.text(zone, home: model.calendar.timeZone, now: now), style: .subheadline)
-                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                    .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
             }
             Spacer()
             Text(time(in: zone, now: now))
@@ -117,12 +120,12 @@ struct PlaceSearch: View {
                     } label: {
                         VStack(alignment: .leading) {
                             Text(name(for: p))
-                            Text(p.timeZone?.identifier ?? "No time zone found").font(.zen(.caption)).foregroundStyle(.secondary)
+                            Text(p.timeZone?.identifier ?? "No time zone found").font(.zen(.caption)).foregroundStyle(ZenStyle.icon)
                         }
                     }
                     .disabled(p.timeZone == nil)
                 }
-                if let message { Text(message).foregroundStyle(.secondary) }
+                if let message { Text(message).foregroundStyle(ZenStyle.icon) }
             }
             .searchable(text: $query, prompt: "Sandpoint, ID")
             .onSubmit(of: .search) { Task { await search() } }
@@ -148,7 +151,12 @@ struct PlaceSearch: View {
             message = results.isEmpty ? "Nothing found" : nil
         } catch {
             results = []
-            message = "Nothing found for “\(query)”"
+            message = Self.message(for: error, query)
         }
+    }
+
+    /// Without a connection every place would otherwise look misspelled.
+    static func message(for error: Error, _ query: String) -> String {
+        (error as? CLError)?.code == .geocodeFoundNoResult ? "Nothing found for “\(query)”" : "The search didn't work. Check your connection and try again."
     }
 }

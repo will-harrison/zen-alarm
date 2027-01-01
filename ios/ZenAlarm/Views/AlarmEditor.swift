@@ -41,6 +41,7 @@ struct ExplicitTimePicker: View {
 struct AlarmEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let original: AlarmSpec
     let isNew: Bool
@@ -166,7 +167,8 @@ struct AlarmEditor: View {
 
                 Section(header: ZenHeader("Repeat")) {
                     VStack(spacing: 8) {
-                        ForEach(RepeatRule.presetRows, id: \.self) { row in
+                        // At the largest sizes Weekdays and Weekends would both be cut to "Wee…".
+                        ForEach(typeSize.isAccessibilitySize ? RepeatRule.presetRows.joined().map { [$0] } : RepeatRule.presetRows, id: \.self) { row in
                             HStack(spacing: 8) {
                                 ForEach(row, id: \.self) { p in
                                     ChoiceButton(title: p.rawValue, selected: preset == p) { preset = p }
@@ -176,7 +178,7 @@ struct AlarmEditor: View {
                     }
                     if preset == .next {
                         Text("Rings the next time that hour comes around, then turns off.")
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                     if preset == .custom {
                         VStack {
@@ -200,8 +202,10 @@ struct AlarmEditor: View {
                         SnoozePicker(title: "Snooze for", minutes: $snoozeMinutes)
                     }
                 } footer: {
-                    if snoozeMinutes > 0 {
-                        Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.")
+                    if snoozeMinutes > 0 && smartWake != nil && wakeSetID == nil {
+                        ProblemLabel("This alarm won't have a Snooze button, because Smart wake is on and nothing may ring after it.", systemImage: "zzz", blocks: nil)
+                    } else if snoozeMinutes > 0 {
+                        Text("A snoozed alarm always shows a Cancel snooze button, in the app and on the Lock Screen.").font(.zen(.footnote))
                     }
                 }
 
@@ -212,9 +216,10 @@ struct AlarmEditor: View {
                         Stepper(value: Binding(get: { min(zenMinutes, most) }, set: { zenMinutes = $0 }), in: min(2, most)...most) {
                             Text(monoNumbers: "Chimes start \(min(zenMinutes, most)) min before")
                         }
+                        NotificationsOff()
                     }
                 } footer: {
-                    Text("Chimes get closer together until the alarm rings. In silent mode you hear them only while sleep tracking is running. The alarm itself always rings.")
+                    Text("Chimes get closer together until the alarm rings. In silent mode you hear them only while sleep tracking is running. The alarm itself always rings.").font(.zen(.footnote))
                 }
 
                 Section {
@@ -246,7 +251,7 @@ struct AlarmEditor: View {
                         }
                     }
                 } footer: {
-                    Text("Stopping any alarm in a set silences the rest of the set for 4 hours. Snooze doesn't.")
+                    Text("Stopping any alarm in a set silences the set's other alarms in the next 4 hours. Snooze doesn't.").font(.zen(.footnote))
                 }
 
                 Section {
@@ -256,7 +261,10 @@ struct AlarmEditor: View {
                             Text(monoNumbers: "Up to \(minutes) min early")
                         }
                         Toggle("Bedtime reminder", isOn: $reminds)
-                        if reminds { ExplicitTimePicker(draft: $bedtime, blocks: blocked?.tap(at: .bedtime)).id(Problem.bedtime) }
+                        if reminds {
+                            ExplicitTimePicker(draft: $bedtime, blocks: blocked?.tap(at: .bedtime)).id(Problem.bedtime)
+                            NotificationsOff()
+                        }
                     }
                     if smartWake != nil && reminds {
                         Toggle("Snooze reminder", isOn: Binding(get: { bedtimeSnooze != nil },
@@ -270,6 +278,7 @@ struct AlarmEditor: View {
                         Text((wakeSetID == nil ? "Rings early if you sleep lightly just before this alarm, once you've tapped Start sleep. The alarm can't be snoozed."
                               : "Goes for the whole set. Rings early if you sleep lightly just before its first alarm, once you've tapped Start sleep. Nothing rings after its last alarm, snoozes included.")
                              + (reminds ? " The reminder has a Start sleep button" + (bedtimeSnooze == nil ? "." : " and a Snooze button.") : ""))
+                            .font(.zen(.footnote))
                     }
                 }
             }
@@ -288,18 +297,28 @@ struct AlarmEditor: View {
                 }
             }
         }
+        // Swiped away, an alarm that looked set would never ring.
+        .onAppear { opened = opened ?? fields }
+        .interactiveDismissDisabled(opened != nil && opened != fields)
     }
 
     @State private var newSetID = UUID()
+
+    /// Everything that can be set, and how it stood as the screen opened.
+    private var fields: [AnyHashable?] {
+        [draft, label, preset, customDays, onceDate, snoozeMinutes, zenOn, zenMinutes, wakeSetID, setName, smartWake, reminds, bedtime, bedtimeSnooze]
+    }
+    @State private var opened: [AnyHashable?]?
 }
 
 struct DayToggles: View {
     @Binding var days: Set<Int>
     private let order = [2, 3, 4, 5, 6, 7, 1]
     private let letters = ["S", "M", "T", "W", "T", "F", "S"]
+    private static let names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             ForEach(order, id: \.self) { d in
                 let on = days.contains(d)
                 Button {
@@ -310,10 +329,15 @@ struct DayToggles: View {
                         .frame(width: 36, height: 36)
                         .background(on ? ZenStyle.accent : Color.secondary.opacity(0.12), in: Circle())
                         .foregroundStyle(on ? .white : .primary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Self.names[d - 1])
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)     // any larger and the letters don't fit side by side
         .frame(maxWidth: .infinity)
     }
 }

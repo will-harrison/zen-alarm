@@ -96,7 +96,7 @@ struct TimersView: View {
                             // End-time timers aren't added to Recent: "1:17:03" isn't worth reusing.
                             Task { await model.startTimer(duration: length, label: label, buildUp: zen.buildUp(for: length), recordRecent: !byEndTime) }
                         } label: {
-                            Text("Start").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
+                            Text("Start").font(.zen(.headline, semibold: true)).foregroundStyle(.white).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                     }
@@ -109,7 +109,7 @@ struct TimersView: View {
                                     VStack(alignment: .leading) {
                                         Text(r.durationText).font(.zenMono(.title3, semibold: true))
                                         let detail = [r.label, r.buildUp == nil ? "" : "Zen"].filter { !$0.isEmpty }.joined(separator: " · ")
-                                        if !detail.isEmpty { Text(detail).font(.zen(.subheadline)).foregroundStyle(.secondary) }
+                                        if !detail.isEmpty { Text(detail).font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon) }
                                     }
                                     if r.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                                     Spacer()
@@ -120,8 +120,9 @@ struct TimersView: View {
                                     }
                                     .buttonStyle(.plain)
                                     .foregroundStyle(ZenStyle.tint)
+                                    .accessibilityLabel("Start " + (r.label.isEmpty ? r.durationText + " timer" : r.label))
                                 }
-                                .swipeActions {
+                                .swipeActions(allowsFullSwipe: false) {
                                     Button { model.togglePin(recent: r.key) } label: {
                                         Label(r.pinned ? "Unpin" : "Pin", systemImage: "star")
                                     }
@@ -131,7 +132,7 @@ struct TimersView: View {
                         } header: {
                             ZenHeader("Recent")
                         } footer: {
-                            Text("Slide left to pin a timer. Unpinned timers drop off after 14 days unused.")
+                            Text("Slide left to pin a timer. Unpinned timers drop off after 14 days unused.").font(.zen(.footnote))
                         }
                     }
                 }
@@ -198,10 +199,10 @@ struct ActiveTimerRow: View {
                     }
                     Text(monoNumbers: (timer.label.isEmpty ? TimerRecents.format(timer.duration) : timer.label)
                          + " · " + TimerEnd.endsText(at: end, now: now, calendar: model.calendar), style: .subheadline)
-                        .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                        .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
                     if !paused, let next = chimes.first(where: { $0 > now }) {
                         Text(monoNumbers: "Next chime at " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                 }
                 Spacer()
@@ -215,6 +216,7 @@ struct ActiveTimerRow: View {
                 Button(role: .destructive) { Task { await model.cancelTimer(timer.id) } } label: { Image(systemName: "xmark") }
                     .buttonStyle(.bordered).accessibilityLabel("Cancel timer")
             }
+            .controlSize(.large)
             if let first = chimes.first {
                 ChimeStrip(chimes: chimes, start: first, end: end, now: now)
                     .frame(height: 18)

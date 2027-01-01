@@ -4,6 +4,7 @@ import ZenCore
 /// Skips everything due tomorrow, and says what is skipped already. The words open the screen that skips some of it.
 struct DaySkipButton: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let day: DayKey
     let alarms: [AlarmSpec]
     let now: Date
@@ -13,7 +14,9 @@ struct DaySkipButton: View {
         let skipped = alarms.filter { $0.skipDays.contains(day) }.count
         let detail = [Format.dayLabel(day.startOfDay(calendar: model.calendar), calendar: model.calendar),
                       Holidays.name(of: day, calendar: model.calendar)].compactMap { $0 }.joined(separator: " · ")
-        HStack {
+        // Side by side, the largest sizes break the words in the middle.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
             Button { model.skipping = day } label: {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
@@ -21,10 +24,10 @@ struct DaySkipButton: View {
                              : "Skipping \(skipped) of \(alarms.count) \(word)", semibold: true)
                             .font(.zen(.body, semibold: true))
                         Text(monoNumbers: detail, style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(Color.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                         Text("Choose alarms").font(.zen(.footnote, semibold: true)).foregroundStyle(ZenStyle.tint)
                     }
-                } icon: { Image(systemName: "calendar.badge.minus") }
+                } icon: { if !typeSize.isAccessibilitySize { Image(systemName: "calendar.badge.minus") } }
                 .foregroundStyle(skipped == 0 ? ZenStyle.tint : .indigo)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -66,7 +69,7 @@ struct DaySkipSheet: View {
                          : "\(skipped.count) of \(alarms.count) won't ring on \(label). After that they ring as usual.")
                     ForEach(onlyThatDay) { alarm in
                         Text(monoNumbers: "\(alarm.time.display) \(alarm.displayLabel) still rings. It's set for this day only.", style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                     }
                 } header: {
                     if let holiday = Holidays.name(of: day, calendar: calendar) { ZenHeader(holiday) }
@@ -82,8 +85,9 @@ struct DaySkipSheet: View {
                 Section {
                     Toggle("Ask before US holidays", isOn: Binding(get: { model.asksBeforeHolidays },
                                                                    set: { on in Task { await model.askBeforeHolidays(on) } }))
+                    if model.asksBeforeHolidays { NotificationsOff() }
                 } footer: {
-                    Text(monoNumbers: "At \(Holidays.reminderTime.display) the evening before, if your alarms would ring. A notification with no sound.", style: .footnote)
+                    Text(monoNumbers: "At \(Holidays.reminderTime.display) the evening before, if your alarms would ring. A notification with no sound.", style: .footnote).font(.zen(.footnote))
                 }
             }
             .scrollContentBackground(.hidden)
@@ -115,7 +119,7 @@ struct DaySkipSheet: View {
                 Text(monoNumbers: title)
                 Spacer()
                 Text(on ? "Skip" : ids.isDisjoint(with: skipped) ? "Rings" : "Some ring")
-                    .font(.zen(.subheadline)).foregroundStyle(.secondary)
+                    .font(.zen(.subheadline)).foregroundStyle(ZenStyle.icon)
             }
             .contentShape(Rectangle())
         }
