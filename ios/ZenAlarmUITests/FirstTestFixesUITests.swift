@@ -128,7 +128,7 @@ final class FirstTestFixesUITests: XCTestCase {
         for _ in 0..<3 where !name.isHittable { app.swipeUp() }
         name.tap()
         name.typeText("Work")
-        XCTAssertTrue(save.isEnabled)
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         shoot("Naming a wake-up set")
         save.tap()
         XCTAssertTrue(app.staticTexts["WORK"].waitForExistence(timeout: 5))
