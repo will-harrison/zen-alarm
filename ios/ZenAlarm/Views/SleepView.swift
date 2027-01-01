@@ -21,6 +21,7 @@ struct SleepView: View {
                         TimelineView(.periodic(from: .now, by: 60)) { _ in
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(monoNumbers: "Since \(s.start.formatted(date: .omitted, time: .shortened))", style: .headline, semibold: true).font(.zen(.headline, semibold: true))
+                                NextAlarm()
                                 if let t = s.smartWakeTarget {
                                     Text(monoNumbers: "Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))", style: .subheadline)
                                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
@@ -72,6 +73,7 @@ struct SleepView: View {
                                  style: .footnote)
                                 .font(.zen(.footnote)).foregroundStyle(.secondary)
                         }
+                        if model.nextRing == nil { NextAlarm() }
                         Toggle(isOn: $recordTonight) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Record loud moments tonight").font(.zen(.body))
@@ -126,6 +128,19 @@ struct SleepView: View {
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
             .zenScreenTitle("Sleep")
+        }
+    }
+}
+
+/// Start sleep looks like an alarm was set, but it only listens. So it says what will ring, or that nothing will.
+struct NextAlarm: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let next = model.nextRing {
+            Text(monoNumbers: "Next alarm: " + Format.timeAndDay(next, now: Date(), calendar: model.calendar), style: .subheadline).font(.zen(.subheadline))
+        } else {
+            ProblemLabel("No alarm is on, so nothing will wake you.", systemImage: "bell.slash", blocks: nil)
         }
     }
 }

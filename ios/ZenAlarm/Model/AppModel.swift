@@ -383,6 +383,9 @@ final class AppModel {
     /// The screen that's showing. Alarms is always the landing screen.
     var tab = Tab.alarms
 
+    /// The next ring of any alarm.
+    var nextRing: Date? { state.alarms.compactMap { Planner.nextRing(of: $0, after: Date(), calendar: calendar) }.min() }
+
     /// What smart wake can wake for, the next to ring first.
     var smartWakePlans: [SmartWakePlan] { SmartWake.plans(alarms: state.alarms, now: Date(), calendar: calendar) }
 

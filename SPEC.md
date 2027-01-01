@@ -216,6 +216,7 @@ continuously at the end time.
   - A snoozed reminder never comes once its alarm has rung, or when that alarm was turned off or skipped
     since. If there's no time for another, it has no Snooze button.
 - If sleep can't start, the app says why.
+- iOS: while it's tracking, Sleep says what rings next. With no alarm on, it says that nothing will wake you.
 - Morning summary: time in bed, snoring episodes, activity graph.
 
 The rest of this section is iOS only for now.

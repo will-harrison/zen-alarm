@@ -34,6 +34,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - If notifications are off, Zen build-up and reminders say that they can't reach you, and take you to the setting.
 
+- Sleep tells you your next alarm while it's tracking, and warns you if no alarm is on.
 
 
 

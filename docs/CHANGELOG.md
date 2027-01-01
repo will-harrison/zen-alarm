@@ -48,6 +48,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - Zen build-up, the bedtime reminder and the holiday question say so when notifications are turned off, and open
   that setting. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- While a night is tracked, Sleep says what rings next. With no alarm on, it says that nothing will wake you, before
+  and after Start sleep. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

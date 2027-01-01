@@ -28,6 +28,20 @@ struct SleepScreenTests {
         return s
     }
 
+    /// Start sleep by itself wakes nobody.
+    @Test func itSaysWhetherAnythingWillRing() throws {
+        let model = AppModel.shared, before = model.state.alarms
+        defer { model.state.alarms = before }
+        model.state.alarms = []
+        #expect(model.nextRing == nil)
+        var alarm = AlarmSpec(time: ClockTime(hour24: 6, minute: 30), rule: .weekly(RepeatRule.everyDay))
+        model.state.alarms = [alarm]
+        #expect(try read(NextAlarm(), "Next alarm").contains("Next alarm: 6:30 AM"))
+        alarm.enabled = false
+        model.state.alarms = [alarm]
+        #expect(model.nextRing == nil, "the only alarm is off")
+    }
+
     private func read(_ view: some View, _ name: String, dark: Bool = true, size: DynamicTypeSize = .large, scale: CGFloat = 3) throws -> String {
         let renderer = ImageRenderer(content: view
             .font(.zen(.body)).foregroundStyle(ZenStyle.text)
