@@ -117,7 +117,7 @@ struct ActionButtons: View {
         Group {
             if let set = attributes.metadata?.wakeSetID {
                 Button(intent: ImUpIntent(wakeSetID: set, alarmID: state.alarmID.uuidString)) {
-                    Label("I'm up", systemImage: "sun.max.fill")
+                    Label("I'm awake", systemImage: "sun.max.fill")
                 }
                 .tint(.green)
             }

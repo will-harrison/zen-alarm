@@ -22,11 +22,12 @@ This is an early test version, so please keep a second alarm set in another app 
 Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 
 - Set an alarm a few minutes ahead, turn on silent mode and lock your phone. Did it ring on time?
-- The evening before a day off, tap Skip tomorrow at the top of Alarms and choose what to skip. Did only those stay quiet, and did they ring again the day after?
+- The evening before a day off, turn on Skip tomorrow at the top of Alarms, or tap Choose alarms to skip only some. Did only those stay quiet, and did they ring again the day after?
 - If ZenAlarm asked you about a holiday, was the question useful, and was 8:00 PM a good time?
 - Turn an alarm off, then tap Undo in the line at the bottom. Is it clear what's off? Would you notice it half asleep?
-- Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear?
-- Turn on Snooze for an alarm in a wake-up set. When it rings, tap Snooze, then tap I'm up on the Lock Screen. Does the snooze go away, and does the alarm stay quiet?
+- Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear, and is what rings next on top?
+- Turn on Snooze for an alarm in a wake-up set. When it rings, tap Snooze, then tap I'm awake on the Lock Screen. Does the snooze go away, and does the alarm stay quiet?
+- Put a few alarms within the next hour in a wake-up set. Turn on I'm awake, then turn it off before the last one. Do the rest still ring? Leave it on another time: is it off again after the last alarm, and do they all ring the next day?
 - Start a timer, pause it, then resume. Does the end time make sense?
 - If your iPhone has an Always-On screen, start a timer, lock the phone and let the screen dim. Does it say when the timer rings, and does the countdown come back when you wake it?
 - Start a 10-minute timer with Zen build-up on. How does the build-up sound? Pause it for a minute: do the chimes wait too?

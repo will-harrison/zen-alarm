@@ -85,9 +85,18 @@ struct WakeSafetyTests {
     @Test func aSetCanRingAgainAfterImUp() {
         let work = UUID(), gym = UUID()
         var alarms = [work, work, gym].map { AlarmSpec(time: base.time, rule: base.rule, wakeSetID: $0) }
-        WakeSet.imUp(setID: work, alarms: &alarms, now: now)
-        WakeSet.imUp(setID: gym, alarms: &alarms, now: now)
+        WakeSet.imUp(setID: work, alarms: &alarms, now: now + 6 * 3600, calendar: cal)
+        WakeSet.imUp(setID: gym, alarms: &alarms, now: now + 6 * 3600, calendar: cal)
         WakeSet.ringAgain(setID: work, alarms: &alarms)
         #expect(alarms.map { $0.silencedThrough == nil } == [true, true, false])
+    }
+
+    /// Silenced with its set, a one-time alarm isn't over until its time has passed: Ring again must bring it back.
+    @Test func aSilencedOneTimeAlarmTurnsOffOnlyAfterItsTime() {
+        var once = AlarmSpec(time: base.time, rule: .once(dec(24)), wakeSetID: UUID())
+        once.silencedThrough = now + 12 * 3600
+        #expect(Planner.plan(for: once, now: now, calendar: cal) == .none)
+        #expect(AlarmList.ageOut([once], now: now, calendar: cal) == [once])
+        #expect(AlarmList.ageOut([once], now: now + 9 * 3600, calendar: cal).map(\.enabled) == [false])
     }
 }

@@ -109,6 +109,14 @@ final class StateFileTests {
         #expect(try file.load(now: before).holidayReminder == false)
     }
 
+    /// The app can be closed between "I'm awake" and going back to sleep.
+    @Test func anEndedSnoozeIsKept() throws {
+        var state = PersistedState()
+        state.endedSnoozes = [SnoozeInfo(osID: UUID(), specID: UUID(), label: "Work", until: before + 600)]
+        try file.save(state)
+        #expect(try file.load(now: before).endedSnoozes == state.endedSnoozes)
+    }
+
     @Test func firstLaunchHasNothingToSay() throws {
         let state = try file.load()
         #expect(state.alarms.isEmpty && !state.lostEntries && !state.unreadable)

@@ -161,7 +161,7 @@ final class AppLogicTests: XCTestCase {
         let model = AppModel.shared, before = model.state
         defer { model.state = before; model.undo = nil; model.save() }
         let set = UUID()
-        let time = ClockTime(hour24: 6, minute: 30)
+        let time = ClockTime(Date() + 3600, calendar: model.calendar)
         let a = AlarmSpec(time: time, rule: .weekly(RepeatRule.everyDay), wakeSetID: set)
         let other = AlarmSpec(time: time, rule: .weekly(RepeatRule.weekdays))
         model.state.alarms = [a, other]
@@ -171,8 +171,8 @@ final class AppLogicTests: XCTestCase {
             ("off", { await model.setEnabled(a.id, false) }),
             ("delete", { await model.delete(a.id) }),
             ("skip next", { await model.skipNext(a.id) }),
-            ("I'm up", { await model.imUp(wakeSetID: set) }),
-            ("edit", { var later = a; later.time = ClockTime(hour24: 9, minute: 0); await model.upsert(later, setName: "Work") }),
+            ("I'm awake", { await model.imUp(wakeSetID: set) }),
+            ("edit", { var later = a; later.time = ClockTime(Date() + 7200, calendar: model.calendar); await model.upsert(later, setName: "Work") }),
         ]
         for (name, change) in changes {
             await change()
@@ -216,5 +216,12 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(try AlarmManager.shared.alarms.first { $0.id == again.osID }?.state, .countdown)
         await model.sync()
         XCTAssertEqual(model.state.snoozes.map(\.osID), [again.osID])
+    }
+}
+
+extension ClockTime {
+    /// What a clock shows at `date`.
+    init(_ date: Date, calendar: Calendar) {
+        self.init(hour24: calendar.component(.hour, from: date), minute: calendar.component(.minute, from: date))
     }
 }

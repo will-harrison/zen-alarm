@@ -28,6 +28,8 @@ struct PersistedState: Codable {
     var places: [WorldPlace] = []
     var sleepSessions: [SleepSession] = []
     var snoozes: [SnoozeInfo] = []
+    /// Snoozes "I'm awake" ended, until they would have rung: turning it off brings them back.
+    var endedSnoozes: [SnoozeInfo] = []
     /// OS alarm IDs this app created for alarms and timers that ring at a date (not iOS countdowns).
     var managedIDs: Set<UUID> = []
     var wakeSetNames: [UUID: String] = [:]
@@ -42,7 +44,7 @@ struct PersistedState: Codable {
 
     enum CodingKeys: String, CodingKey {
         case alarms, timerRecents, activeTimers, countdowns, places, sleepSessions, snoozes, managedIDs
-        case wakeSetNames, unreadable, heldIDs, holidayReminder
+        case wakeSetNames, unreadable, heldIDs, holidayReminder, endedSnoozes
     }
 }
 
@@ -120,6 +122,7 @@ final class AppModel {
             if let until = s.until, until < now { return true }
             return osStates[s.osID] != nil && osStates[s.osID] != .countdown
         }
+        state.endedSnoozes.removeAll { ($0.until ?? now) <= now }
         save()
         await AlarmScheduler.shared.sync(model: self, now: now)
         ChimeNotifications.sync(model: self, now: now)
@@ -215,6 +218,7 @@ final class AppModel {
             state.wakeSetNames = set.names
         }
         a.lastUsed = Date()
+        a.silencedThrough = nil     // it rings when the edit screen said it would
         if !authorized { await requestAuthorization() }
         let old = state.alarms.first { $0.id == a.id }
         let warning = old.flatMap { WakeSafety.warning(from: $0, to: a, now: Date(), calendar: calendar) }
@@ -242,14 +246,23 @@ final class AppModel {
         }
     }
 
+    /// The alarms a row stands for. In Recent that can be several that are the same.
+    private func row(_ alarm: AlarmSpec) -> Set<UUID> {
+        alarm.enabled ? [alarm.id] : AlarmList.copies(of: alarm, in: state.alarms)
+    }
+
     func delete(_ id: UUID) async {
         guard let alarm = state.alarms.first(where: { $0.id == id }) else { return }
-        await change(undo: "\(alarm.time.display) is deleted.") { state.alarms.removeAll { $0.id == id } }
+        let ids = row(alarm)
+        await change(undo: "\(alarm.time.display) is deleted.") { state.alarms.removeAll { ids.contains($0.id) } }
     }
 
     func togglePin(_ id: UUID) {
-        guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
-        state.alarms[i].pinned.toggle()
+        guard let alarm = state.alarms.first(where: { $0.id == id }) else { return }
+        let ids = row(alarm)
+        for i in state.alarms.indices where ids.contains(state.alarms[i].id) {
+            state.alarms[i].pinned = !alarm.pinned && state.alarms[i].id == id
+        }
         save()
     }
 
@@ -272,8 +285,9 @@ final class AppModel {
     var skipping: DayKey?
 
     func skip(_ skipped: Set<UUID>, of shown: [UUID], on day: DayKey) async {
-        // The Skip row has its own Undo, so this doesn't offer another.
-        await change { DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms) }
+        let label = Format.dayLabel(day.startOfDay(calendar: calendar), calendar: calendar)
+        let text = "\(skipped.count) alarm\(skipped.count == 1 ? "" : "s") won't ring on \(label)."
+        await change(undo: skipped.isEmpty ? nil : text) { DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms) }
     }
 
     /// From the holiday reminder. Tapped too late, there is nothing left to skip that day.
@@ -292,23 +306,43 @@ final class AppModel {
 
     func imUp(wakeSetID: UUID) async {
         let now = Date()
-        let until = now.addingTimeInterval(WakeSet.silenceWindow).formatted(date: .omitted, time: .shortened)
-        await change(undo: "\(setNames[wakeSetID] ?? "The set") is silent until \(until).") {
+        var silenced = state.alarms
+        let last = ([WakeSet.imUp(setID: wakeSetID, alarms: &silenced, now: now, calendar: calendar)]
+                    + state.snoozes.filter { isIn(wakeSetID, $0) }.map(\.until)).compactMap { $0 }.max()
+        await change(undo: last.map { "\(setNames[wakeSetID] ?? "The set") is silent through \(Format.time($0, calendar: calendar))." }) {
             quiet(wakeSetID, now: now)
         }
     }
 
-    /// "I'm up": the set's snoozes end, and its other alarms are silenced.
+    /// "I'm awake": the set's snoozes end, and its other alarms are silenced.
     private func quiet(_ set: UUID, now: Date) {
-        for snooze in state.snoozes where state.alarms.contains(where: { $0.id == snooze.specID && $0.wakeSetID == set }) {
-            try? AlarmManager.shared.stop(id: snooze.osID)
-            state.snoozes.removeAll { $0.osID == snooze.osID }
-        }
-        WakeSet.imUp(setID: set, alarms: &state.alarms, now: now)
+        let snoozed = state.snoozes.filter { isIn(set, $0) }
+        for snooze in snoozed { try? AlarmManager.shared.stop(id: snooze.osID) }
+        state.snoozes.removeAll { snoozed.contains($0) }
+        state.endedSnoozes += snoozed
+        WakeSet.imUp(setID: set, alarms: &state.alarms, now: now, calendar: calendar)
     }
 
+    /// Back to asleep: what "I'm awake" or Stop silenced rings again, and a snooze it ended goes on.
     func ringAgain(wakeSetID: UUID) async {
+        let snoozes = state.endedSnoozes.filter { isIn(wakeSetID, $0) }
         await change { WakeSet.ringAgain(setID: wakeSetID, alarms: &state.alarms) }
+        for snooze in snoozes { if let until = snooze.until, until > Date() { await snoozeAgain(snooze, until: until) } }
+    }
+
+    private func isIn(_ set: UUID, _ snooze: SnoozeInfo) -> Bool {
+        state.alarms.contains { $0.id == snooze.specID && $0.wakeSetID == set }
+    }
+
+    /// On until the last ring it silenced would have come.
+    func isAwake(_ set: UUID, now: Date) -> Bool {
+        state.alarms.contains { $0.wakeSetID == set && ($0.silencedThrough ?? now) > now }
+            || state.endedSnoozes.contains { ($0.until ?? now) > now && isIn(set, $0) }
+    }
+
+    func offersAwake(_ set: UUID, now: Date) -> Bool {
+        isAwake(set, now: now) || WakeSet.canBeAwake(setID: set, alarms: state.alarms, snoozed: state.snoozes.contains { isIn(set, $0) },
+                                                     now: now, calendar: calendar)
     }
 
     /// Today if the time is still ahead, otherwise tomorrow.
@@ -396,6 +430,7 @@ final class AppModel {
             var again = snooze
             again.osID = try await AlarmScheduler.shared.snoozeAgain(state.alarms.first { $0.id == snooze.specID }, label: snooze.label, until: until)
             state.snoozes.append(again)
+            state.endedSnoozes.removeAll { $0.osID == snooze.osID }
             save()
         } catch {
             lastError = "Couldn't bring the snooze back: \(error.localizedDescription)"
@@ -426,10 +461,7 @@ final class AppModel {
             state.alarms[i].lastUsed = now
             let stopped = state.alarms[i]
             if let set = stopped.wakeSetID {
-                let silenceUntil = now.addingTimeInterval(WakeSet.silenceWindow)
-                for j in state.alarms.indices where state.alarms[j].wakeSetID == set && j != i {
-                    state.alarms[j].silencedThrough = silenceUntil
-                }
+                WakeSet.imUp(setID: set, alarms: &state.alarms, now: now, calendar: calendar, stopped: specID)
             }
         }
         state.activeTimers.removeAll { AlarmScheduler.osID($0) == osID }

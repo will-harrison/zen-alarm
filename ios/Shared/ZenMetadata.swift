@@ -7,7 +7,7 @@ struct ZenMetadata: AlarmMetadata {
     enum Kind: String, Codable, Hashable, Sendable { case alarm, timer, zen }
     var kind: Kind
     var label: String
-    /// Wake-up set ID as a string, so the Live Activity can offer "I'm up".
+    /// Wake-up set ID as a string, so the Live Activity can offer "I'm awake".
     var wakeSetID: String?
 }
 

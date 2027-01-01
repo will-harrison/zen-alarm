@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -42,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +55,8 @@ import com.willharrison.zenalarm.core.ClockTimeDraft
 import com.willharrison.zenalarm.core.Format
 import com.willharrison.zenalarm.core.Planner
 import com.willharrison.zenalarm.core.RepeatRule
+import com.willharrison.zenalarm.core.SmartWake
+import com.willharrison.zenalarm.core.SmartWakePlan
 import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.data.Repository
@@ -68,7 +72,8 @@ fun AlarmsScreen() {
     val state by Repository.state.collectAsState()
     var editing by remember { mutableStateOf<Pair<AlarmSpec, Boolean>?>(null) }
     var skipping by remember { mutableStateOf<AlarmSpec?>(null) }
-    val now = Instant.now()
+    val now = rememberNow(10_000)      // what rings next, and in how long, depends on the time
+    val plans = SmartWake.plans(state.alarms, now, Repository.zone)
     val groups = AlarmList.groups(state.alarms, state.wakeSetNames, now, Repository.zone)
 
     val newAlarm = { editing = Repository.newAlarmTemplate() to true }
@@ -106,31 +111,37 @@ fun AlarmsScreen() {
             groups.next?.let { next ->
                 item { Text(monoNumbers("Next: " + Format.timeAndDay(next, now, Repository.zone)), color = ZenColors.tint, fontWeight = FontWeight.SemiBold) }
             }
-            groups.sets.forEach { set ->
-                item(key = "w${set.id}") {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { SectionTitle(set.name) }
-                        Button(
-                            onClick = { Repository.update { s -> s.imUp(set.id, Instant.now()) } },
-                            colors = ButtonDefaults.buttonColors(containerColor = ZenColors.success),
-                        ) {
-                            Text("I'm up")
+            groups.active.forEachIndexed { i, group ->
+                item(key = "g${group.id}") {
+                    if (i > 0) GroupLine()
+                    group.name?.let { name ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) { SectionTitle(name) }
+                            val awake = WakeSet.isAwake(group.id, state.alarms, now)
+                            val offered = awake || WakeSet.canBeAwake(group.id, state.alarms, state.isSnoozed(group.id), now, Repository.zone)
+                            if (offered) AwakeSwitch(awake) { on ->
+                                Repository.update { s ->
+                                    if (on) s.imUp(group.id, Instant.now(), Repository.zone) else s.copy(alarms = WakeSet.ringAgain(group.id, s.alarms))
+                                }
+                            }
                         }
                     }
                 }
-                items(set.alarms, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+                plans.firstOrNull { it.id == group.id && group.name != null }?.let { plan -> item(key = "z${group.id}") { WakeZone(plan, now) } }
+                items(group.alarms, key = { it.id }) { a ->
+                    AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }, plan = plans.firstOrNull { it.id == a.id })
+                }
             }
-            // Under named sets, a line is enough to set the rest apart.
-            if (groups.sets.isEmpty()) item { SectionTitle("Active") }
-            else if (groups.other.isNotEmpty()) item { HorizontalDivider(Modifier.padding(vertical = 12.dp)) }
-            if (groups.sets.isEmpty() && groups.other.isEmpty()) item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
-            items(groups.other, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+            if (groups.active.isEmpty()) {
+                item { SectionTitle("Active") }
+                item { EmptyStateBox("No active alarms. Tap to add one.", newAlarm) }
+            }
             if (groups.recent.isNotEmpty()) {
-                item { SectionTitle("Recent") }
+                item { GroupLine(); SectionTitle("Recent") }
                 items(groups.recent, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
                 item {
                     Text(
-                        "Turned-off alarms unused for 30 days are removed automatically. Pin one to keep it.",
+                        "Turned-off alarms unused for 30 days are removed automatically. To keep one, press and hold it, then tap Pin.",
                         style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp),
                     )
                 }
@@ -156,38 +167,51 @@ fun AlarmsScreen() {
 fun timeText(i: Instant): String =
     i.atZone(Repository.zone).toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("h:mm a"))
 
+/** On while the set is silenced. Off, what's left of it rings again. */
+@Composable
+private fun AwakeSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
+    Text("I'm awake", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 8.dp))
+    Switch(checked = on, colors = SwitchDefaults.colors(checkedTrackColor = ZenColors.success), onCheckedChange = onChange)
+}
+
+/** Sets a group of alarms apart from the one above it. */
+@Composable
+private fun GroupLine() = HorizontalDivider(Modifier.padding(vertical = 12.dp))
+
+/** [plan] is its smart wake, when it has no set. A set says it above its alarms. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates: () -> Unit) {
+private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates: () -> Unit, plan: SmartWakePlan? = null) {
     var menu by remember { mutableStateOf(false) }
     val zone = Repository.zone
+    // A skipped alarm is on but won't ring next: its time and switch are dimmed, the words that say so aren't.
+    val dimmed = Modifier.alpha(if (Planner.skipsNext(a, now, zone)) 0.5f else 1f)
     Box {
         Row(
             Modifier.fillMaxWidth().combinedClickable(onClick = onEdit, onLongClick = { menu = true }).padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.Bottom) {
+                Row(dimmed, verticalAlignment = Alignment.Bottom) {
                     Text("${a.time.hour12}:%02d".format(a.time.minute), fontSize = 44.sp, fontFamily = Inconsolata)
                     Text(" " + a.time.meridiem.label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = Inconsolata, modifier = Modifier.padding(bottom = 6.dp))
                     if (a.pinned) Icon(Icons.Default.Star, contentDescription = "Pinned", tint = ZenColors.snooze)
                 }
                 Text(
-                    listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" }, a.smartWake?.let { "Smart wake" },
+                    listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" }, a.smartWake?.takeIf { plan == null }?.let { "Smart wake" },
                         a.wakeSetId?.takeIf { !a.enabled }?.let { "Wake-up set" }).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                plan?.let { WakeZone(it, now) }
                 val skip = Planner.skipStatus(a, now, zone)
-                val silenced = a.silencedThrough?.takeIf { it.isAfter(now) }
+                val silenced = a.silencedThrough?.let { through -> Planner.nextDue(a, now, zone)?.toInstant()?.let { it <= through } } == true
                 if (skip != null) Text(monoNumbers(skip), color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
-                when {
-                    silenced != null -> Text(monoNumbers("Silenced until ${timeText(silenced)}"), style = MaterialTheme.typography.bodySmall)
-                    a.enabled -> Planner.nextRing(a, now, zone)?.let {
-                        Text(monoNumbers("Rings " + Format.relative(now, it.toInstant())), style = MaterialTheme.typography.bodySmall)
-                    }
+                if (silenced) Text("Silenced: you're awake", style = MaterialTheme.typography.bodySmall)
+                Planner.nextRing(a, now, zone)?.let {
+                    Text(monoNumbers("Rings " + Format.relative(now, it.toInstant())), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Switch(checked = a.enabled, onCheckedChange = { on ->
+            Switch(checked = a.enabled, modifier = dimmed, onCheckedChange = { on ->
                 Repository.update { s ->
                     s.copy(alarms = s.alarms.map {
                         if (it.id != a.id) it else {
@@ -221,15 +245,22 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
             }
             DropdownMenuItem(text = { Text(if (a.pinned) "Unpin" else "Pin") }, onClick = {
                 menu = false
-                Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(pinned = !it.pinned) else it }) }
+                Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(pinned = !a.pinned) else if (!a.enabled && it.id in AlarmList.copies(a, s.alarms)) it.copy(pinned = false) else it }) }
             })
             DropdownMenuItem(text = { Text("Delete") }, onClick = {
                 menu = false
-                Repository.update { s -> s.copy(alarms = s.alarms.filter { it.id != a.id }) }
+                Repository.update { s -> s.copy(alarms = s.alarms.filter { it.id !in (if (a.enabled) setOf(a.id) else AlarmList.copies(a, s.alarms)) }) }
             })
         }
     }
 }
+
+/** When smart wake may wake you: before the first alarm of a set, or of an alarm with no set. */
+@Composable
+private fun WakeZone(plan: SmartWakePlan, now: Instant) = Text(
+    monoNumbers("Smart wake zone ${timeText(plan.first - plan.window)} to ${Format.timeAndDay(plan.first, now, Repository.zone)}"),
+    style = MaterialTheme.typography.bodySmall,
+)
 
 fun nextDay(t: java.time.LocalTime): LocalDate {
     val now = ZonedDateTime.now(Repository.zone)
