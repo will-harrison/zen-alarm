@@ -77,7 +77,7 @@ final class SleepTrackerTests {
         let analyzer = SNAudioStreamAnalyzer(format: format), observer = ClassifierObserver(acc: tracker.acc)
         try analyzer.add(SNClassifySoundRequest(classifierIdentifier: .version1), withObserver: observer)
         let queue = DispatchQueue(label: "test")
-        let tap = SleepTracker.makeTap(acc: tracker.acc, queue: queue, analyzer: analyzer, sampleRate: rate)
+        let tap = SleepTracker.makeTap(acc: tracker.acc, recorder: tracker.recorder, queue: queue, analyzer: analyzer, sampleRate: rate)
         let gain = Float(pow(10, db / 20))
         for start in stride(from: 0, to: sound.count, by: 8192) {
             let part = sound[start..<min(start + 8192, sound.count)]
@@ -91,6 +91,68 @@ final class SleepTrackerTests {
         return try #require(tracker.session?.minutes.last)
     }
 
+    // MARK: Recorded sounds
+
+    /// Nothing is ever recorded unless it was turned on for that night, and the next night it's off again.
+    @Test func soundIsRecordedOnlyOnANightItWasTurnedOnFor() async throws {
+        try? FileManager.default.removeItem(at: SleepClips.folder)
+        tracker.begin(plan: nil)
+        _ = try minute(of: Sound.snoring(), db: 0)
+        await tracker.stop()
+        #expect(files().isEmpty)
+
+        tracker.begin(plan: nil, recording: true)
+        let night = try #require(tracker.session?.id)
+        #expect(tracker.isRecording)
+        let heard = try minute(of: Sound.rustling() + Sound.snoring(), db: 0)
+        #expect(heard.snoring)                  // recording doesn't change what's tracked
+        await tracker.stop()
+        #expect(!tracker.isRecording && !tracker.recorder.failed)
+        #expect(!SleepClips.clips(of: night).isEmpty)
+        #expect(model.clips[night] == SleepClips.clips(of: night))
+
+        let recorded = files().count
+        tracker.begin(plan: nil)
+        _ = try minute(of: Sound.snoring(), db: 0)
+        await finish()
+        #expect(files().count <= recorded)
+    }
+
+    @Test func aRecordedSnoreCanBePlayedAndNamed() async throws {
+        let night = SleepSession(start: .now, smartWakeTarget: nil, smartWakeWindow: 0)
+        model.state.sleepSessions = [night]
+        try SleepClips.save(.init(start: .now, sound: Sound.snoring()), rate: Sound.rate, night: night.id)
+        let clip = try #require(SleepClips.clips(of: night.id).first)
+        #expect(abs(clip.start.timeIntervalSinceNow) < 5)
+        #expect(abs(try AVAudioPlayer(contentsOf: clip.url).duration - 16) < 0.2)
+        #expect(try Data(contentsOf: clip.url).count < 60_000 + 16 * 7000)
+        #expect(await SleepClips.sound(in: clip).contains("snoring"))
+        #expect(try SleepClips.folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        // The unprotected draft is gone.
+        #expect(try FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path).allSatisfy { !$0.hasSuffix(".m4a") })
+
+        // Silence has no name.
+        try SleepClips.save(.init(start: .now + 60, sound: [Float](repeating: 0, count: 48_000 * 7)), rate: Sound.rate, night: night.id)
+        #expect(await SleepClips.sound(in: try #require(SleepClips.clips(of: night.id).last)) == "Not sure what this is")
+
+        model.deleteNight(night.id)
+        #expect(!FileManager.default.fileExists(atPath: SleepClips.folder(of: night.id).path))
+        await finish()
+    }
+
+    /// With no room left or no folder to write to, the night goes on.
+    @Test func aSoundThatCannotBeSavedDoesNotStopTheNight() async throws {
+        try? FileManager.default.removeItem(at: SleepClips.folder)
+        try Data().write(to: SleepClips.folder)         // a file where the folder should be
+        defer { try? FileManager.default.removeItem(at: SleepClips.folder) }
+        tracker.begin(plan: nil, recording: true)
+        let heard = try minute(of: Sound.snoring(), db: 0)
+        tracker.stopRecording()
+        #expect(tracker.recorder.failed)
+        #expect(heard.snoring && heard.activity > 0.15 && tracker.isRunning)
+        await finish()
+    }
+
     /// From close by to very faint. Both sounds are loud against the quiet before them, so loudness can't tell them apart.
     @Test(arguments: [0.0, -20, -40]) func snoringCountsAndRustlingDoesNot(db: Double) async throws {
         tracker.begin(plan: nil)
@@ -101,6 +163,25 @@ final class SleepTrackerTests {
         #expect(!rustle.snoring)
         #expect(rustle.activity > 0.15)
         #expect(tracker.session?.snoreEpisodes.count == 1)
+        await finish()
+    }
+
+    // MARK: Deleting recorded sounds
+
+    private func files() -> [String] { (try? FileManager.default.subpathsOfDirectory(atPath: SleepClips.folder.path)) ?? [] }
+
+    @Test func soundsAreDeletedAfterSevenDaysAndWithTheirNight() async throws {
+        let kept = UUID(), gone = UUID(), now = Date()
+        for (night, days) in [(kept, 1.0), (kept, 6.9), (kept, 7.1), (gone, 1)] {
+            let folder = SleepClips.folder(of: night), start = now - days * 86_400
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data([1]).write(to: folder.appending(path: "\(Int(start.timeIntervalSince1970 * 1000)).m4a"))
+        }
+        SleepClips.prune(nights: [kept], now: now)
+        #expect(SleepClips.clips(of: kept).count == 2)
+        #expect(!FileManager.default.fileExists(atPath: SleepClips.folder(of: gone).path))
+        SleepClips.prune(nights: [kept], now: now + 8 * 86_400)
+        #expect(files().isEmpty)
         await finish()
     }
 }

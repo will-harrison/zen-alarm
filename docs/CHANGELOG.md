@@ -8,6 +8,11 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- iOS: Record loud moments, off by default and for one night at a time, saves short sounds that
+  play from the graph. They stay on the device for 7 days. ([#37](https://github.com/will-harrison/zen-alarm/pull/37), [D71](decisions/README.md#d71))
+
+## 1.0 (151), December 31, 2026
+
 - iOS: a night is saved when it starts and every 5 minutes, so one the app never got to stop isn't
   lost. It was only saved on "I'm awake: stop tracking". ([#36](https://github.com/will-harrison/zen-alarm/pull/36), [D48](decisions/README.md#d48))
 - iOS: the app asks for the `processing` background mode, because since iOS 18 Apple's sound

@@ -8,6 +8,8 @@ struct SleepView: View {
     @State private var picked: UUID??
     /// The night on screen. Nil is the newest.
     @State private var shown: UUID?
+    /// For one night only, so it's never saved.
+    @State private var recordTonight = false
 
     private func time(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
 
@@ -26,6 +28,17 @@ struct SleepView: View {
                                 NightGraph(night: s)
                                 Text(monoNumbers: NightCard.snoring(s), style: .footnote).font(.zen(.footnote))
                             }
+                        }
+                        if tracker.isRecording {
+                            Label {
+                                Text(monoNumbers: "Recording loud moments, \(model.clips[s.id]?.count ?? 0) so far", style: .subheadline).font(.zen(.subheadline))
+                            } icon: {
+                                Image(systemName: "record.circle").foregroundStyle(ZenStyle.stopColor)
+                            }
+                            if tracker.recorder.failed {
+                                Text("Some sounds couldn't be saved. Tracking and your alarms go on as usual.").font(.zen(.footnote))
+                            }
+                            Button("Stop recording, keep tracking") { tracker.stopRecording() }
                         }
                         Button("I'm awake: stop tracking", role: .destructive) { Task { await tracker.stop() } }
                     }
@@ -55,8 +68,18 @@ struct SleepView: View {
                                  style: .footnote)
                                 .font(.zen(.footnote)).foregroundStyle(.secondary)
                         }
+                        Toggle(isOn: $recordTonight) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Record loud moments tonight").font(.zen(.body))
+                                Text(monoNumbers: "Short sounds to play back from the graph. They stay on this device and are deleted after 7 days. Anyone in the room can be recorded, so tell them.", style: .footnote)
+                                    .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            }
+                        }
                         Button {
-                            Task { await tracker.start(plan: plan) }
+                            Task {
+                                await tracker.start(plan: plan, recording: recordTonight)
+                                recordTonight = false
+                            }
                         } label: {
                             Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).foregroundStyle(.white).frame(maxWidth: .infinity)
                         }
@@ -73,6 +96,11 @@ struct SleepView: View {
                 if let newest = week.last {
                     Section(header: ZenHeader("Last 7 days")) {
                         NightPager(nights: week, shown: $shown)
+                        if let clips = model.clips[shown ?? newest.id] {
+                            NavigationLink { ClipList(night: shown ?? newest.id) } label: {
+                                Text(monoNumbers: "Recorded sounds (\(clips.count))", style: .subheadline).font(.zen(.subheadline))
+                            }
+                        }
                         DisclosureGroup("What does this graph mean?") {
                             NightExplainer(night: week.first { $0.id == shown } ?? newest)
                         }

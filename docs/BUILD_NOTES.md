@@ -6,6 +6,10 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New, and off until you turn it on: Record loud moments tonight, above Start sleep. Short sounds of loud moments show as play buttons on the graph, with a guess at what they are. They stay on your phone, are deleted after 7 days, and it's off again the next night. It can record anyone in the room, so tell them.
+
+## 1.0 (151), December 31, 2026
+
 - Fixed: a night you never stopped was lost if iOS closed the app, for example for an update. Nights are now saved every 5 minutes as they go. Nights that are already gone can't be brought back.
 - Snoring may have shown 0 because iOS stops the sound detector when the phone is locked. This build asks iOS to keep it running.
 - Each night now says how close anything came to snoring, and for how long it wasn't checked.

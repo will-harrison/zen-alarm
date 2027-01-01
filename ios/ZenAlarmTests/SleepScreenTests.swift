@@ -79,3 +79,17 @@ struct SleepScreenTests {
         #expect(text.contains("What stays on your device"), "\(text.prefix(300))")
     }
 }
+
+extension SleepScreenTests {
+    /// A play button where each sound was, and the night's numbers stay readable.
+    @Test func recordedSoundsAreOnTheGraph() throws {
+        let s = night(daysAgo: 0, start: 1, hours: 6.2)
+        let clips = [20.0, 95, 190, 285].compactMap { minute in
+            SleepClip(url: URL(filePath: "/none/\(Int((s.start.timeIntervalSince1970 + minute * 60) * 1000)).m4a"))
+        }
+        #expect(clips.map { $0.start.timeIntervalSince(s.start) / 60 } == [20, 95, 190, 285])
+        #expect(SleepClip(url: URL(filePath: "/none/notes.m4a")) == nil)
+        let text = try read(NightCard(night: s, clips: clips), "Night with sounds")
+        #expect(text.contains("High 100%") && text.contains("2 AM"), "\(text)")
+    }
+}

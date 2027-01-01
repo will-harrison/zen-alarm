@@ -30,6 +30,21 @@ struct NightGraph: View {
     var moment: Date?
     /// Room above the graph for the example's time.
     @ScaledMetric(relativeTo: .caption2) var momentHeight = 14.0
+    /// Sounds recorded that night. A tap on the graph plays the nearest.
+    var clips: [SleepClip] = []
+    private var player: ClipPlayer { .shared }
+
+    private func play(near time: Date?) {
+        guard let time, let clip = clips.min(by: { abs($0.start.timeIntervalSince(time)) < abs($1.start.timeIntervalSince(time)) }),
+              abs(clip.start.timeIntervalSince(time)) < night.duration * 0.06 else { return }
+        player.toggle(clip)
+    }
+
+    init(night: SleepSession, moment: Date? = nil, clips: [SleepClip] = []) {
+        self.night = night
+        self.moment = moment
+        self.clips = clips
+    }
 
     private var times: (marks: [Date], onTheHour: Bool) {
         let midnight = Calendar.current.startOfDay(for: night.start)
@@ -48,6 +63,13 @@ struct NightGraph: View {
                     RectangleMark(xStart: .value("From", minute.start), xEnd: .value("To", minute.start.addingTimeInterval(60)),
                                   yStart: .value("None", 0), yEnd: .value("Noise", max(minute.activity, 0.01)))
                         .foregroundStyle(minute.snoring ? ZenStyle.snoozeColor : ZenStyle.tint)
+                }
+                ForEach(clips) { clip in
+                    PointMark(x: .value("Sound", clip.start), y: .value("Top", 0.9))
+                        .symbol {
+                            Image(systemName: player.playing == clip.url ? "stop.circle.fill" : "play.circle.fill")
+                                .font(.zen(.footnote)).foregroundStyle(player.playing == clip.url ? ZenStyle.stopColor : ZenStyle.success)
+                        }
                 }
                 if let moment {
                     RuleMark(x: .value("Good moment", moment))
@@ -76,6 +98,16 @@ struct NightGraph: View {
                     AxisValueLabel { axisLabel(["Low 0%", "Mid 50%", "High 100%"][value.index]) }
                 }
             }
+            .chartOverlay { chart in
+                if !clips.isEmpty {
+                    GeometryReader { space in
+                        Color.clear.contentShape(Rectangle()).onTapGesture { point in
+                            guard let plot = chart.plotFrame else { return }
+                            play(near: chart.value(atX: point.x - space[plot].minX))
+                        }
+                    }
+                }
+            }
             .frame(height: 120)
             .padding(.top, moment == nil ? 0 : momentHeight)
             .accessibilityElement(children: .ignore)
@@ -88,6 +120,7 @@ struct NightGraph: View {
 /// One night: when, how noisy, and how sure it is about the snoring.
 struct NightCard: View {
     let night: SleepSession
+    var clips: [SleepClip] = []
 
     /// Says how far "0 episodes" can be trusted.
     static func snoring(_ night: SleepSession) -> String {
@@ -107,7 +140,7 @@ struct NightCard: View {
                 Spacer()
                 Text(length(night.duration)).font(.zenMono(.subheadline)).foregroundStyle(.secondary)
             }
-            NightGraph(night: night)
+            NightGraph(night: night, clips: clips)
             Text(monoNumbers: Self.snoring(night) + (night.wokeAt.map { " · smart wake at \(clock($0))" } ?? ""), style: .footnote)
                 .font(.zen(.footnote)).foregroundStyle(.secondary)
             if night.end == nil {
@@ -115,6 +148,53 @@ struct NightCard: View {
                     .font(.zen(.footnote)).foregroundStyle(.secondary)
             }
         }
+    }
+}
+
+/// The sounds recorded on one night, to play or delete.
+struct ClipList: View {
+    let night: UUID
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let clips = model.clips[night] ?? []
+        List {
+            Section {
+                ForEach(clips) { ClipRow(clip: $0) }
+                    .onDelete { model.deleteClips($0.map { clips[$0] }) }
+            } footer: {
+                Text(monoNumbers: "Kept only on this device, and deleted after 7 days. Anyone in the room can be heard.", style: .footnote).font(.zen(.footnote))
+            }
+            if !clips.isEmpty {
+                Button("Delete all sounds from this night", role: .destructive) { model.deleteClips(clips) }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(ZenStyle.background)
+        .navigationTitle("Recorded sounds").navigationBarTitleDisplayMode(.inline)
+        .onDisappear { ClipPlayer.shared.stop() }
+    }
+}
+
+private struct ClipRow: View {
+    let clip: SleepClip
+    @State private var sound: String?
+
+    var body: some View {
+        let playing = ClipPlayer.shared.playing == clip.url
+        Button { ClipPlayer.shared.toggle(clip) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: playing ? "stop.circle.fill" : "play.circle.fill")
+                    .font(.zen(.title2)).foregroundStyle(playing ? ZenStyle.stopColor : ZenStyle.success)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(clip.start.formatted(date: .omitted, time: .standard)).font(.zenMono(.body))
+                    Text(monoNumbers: sound ?? "Listening…", style: .footnote).font(.zen(.footnote)).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .foregroundStyle(ZenStyle.text)
+        .accessibilityHint(playing ? "Stops it" : "Plays it")
+        .task { sound = await SleepClips.sound(in: clip) }
     }
 }
 
@@ -135,6 +215,7 @@ struct NightPager: View {
     /// Oldest first.
     let nights: [SleepSession]
     @Binding var shown: UUID?
+    @Environment(AppModel.self) private var model
 
     private var index: Int { nights.firstIndex { $0.id == shown } ?? nights.count - 1 }
 
@@ -157,7 +238,7 @@ struct NightPager: View {
             }
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(nights) { NightCard(night: $0).containerRelativeFrame(.horizontal) }
+                    ForEach(nights) { NightCard(night: $0, clips: model.clips[$0.id] ?? []).containerRelativeFrame(.horizontal) }
                 }
                 .scrollTargetLayout()
             }
@@ -277,7 +358,7 @@ struct NightExplainer: View {
         VStack(alignment: .leading, spacing: 14) {
             part("The bars", "Each bar is one minute. Its height is how much of that minute was clearly louder than your quiet room: Low is none of it, High is all of it.")
             part("The peaks", "Any noise makes a peak: turning over, rustling sheets, talking, snoring, a door, or someone else in the room.")
-            part("Snoring or rustling", "Apple builds a sound detector into iOS. It runs on this device and knows sounds by what they are, not by how loud they are. ZenAlarm uses it only for snoring and breathing, and no sound is recorded. When it's more than \(percent(SleepMinute.snoreCutoff)) sure it hears snoring, that minute turns orange. Rustling can be just as loud and stays the other color. Snoring less than 2 minutes apart is one episode.")
+            part("Snoring or rustling", "Apple builds a sound detector into iOS. It runs on this device and knows sounds by what they are, not by how loud they are. ZenAlarm uses it for snoring and breathing, and to name sounds you recorded. When it's more than \(percent(SleepMinute.snoreCutoff)) sure it hears snoring, that minute turns orange. Rustling can be just as loud and stays the other color. Snoring less than 2 minutes apart is one episode.")
             part("Is 0 episodes right?", "Closest match is how sure the detector was at its surest. Not checked is time it gave no answer, so snoring then is missed. To test it, tap Start sleep, lock this device and play a snoring video next to it on another one for 2 minutes. Then look for an orange bar.")
             part("A good time to wake up", "Waking up tends to be easier when you're already sleeping lightly, and then you move more. So smart wake waits for 2 minutes at least twice as noisy as your usual minute in the hour before, and above \(percent(SmartWake.leastNoise)).")
             if let example { NightGraph(night: night, moment: example.at) }

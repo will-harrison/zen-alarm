@@ -201,6 +201,13 @@ The rest of this section is iOS only for now.
 - **Bedtime to wake-up** has a row for each of those days and the average time in each zone. The zones
   come from sound: **quiet** (up to 5% noise), **stirring** (up to 15%) and **restless**. They are never
   called sleep stages. Nights under an hour aren't counted.
+- **Record loud moments tonight** is off, and goes off again after every night. Its text says that anyone in the
+  room can be recorded. While it's on, the Sleep screen says so, counts the sounds and can stop the recording alone.
+  - A sound starts when the room is over 5 times its quiet level, with 2 seconds from before. It ends after 4 quiet
+    seconds or 20 in all. At most one every 2 minutes and 240 a night.
+  - Each is a play button on the graph, and is listed with the detector's best guess if that is over 60% sure.
+  - They stay on the device, out of backups and Report back. They're deleted after 7 days, with their night, or by hand.
+  - Tracking, smart wake and alarms go on as usual if a sound can't be saved.
 - **All saved nights** lists every night that's kept. Swiping one left offers Delete.
 
 ## 12. World clock
