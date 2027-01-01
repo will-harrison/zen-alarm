@@ -47,6 +47,15 @@ struct TimerButtonTests {
         }
     }
 
+    /// The Lock Screen's Cancel. Left in the list, it would count down to a ring that never comes.
+    @Test func cancelledOnTheLockScreenItsGoneFromTheAppToo() async throws {
+        try await withTimer { id in
+            _ = try await CancelSnoozeIntent(alarmID: id.uuidString).perform()
+            #expect(try osState(id) == nil)
+            #expect(model.state.activeTimers.isEmpty)
+        }
+    }
+
     /// iOS has no such timer, so it refuses. The app mustn't say that it's running.
     @Test func aRefusedResumeStaysPausedAndSaysSo() async throws {
         try await withTimer { id in

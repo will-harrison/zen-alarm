@@ -458,7 +458,10 @@ final class AppModel {
         load()
         switch action {
         case .cancelSnooze(let id):
-            if let uuid = UUID(uuidString: id) { state.snoozes.removeAll { $0.osID == uuid } }
+            if let uuid = UUID(uuidString: id) {
+                state.snoozes.removeAll { $0.osID == uuid }
+                state.activeTimers.removeAll { AlarmScheduler.osID($0) == uuid }     // a timer's Cancel is the same button
+            }
         case .imUp(let id):
             if let uuid = UUID(uuidString: id) { quiet(uuid, now: Date()) }
         }

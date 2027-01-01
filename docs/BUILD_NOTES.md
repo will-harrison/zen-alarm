@@ -8,6 +8,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Fixed: an alarm you turned off right after turning it on could still ring. Opening the app could also say that something went wrong when nothing had.
 
+- Fixed: a timer you cancel on the Lock Screen no longer keeps running in the app.
 
 
 
