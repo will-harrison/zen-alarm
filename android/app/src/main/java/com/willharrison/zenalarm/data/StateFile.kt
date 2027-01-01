@@ -18,6 +18,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.util.UUID
 
 data class Snooze(val key: String, val label: String, val until: Instant)
@@ -37,11 +38,12 @@ data class AppState(
     /** Something in the saved file couldn't be read; the app says so until it's dismissed. */
     val unreadable: Boolean = false,
 ) {
-    /** "I'm up": the set's snoozes end, and its other alarms are silenced. */
-    fun imUp(setId: UUID, now: Instant) = copy(
-        alarms = WakeSet.imUp(setId, alarms, now),
-        snoozes = snoozes.filterNot { s -> alarms.any { it.wakeSetId == setId && s.key == "alarm|${it.id}" } },
-    )
+    fun isSnoozed(setId: UUID) = snoozes.any { it.isIn(setId) }
+
+    /** "I'm awake": the set's snoozes end, and its other alarms are silenced. */
+    fun imUp(setId: UUID, now: Instant, zone: ZoneId) = copy(alarms = WakeSet.imUp(setId, alarms, now, zone), snoozes = snoozes.filterNot { it.isIn(setId) })
+
+    private fun Snooze.isIn(setId: UUID) = alarms.any { it.wakeSetId == setId && key == "alarm|${it.id}" }
 }
 
 /**

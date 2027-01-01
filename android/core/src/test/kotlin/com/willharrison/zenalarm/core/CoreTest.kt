@@ -71,7 +71,7 @@ class CoreTest {
         val a2 = a1.copy(id = UUID.randomUUID(), time = ClockTime(6, 40, Meridiem.AM))
         val other = AlarmSpec(time = ClockTime(6, 45, Meridiem.AM), rule = RepeatRule.Weekly(RepeatRule.EVERY_DAY))
         val stoppedAt = at(2026, 12, 11, 6, 31)
-        val after = WakeSet.afterStop(a1, listOf(a1, a2, other), stoppedAt)
+        val after = WakeSet.afterStop(a1, listOf(a1, a2, other), stoppedAt, zone)
         assertEquals(at(2026, 12, 12, 6, 40), Planner.nextRing(after[1], stoppedAt, zone)!!.toInstant())
         assertEquals(at(2026, 12, 11, 6, 45), Planner.nextRing(after[2], stoppedAt, zone)!!.toInstant())
     }
@@ -86,8 +86,8 @@ class CoreTest {
         val aged = AlarmList.ageOut(listOf(old, pinned, recent, active), now, zone)
         assertEquals(setOf(pinned.id, recent.id, active.id), aged.map { it.id }.toSet())
         val g = AlarmList.groups(aged, emptyMap(), now, zone)
-        assertEquals(listOf(active.id), g.other.map { it.id })
-        assertEquals(listOf(pinned.id, recent.id), g.recent.map { it.id })
+        assertEquals(listOf(listOf(active.id)), g.active.map { s -> s.alarms.map { it.id } })
+        assertEquals(listOf(pinned.id), g.recent.map { it.id })
     }
 
     @Test fun timerDedupe() {
@@ -180,25 +180,6 @@ class CoreTest {
     private fun alarm(h: Int, m: Int = 0, days: Set<DayOfWeek> = RepeatRule.WEEKDAYS, set: UUID? = null, enabled: Boolean = true) =
         AlarmSpec(time = ClockTime.of24(h, m), rule = RepeatRule.Weekly(days), wakeSetId = set, enabled = enabled, lastUsed = start)
 
-    @Test fun groupsBySetThenRepeatDaysThenTime() {
-        val now = at(2026, 12, 23, 20)
-        val late = alarm(7, set = work)
-        val early = alarm(6, 30, set = work)
-        val weekend = alarm(5, days = RepeatRule.WEEKENDS, set = work)
-        val run = alarm(5, 30, RepeatRule.EVERY_DAY, gym)
-        val once = alarm(4).copy(rule = RepeatRule.Once(LocalDate.of(2026, 12, 26)))
-        val loose = alarm(9)
-        val off = alarm(3, set = gym, enabled = false)
-        val g = AlarmList.groups(listOf(once, weekend, loose, late, off, run, early), mapOf(work to "Work", gym to "gym"), now, zone)
-        assertEquals(listOf("gym", "Work"), g.sets.map { it.name })
-        assertEquals(listOf(listOf(run.id), listOf(early.id, late.id, weekend.id)), g.sets.map { s -> s.alarms.map { it.id } })
-        assertEquals(listOf(loose.id, once.id), g.other.map { it.id })
-        assertEquals(listOf(off.id), g.recent.map { it.id })
-        assertEquals(at(2026, 12, 24, 5, 30), g.next)
-        assertEquals("5:30 AM tomorrow", Format.timeAndDay(g.next!!, now, zone))
-        assertNull(AlarmList.groups(emptyList(), emptyMap(), now, zone).next)
-    }
-
     @Test fun wakeSetNames() {
         val other = UUID.randomUUID()
         val alarms = listOf(alarm(6, 40, set = work), alarm(6, 30, set = work), alarm(6, 30, set = other))
@@ -271,5 +252,13 @@ class CoreTest {
         assertEquals(at(2027, 3, 11, 6), TimerEnd.endDate(six, now, zone, today))
         assertEquals(at(2027, 3, 10, 10), TimerEnd.endDate(ten, now, zone, LocalDate.of(2027, 3, 1)))
         assertEquals(at(2027, 3, 17, 6), TimerEnd.endDate(six, now, zone, LocalDate.of(2027, 3, 17)))
+    }
+
+    /** Silenced with its set, a one-time alarm isn't over until its time has passed. */
+    @Test fun aSilencedOneTimeAlarmTurnsOffOnlyAfterItsTime() {
+        val now = at(2026, 12, 23, 22)
+        val once = alarm(6, 30, set = work).copy(rule = RepeatRule.Once(LocalDate.of(2026, 12, 24)), silencedThrough = at(2026, 12, 24, 10), lastUsed = now)
+        assertEquals(listOf(once), AlarmList.ageOut(listOf(once), now, zone))
+        assertFalse(AlarmList.ageOut(listOf(once), at(2026, 12, 24, 7), zone).single().enabled)
     }
 }

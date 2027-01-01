@@ -33,11 +33,12 @@ final class FumbleUITests: XCTestCase {
         XCTAssertTrue(element.exists, "\(element) isn't in \(app.debugDescription)")
     }
 
-    /// A daily alarm at an hour no other test uses, so its row is easy to find.
-    private func addAlarm(hour: Int, set: String? = nil) {
+    /// A daily alarm at a time no other test uses, so its row is easy to find.
+    private func addAlarm(hour: Int, minute: Int = 0, _ meridiem: String = "AM", set: String? = nil) {
         app.buttons["New alarm"].tap()
         app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "\(hour)")
-        app.buttons["AM"].firstMatch.tap()
+        if minute > 0 { app.pickerWheels.element(boundBy: 1).adjust(toPickerWheelValue: String(format: "%02d", minute)) }
+        app.buttons[meridiem].firstMatch.tap()
         for _ in 0..<4 where !app.buttons["Every day"].isHittable { app.swipeUp() }
         app.buttons["Every day"].tap()
         if let set {
@@ -102,27 +103,35 @@ final class FumbleUITests: XCTestCase {
         reveal(on)
     }
 
-    func test3ImUpCanBeUndoneAndTheSetCanRingAgain() {
+    /// Section 8: a switch on the set, from an hour before its first alarm.
+    func test3ImAwakeIsASwitchThatCanBeTakenBack() {
         launch()
-        addAlarm(hour: 8, set: "Early")
-        let header = app.staticTexts["EARLY"], silent = text(containing: "Early is silent until")
-        // "I'm up" on the same line as the name.
-        func tapUp() {
-            reveal(header)
-            app.buttons.matching(identifier: "I'm up").allElementsBoundByIndex
-                .min { abs($0.frame.midY - header.frame.midY) < abs($1.frame.midY - header.frame.midY) }!.tap()
-            XCTAssertTrue(silent.waitForExistence(timeout: 5))
+        let soon = Calendar.current.dateComponents([.hour, .minute], from: Date() + 25 * 60), hour = soon.hour!
+        addAlarm(hour: hour % 12 == 0 ? 12 : hour % 12, minute: soon.minute!, hour < 12 ? "AM" : "PM", set: "Early")
+        let label = "I'm awake"
+        let header = app.staticTexts["EARLY"], silent = text(containing: "Early is silent through"), row = text(containing: "Silenced: you're awake")
+        /// On the same line as the name.
+        func awake() -> XCUIElement {
+            app.switches.matching(identifier: label).allElementsBoundByIndex
+                .min { abs($0.frame.midY - header.frame.midY) < abs($1.frame.midY - header.frame.midY) }!
         }
-        tapUp()
-        XCTAssertTrue(text(containing: "Silenced until").exists)
-        shoot("Set silenced")
+        reveal(header)
+        XCTAssertEqual(awake().value as? String, "0")
+        shoot("\(label), off")
+        awake().switches.firstMatch.tap(toShow: silent)
+        XCTAssertTrue(row.exists)
+        XCTAssertEqual(awake().value as? String, "1")
+        shoot("\(label), on")
         app.buttons["Undo"].tap()
-        XCTAssertTrue(text(containing: "Silenced until").waitForNonExistence(timeout: 5))
-        // The way back is on the set itself too, so it's there after Undo is closed.
-        tapUp()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(awake().value as? String, "0")
+
+        // The switch is its own way back, so it's there after Undo is closed.
+        awake().switches.firstMatch.tap(toShow: silent)
         app.buttons["Close"].firstMatch.tap()
-        app.buttons["Ring again"].firstMatch.tap()
-        XCTAssertTrue(text(containing: "Silenced until").waitForNonExistence(timeout: 5))
+        awake().switches.firstMatch.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(awake().value as? String, "0")
     }
 
     func test4AnEditThatTakesARingAwaySaysSo() {

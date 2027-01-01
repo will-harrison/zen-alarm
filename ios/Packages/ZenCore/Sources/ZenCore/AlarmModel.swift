@@ -74,7 +74,7 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var sound: String
     public var pinned: Bool
     public var lastUsed: Date
-    /// Rings at or before this moment are silenced ("I'm up" in a wake-up set).
+    /// Rings at or before this moment are silenced ("I'm awake" in a wake-up set).
     public var silencedThrough: Date?
     /// Minutes before the first alarm of its set (or before this one) that smart wake may ring. Nil is off.
     /// Shared by a whole set. Optional, so alarms saved before it existed still load.
@@ -150,8 +150,22 @@ public enum Planner {
     public static func nextRing(of alarm: AlarmSpec, after now: Date, calendar: Calendar) -> Date? {
         guard alarm.enabled else { return nil }
         if case .once = alarm.rule { return occurrences(of: alarm, after: now, calendar: calendar).first }
-        // Look far enough ahead to get past long skip ranges.
-        return occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 400).first
+        // Look far enough ahead to get past long skip ranges, but only when the week ahead has no ring.
+        return [7, 400].lazy.compactMap { occurrences(of: alarm, after: now, calendar: calendar, horizonDays: $0).first }.first
+    }
+
+    /// The next ring that isn't skipped, silenced or not: where the alarm stands in the day.
+    public static func nextDue(of alarm: AlarmSpec, after now: Date, calendar: Calendar) -> Date? {
+        var alarm = alarm
+        alarm.silencedThrough = nil
+        return nextRing(of: alarm, after: now, calendar: calendar)
+    }
+
+    /// True while the next time it's set for is skipped. Skips of a later day don't count: it still rings before that.
+    public static func skipsNext(_ alarm: AlarmSpec, now: Date, calendar: Calendar) -> Bool {
+        guard alarm.enabled, alarm.rule.isRepeating,
+              let next = occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 7, includeSkipped: true).first else { return false }
+        return alarm.skipDays.contains(DayKey(next, calendar: calendar))
     }
 
     public static func plan(for alarm: AlarmSpec, now: Date, calendar: Calendar) -> SchedulePlan {
@@ -202,20 +216,6 @@ public enum Planner {
 
 public enum WakeSet {
     public static let silenceWindow: TimeInterval = 4 * 3600
-
-    /// After an alarm in a wake-up set is stopped at `stoppedAt`, the ring times
-    /// of the other alarms in that set that should be silenced.
-    public static func ringsToSilence(stopped: AlarmSpec, stoppedAt: Date, all: [AlarmSpec],
-                                      calendar: Calendar) -> [(alarmID: UUID, ring: Date)] {
-        guard let set = stopped.wakeSetID else { return [] }
-        let end = stoppedAt.addingTimeInterval(silenceWindow)
-        return all.filter { $0.wakeSetID == set && $0.enabled && $0.id != stopped.id }
-            .flatMap { alarm in
-                Planner.occurrences(of: alarm, after: stoppedAt, calendar: calendar, horizonDays: 1)
-                    .filter { $0 <= end }
-                    .map { (alarm.id, $0) }
-            }
-    }
 }
 
 extension WakeSet {
@@ -262,10 +262,37 @@ extension WakeSet {
         }
     }
 
-    /// "I'm up": silence every alarm in the set for the next 4 hours.
-    public static func imUp(setID: UUID, alarms: inout [AlarmSpec], now: Date) {
-        for i in alarms.indices where alarms[i].wakeSetID == setID {
-            alarms[i].silencedThrough = now.addingTimeInterval(silenceWindow)
+    /// "I'm awake": silences the set's alarms through its last one in the next 4 hours, and no further,
+    /// so it ends by itself. Returns that last ring, or nil when there was nothing left to silence.
+    /// `stopped` is the alarm that was just stopped: moved to a later time while it rang, it still rings.
+    @discardableResult
+    public static func imUp(setID: UUID, alarms: inout [AlarmSpec], now: Date, calendar: Calendar, stopped: UUID? = nil) -> Date? {
+        let others = alarms.indices.filter { alarms[$0].wakeSetID == setID && alarms[$0].enabled && alarms[$0].id != stopped }
+        let last = rings(others.map { alarms[$0] }, after: now, through: now + silenceWindow, calendar: calendar).max()
+        for i in others { alarms[i].silencedThrough = last }
+        return last
+    }
+
+    /// Whether to offer "I'm awake": from an hour before the set's first alarm until its last.
+    /// A snoozed alarm of the set is its next alarm. Not while its next alarm is skipped.
+    public static func canBeAwake(setID: UUID, alarms: [AlarmSpec], snoozed: Bool, now: Date, calendar: Calendar) -> Bool {
+        if snoozed { return true }
+        let set = alarms.filter { $0.wakeSetID == setID }, active = set.filter(\.enabled)
+        guard let next = active.compactMap({ Planner.nextDue(of: $0, after: now, calendar: calendar) }).min() else { return false }
+        let skips = active.flatMap { Planner.occurrences(of: $0, after: now, calendar: calendar, horizonDays: 7, includeSkipped: true).prefix(1) }
+        if skips.contains(where: { $0 < next }) { return false }
+        if next <= now + 3600 { return true }
+        // Between its first and last. A one-time alarm is turned off once it has rung.
+        return rings(set.filter { $0.enabled || !$0.rule.isRepeating }, after: now - silenceWindow, through: now, calendar: calendar)
+            .contains { next <= $0 + silenceWindow }
+    }
+
+    /// Every ring that isn't skipped, silenced or not.
+    private static func rings(_ alarms: [AlarmSpec], after start: Date, through end: Date, calendar: Calendar) -> [Date] {
+        alarms.flatMap { alarm in
+            var alarm = alarm
+            alarm.silencedThrough = nil
+            return Planner.occurrences(of: alarm, after: start, calendar: calendar, horizonDays: 1).filter { $0 <= end }
         }
     }
 }

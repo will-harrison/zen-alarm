@@ -88,7 +88,7 @@ class RingService : Service() {
             if (r.kind == RingKind.ALARM) {
                 val id = UUID.fromString(r.key.removePrefix("alarm|"))
                 alarms.firstOrNull { it.id == id }?.let { stopped ->
-                    alarms = WakeSet.afterStop(stopped, alarms, now)        // "stop one = I'm up"
+                    alarms = WakeSet.afterStop(stopped, alarms, now, Repository.zone)        // "stop one = I'm awake"
                         .map { if (it.id == id) it.copy(lastUsed = now) else it }
                 }
             }

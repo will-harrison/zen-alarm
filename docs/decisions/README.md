@@ -13,6 +13,52 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D84
+**Recent shows identical alarms once and deletes none** · 2026-12-31
+
+- **Why:** the same alarm set three times was three rows. An off alarm is the same as another when everything that
+  can be set is the same, so nothing that differs is ever hidden.
+- **Turned down:** deleting the copies, because tidying a list is no reason to lose a saved alarm. Merging all alarms
+  at one time into a row, because Zen or a label is often why there are two. Pinned alarms on top: pinning keeps an alarm,
+  and the one used last is the one most likely wanted.
+- **Limit:** a copy comes back into view when the row it was behind is edited.
+
+### D83
+**Alarms are listed by what rings next** · 2026-12-31
+
+Replaces the order by set name, repeat days and time.
+- **Why:** the first thing to know is what rings next. A skipped alarm at the top reads as one that will ring.
+- **Turned down:** moving a set down when "I'm awake" is turned on, like a skip. The switch that takes it back would
+  leave from under the finger. All alarms with no set in one group, because one of them would then pull the rest up.
+- **Limit:** rows change place during the morning, as alarms ring.
+
+### D82
+**"I'm up" shows from an hour before a set's first alarm until its last** · 2026-12-31
+
+- **Why:** earlier, the likely reason to tap it is a mistake in the night. After the last alarm there is nothing left to quiet.
+- **Turned down:** showing it greyed out the rest of the day, which is one more thing on a crowded screen.
+- **Limit:** someone who is up more than an hour early has to wait, or turn on Skip today before 4 AM.
+
+### D81
+**"I'm up" is a switch that lasts until the set's last alarm** · 2026-12-31
+
+It takes the place of two buttons, "I'm up" and Ring again.
+- **Why:** a button that turned into another button hid whether the set was on or silenced. People also go back to
+  sleep, so off has to bring back everything it took, a snooze included.
+- **Why it ends at the last alarm:** the flat 4 hours outlived the alarms it was for. It still never reaches further than 4 hours.
+- **Turned down:** keeping the switch on until it's turned off, which would silence the next day.
+- **Limit:** with a wake-up set spread over more than 4 hours, its later alarms count as another wake-up, as before.
+
+### D80
+**One tap on a switch skips tomorrow** · 2026-12-31
+
+Changes [D40](#d40), which had no single tap skip anything.
+- **Why:** skipping everything is the common case, and a switch shows at a glance whether tomorrow is skipped. Since
+  [D44](#d44) one tap acts everywhere else too, then says what's off with Undo. This does the same.
+- **Turned down:** a switch that opens the list, because then it isn't on after it's tapped. Dropping the list, which is
+  the only quick way to skip one set and not another.
+- **Limit:** a stray tap can skip a morning. The line with Undo, the dimmed alarms and the Next line all say so.
+
 ### D51
 **The app shows its own copy of the privacy policy** · 2026-12-31
 
