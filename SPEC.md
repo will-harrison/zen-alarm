@@ -18,19 +18,22 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 2. Setting a time: the app never guesses AM/PM
 
+- An alarm's edit screen asks for its time, then its label, then its repeat.
 - The 12-hour picker has an AM/PM control that starts **empty**. You can't save
   until you tap AM or PM. Scrolling the hour never changes AM/PM.
+- A new alarm opens on the next full hour: at 6:14 it says 7:00. AM/PM stays empty. It rings at the
+  start of the minute. The timer form and the bedtime reminder keep their own start.
 - Under the picker, a plain-language line confirms the result:
   `Rings Tue, Dec 15 at 3:00 AM`, with `in 6 h 12 m` on the next line.
-- A one-time alarm can be set for any date, not just the next 24 hours.
 
 ## 3. Repeat
 
-- One-tap choices in two rows: **None, Once, Custom**, then **Weekdays,
-  Weekends, Every day**.
-  - **None** rings the next time that hour comes around, then turns off.
-  - **Once** rings on a date you pick. **Custom** has a toggle for each day.
+- One-tap choices in two rows: **None, Custom**, then **Weekdays, Weekends, Every day**.
+  - **None** rings the next time that hour comes around, then turns off. **Custom** has a toggle for each day.
+- Setting an alarm for a later date is gone. One saved with a date still rings on it, and its
+  edit screen still shows the date.
 - The summary uses the preset's name. You never tap five days to get "Weekdays".
+- New alarms start with None.
 
 ## 4. Skipping days (holidays, days off)
 
@@ -74,29 +77,35 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   - Alarms at the same time sit together, whatever else differs, where the last used of them is.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). The list says how to pin. Setting a new alarm is as fast as finding an old one.
+- Pinning is done in the list, not on the edit screen. Editing a pinned alarm keeps it pinned.
 
 ## 6. Snooze
 
-- Snooze is a switch on each alarm, **off for new alarms**. Turned on, it starts
-  at 10 minutes and can be 1 to 60. Alarms saved before this keep their snooze.
+- Snooze is a switch on each alarm, **off for new alarms**. Turned on, it can be 1 to 60 minutes,
+  picked from a menu. Alarms saved before this keep their snooze.
+- **It starts at 10 minutes, or at your usual**: the length that at least two of the last three alarms
+  you used have, among those with a snooze. The app reads that from the alarms and keeps nothing else about it.
 - A snoozed alarm is always visible: in-app banner `Snoozed · rings 7:19 AM
   [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
   same button. Snoozing by accident is undoable. For an alarm in a wake-up set the Live
   Activity has "I'm awake" as well (section 8), above Cancel snooze.
+- **Timers have no snooze.** One that was set by an earlier version keeps its button until it ends.
 - iOS: while an Always-On screen is dimmed, the countdown of a snooze or a timer says when it
   rings instead (`Rings 7:19 AM`), because iOS hides a dimmed countdown's seconds.
+- If iOS isn't counting a snooze down after Snooze is tapped, the app sets a new alarm for the same time.
 
 ## 7. Stop and Snooze look the same everywhere
 
-- Alarms and timers present identical alert buttons: same position, color,
-  icon and label. Snooze: orange, `zzz` icon, "Snooze".
+- Every alarm has identical alert buttons: same position, color, icon and label. Snooze: orange,
+  `zzz` icon, "Snooze". A timer has Stop in the same place, and no Snooze.
 - Stop and Snooze are the same kind of control: two equal-size buttons, never a
   slider next to a button.
 - Android: the app draws the whole ringing screen, so this holds fully. Snooze is
-  always the orange button on the left and Stop the red button on the right.
+  always the orange button on the left and Stop the red button on the right. Without a snooze the left
+  stays empty.
 - iOS limit: since iOS 26.1 the system draws the Stop control itself (a slider on
   the Lock Screen) and apps can only style the second button. ZenAlarm can't make
-  Stop a button on iOS; it keeps Snooze identical for alarms and timers.
+  Stop a button on iOS; it keeps Snooze identical for all alarms.
 
 ## 8. Wake-up sets ("I'm awake")
 
@@ -124,6 +133,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   `Ends at 10:42 AM · 35 min`. Running timers show their end time in the list.
 - Pausing a timer moves its end time: while paused, `Ends at` keeps showing when
   it would ring if resumed now, and after resuming it stays there.
+- If iOS doesn't pause, resume or cancel a timer when asked, the app asks again, then says so. It never shows
+  a timer as running while iOS has it paused. Android's timers are the app's own, so it has no such step.
 - A timer just started stands out: it goes to the top of Running, the screen
   moves to it, and for its first minute it's highlighted and says
   `New · running`. Every timer shows a bar of the time left.
@@ -134,29 +145,41 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 - Recent timers are deduplicated by duration, label and Zen settings: one row per
   distinct timer, most recently used first, at most 6 shown.
 - Recents unused for 14 days drop off unless pinned.
-- Timers use the same alert buttons as alarms (section 7). Timer snooze is 1 min.
+- A finished timer can only be stopped. It has no snooze (section 6).
 
 ## 10. Zen progressive alarm (any time scale)
 
 Based on the Now & Zen Zen Alarm Clock: instead of one loud alarm, a chime
-strikes once, then again at shorter and shorter intervals (golden-ratio
-spacing) until it rings continuously at the end time.
+strikes once, then again at shorter and shorter intervals until it rings
+continuously at the end time.
 
-- **Build-up on a regular alarm**: e.g. ring at 7:00 with a 10-minute build-up.
+- **Build-up on a regular alarm**: e.g. ring at 7:00 with a 10-minute build-up. It always uses the
+  default steepness.
 - **Build-up on a timer**, at any time scale: 10 minutes, an hour ("leave at
   5:00"), a day or a week ("flight Friday 6 AM"). One switch on the timer form,
   off until you turn it on. Settings: start of build-up (**right away**, or a
-  chosen time before the end) and steepness (default 1/φ ≈ 0.618). Starting
+  chosen time before the end) and steepness (0.15 to 0.85, default 0.25). Starting
   right away strikes the first chime at once.
+- **A build-up is never longer than the time left.** The timer form offers only the units that fit, and no
+  unit picker when that's minutes alone. A start that no longer fits is shown and used as the most that does,
+  in its own unit or the next smaller one. What was chosen comes back if the timer gets longer. With under a
+  minute left, the build-up starts right away.
+  - An alarm that rings once works the same. A repeating one keeps the length it was given: only its
+    first build-up can be cut short.
 - Pausing a timer stops its chimes, and resuming moves them with the end time.
 - Zen used to be its own screen. Countdowns saved then are now timers with the
   same end and the same chimes.
 - Chime k rings at `end − D·rᵏ` (D = build-up length, r = steepness).
   It stops adding chimes once the gap gets shorter than max(2 s, 0.3% of D),
-  then the real alarm rings at the end. This gives about 11 chimes at any scale.
+  then the real alarm rings at the end. The default gives 5 chimes at any scale: for 10 minutes, at
+  10:00, 2:30, 0:37, 0:09 and 0:02 before the end. Under 2:51 there is room for 4, under 43 seconds for 3.
+- Alarms and recent timers saved with an earlier default follow the new one. A running timer keeps its own.
 - Delivery: while the app is running (e.g. overnight sleep tracking) it plays
   the chimes itself, through silent mode. Otherwise the chimes are
-  notifications, which are silent if the phone is muted. The end of the build-up is always a real
+  notifications, which are silent if the phone is muted. Each says when its alarm or timer rings, not when the
+  chime itself does: "Rings at 7:00 AM", with the date if that isn't the day it comes. When that time moves, is
+  paused or is turned off, the next ones follow it and those already shown go away. On Android a chime only
+  sounds. The end of the build-up is always a real
   AlarmKit / Android alarm-clock alarm, so the deadline can't be missed.
 
 ## 11. Sleep tracking + smart wake
@@ -184,6 +207,10 @@ spacing) until it rings continuously at the end time.
   before each ring, with a **Start sleep** button. The button opens the app, because
   phones only let the microphone start while the app is on screen. iOS also has a
   Start sleep action for Shortcuts, Siri and the Action button.
+  - The reminder can have a **Snooze** button too, off until it's turned on. It starts at 10 minutes or at your
+    usual, like an alarm's (section 6), but goes by reminders only. A wake-up set has one reminder, so it counts once.
+  - A snoozed reminder never comes once its alarm has rung, or when that alarm was turned off or skipped
+    since. If there's no time for another, it has no Snooze button.
 - If sleep can't start, the app says why.
 - Morning summary: time in bed, snoring episodes, activity graph.
 
@@ -303,12 +330,25 @@ must have it before its first release.
 - **Not covered:** a stray tap that nobody notices. iOS also draws Stop and Snooze on a ringing
   alarm (section 7), and the Lock Screen has no room for Undo.
 
+## 18. Nothing blocks without showing where
+
+Save, Start and Send can always be tapped. If something is missing, nothing is saved, started or sent:
+the form scrolls smoothly to the first thing in the way, where a message says what to do. iOS only for
+now; Android must have it before its first release.
+
+- This goes for every form, new ones included: an alarm (AM/PM, days, the set's name, the reminder's
+  AM/PM), a timer (AM/PM or a length) and Report back (kind, words, and why it didn't send).
+- With Reduce Motion on, it jumps there instead. VoiceOver moves to the message.
+- A text field's name stays visible once it's filled in.
+
 ## Platform limits (cannot be fixed by an app)
 
 - "Hey Siri, set an alarm" and the Health app's sleep schedule still use Apple's
   Clock.
 - Only real alarms (AlarmKit / Android alarm clock) break through silent mode
-  when the app isn't running; that's why Zen build-up chimes are notifications.
+  when the app isn't running; that's why Zen build-up chimes are notifications. iOS has no switch for
+  this: a chime that gets through silent mode would need a permission Apple gives to few apps, or the
+  app kept running all day, or a real alarm each time that rings until it's stopped (D61).
 - Alarms with skip dates or in a wake-up set are scheduled as individual dates,
   21 days ahead. The schedule refreshes every time the app opens, every time
   an alarm rings, and in background refresh. If you never open the app and no

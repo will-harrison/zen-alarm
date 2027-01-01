@@ -81,17 +81,17 @@ class SmartWakePlanTest {
         val work = alarm(7, 0, smartWake = 30).copy(bedtime = ClockTime.of24(22, 30),
             rule = RepeatRule.Weekly(setOf(DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)))      // Dec 24, Dec 25
         val noon = at(23, 12, 0)
-        val found = SmartWake.bedtimeReminders(listOf(work), noon, zone)
+        val found = SmartWake.bedtimeReminders(listOf(work), noon, zone).map { it.at }
         assertEquals(listOf(at(23, 22, 30), at(24, 22, 30), at(30, 22, 30), at(31, 22, 30)), found)
 
         // After midnight is still the night before; a passed reminder isn't sent late.
         val late = work.copy(bedtime = ClockTime.of24(0, 15))
-        assertEquals(at(25, 0, 15), SmartWake.bedtimeReminders(listOf(late), at(24, 0, 20), zone).first())
+        assertEquals(at(25, 0, 15), SmartWake.bedtimeReminders(listOf(late), at(24, 0, 20), zone).first().at)
 
         // A set shares one reminder, a skipped day has none, and it needs smart wake.
         val second = work.copy(id = UUID.randomUUID(), time = ClockTime.of24(7, 10))
-        assertEquals(found, SmartWake.bedtimeReminders(listOf(work, second), noon, zone))
-        assertEquals(found.drop(1), SmartWake.bedtimeReminders(listOf(work.copy(skipDays = setOf(LocalDate.of(2026, 12, 24)))), noon, zone))
+        assertEquals(found, SmartWake.bedtimeReminders(listOf(work, second), noon, zone).map { it.at })
+        assertEquals(found.drop(1), SmartWake.bedtimeReminders(listOf(work.copy(skipDays = setOf(LocalDate.of(2026, 12, 24)))), noon, zone).map { it.at })
         assertTrue(SmartWake.bedtimeReminders(listOf(work.copy(smartWake = null)), noon, zone).isEmpty())
     }
 }

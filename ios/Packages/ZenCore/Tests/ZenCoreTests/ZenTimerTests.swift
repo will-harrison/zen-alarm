@@ -2,6 +2,36 @@ import Foundation
 import Testing
 @testable import ZenCore
 
+struct ZenSteepnessTests {
+    private func chimes(_ length: TimeInterval) -> [TimeInterval] {
+        let end = Date(timeIntervalSince1970: 1_800_000_000)
+        return ZenCurve.chimeTimes(start: end - length, end: end).map { end.timeIntervalSince($0) }
+    }
+
+    /// Minutes, hours, days and weeks. A build-up too short for 2 seconds between them has fewer.
+    @Test(arguments: [(171, 5), (180, 5), (300, 5), (600, 5), (1800, 5), (3600, 5), (43_200, 5), (86_400, 5), (604_800, 5), (7_257_600, 5),
+                      (170, 4), (60, 4), (43, 4), (42, 3), (11, 3), (10, 2)] as [(TimeInterval, Int)])
+    func startsWithFiveChimes(length: TimeInterval, count: Int) {
+        #expect(chimes(length).count == count)
+    }
+
+    @Test func tenMinutesSoundAsDescribed() {
+        #expect(chimes(600).map { Int($0) } == [600, 150, 37, 9, 2])
+    }
+
+    @Test func theDefaultIsOnTheSliderWithRoomOnBothSides() {
+        #expect(ZenBuildUp().steepness == ZenCurve.standard)
+        #expect(ZenCurve.steepnessRange.lowerBound < ZenCurve.standard - 0.05 && ZenCurve.standard + 0.05 < ZenCurve.steepnessRange.upperBound)
+    }
+
+    /// Only the old default moves, in the form a file keeps it. A steepness someone chose stays.
+    @Test func theOldDefaultFollowsTheNewOne() throws {
+        let saved = try JSONDecoder().decode(ZenBuildUp.self, from: JSONEncoder().encode(ZenBuildUp(steepness: ZenCurve.golden)))
+        #expect(ZenCurve.current(saved.steepness) == ZenCurve.standard)
+        for chosen in [0.15, 0.40, 0.5, 0.618, 0.85] { #expect(ZenCurve.current(chosen) == chosen) }
+    }
+}
+
 /// Zen is a build-up on a timer, measured back from the timer's end.
 struct ZenTimerTests {
     let start = Date(timeIntervalSince1970: 1_800_000_000)

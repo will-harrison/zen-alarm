@@ -16,49 +16,44 @@ enum ChimeNotifications {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
     }
 
+    static func request(_ chime: ZenChime, calendar: Calendar) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = chime.title(calendar: calendar)
+        content.body = "Zen chime · " + chime.label
+        content.sound = UNNotificationSound(named: UNNotificationSoundName("zen-strike.wav"))
+        content.interruptionLevel = .active
+        let when = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: chime.at)
+        return UNNotificationRequest(identifier: prefix + "\(Int(chime.at.timeIntervalSince1970))" + suffix(chime.ring), content: content,
+                                     trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))
+    }
+
+    private static func suffix(_ ring: Date) -> String { "|\(Int(ring.timeIntervalSince1970))" }
+
+    /// A chime's notice for a ring that has passed, moved or been turned off.
+    static func isOutdated(_ identifier: String, rings: Set<Date>) -> Bool {
+        identifier.hasPrefix(prefix) && !rings.contains { identifier.hasSuffix(suffix($0)) }
+    }
+
     @MainActor
     static func sync(model: AppModel, now: Date) {
         let center = UNUserNotificationCenter.current()
-        var chimes: [(Date, String)] = []
+        let calendar = model.calendar
+        let all = ZenChime.all(alarms: model.state.alarms, timers: model.state.activeTimers, now: now, calendar: calendar)
+        let rings = Set(all.map(\.ring))
+        let chimes = all.filter { $0.at > now && $0.at.timeIntervalSince(now) < lookahead }
 
         // While sleep tracking runs, the app plays chimes itself (through silent mode).
         let appPlaysChimes = SleepTracker.shared.isRunning
+        if appPlaysChimes { ZenPlayer.shared.schedule(chimes.map(\.at)) }
 
-        for alarm in model.state.alarms {
-            guard let zen = alarm.zen,
-                  let ring = Planner.nextRing(of: alarm, after: now, calendar: model.calendar),
-                  ring.timeIntervalSince(now) < lookahead else { continue }
-            let start = ring.addingTimeInterval(-Double(zen.minutes) * 60)
-            for t in ZenCurve.chimeTimes(start: start, end: ring, steepness: zen.steepness) where t > now {
-                chimes.append((t, alarm.displayLabel))
-            }
+        center.getDeliveredNotifications { delivered in
+            center.removeDeliveredNotifications(withIdentifiers: delivered.map(\.request.identifier).filter { isOutdated($0, rings: rings) })
         }
-        for timer in model.state.activeTimers where timer.pausedAt == nil {
-            for t in timer.chimes(at: now) where t > now && t.timeIntervalSince(now) < lookahead {
-                chimes.append((t, timer.label.isEmpty ? "Timer" : timer.label))
-            }
-        }
-
-        if appPlaysChimes { ZenPlayer.shared.schedule(chimes.map(\.0)) }
-        let upcoming = Array(chimes.sorted(by: { $0.0 < $1.0 }).prefix(maxPending))
-
         center.getPendingNotificationRequests { pending in
             let old = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
             center.removePendingNotificationRequests(withIdentifiers: old)
             guard !appPlaysChimes else { return }
-            for (date, label) in upcoming {
-                let content = UNMutableNotificationContent()
-                content.title = label
-                content.body = "Zen chime · rings " + date.formatted(date: .omitted, time: .shortened)
-                content.sound = UNNotificationSound(named: UNNotificationSoundName("zen-strike.wav"))
-                content.interruptionLevel = .active
-                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-                let request = UNNotificationRequest(
-                    identifier: prefix + "\(Int(date.timeIntervalSince1970))",
-                    content: content,
-                    trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
-                center.add(request)
-            }
+            for chime in chimes.prefix(maxPending) { center.add(request(chime, calendar: calendar)) }
         }
     }
 }

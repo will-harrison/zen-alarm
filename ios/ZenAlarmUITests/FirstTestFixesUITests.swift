@@ -79,15 +79,26 @@ final class FirstTestFixesUITests: XCTestCase {
 
     /// 4.1 and 4.3
     func test2NewAlarmHasSnoozeOffAndTimeLeftOnItsOwnLine() {
+        /// The next full hour. It can pass while the screen opens.
+        func nextHour() -> String { "\(Calendar.current.component(.hour, from: Date() + 3600) % 12)".replacingOccurrences(of: "^0$", with: "12", options: .regularExpression) }
+        let before = nextHour()
         app.buttons["New alarm"].tap()
         // Section 2, on the first alarm after opening the app: AM or PM isn't chosen for you.
         XCTAssertTrue(app.staticTexts["Choose AM or PM"].waitForExistence(timeout: 5))
+        let wheels = app.pickerWheels
+        XCTAssertTrue([before, nextHour()].contains(wheels.element(boundBy: 0).value as? String ?? ""), "\(wheels.element(boundBy: 0).value ?? "")")
+        XCTAssertEqual(wheels.element(boundBy: 1).value as? String, "00")
+        shoot("New alarm as it opens")
+        app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "7")
         app.buttons["AM"].tap()
+        XCTAssertLessThan(app.textFields["Alarm"].frame.maxY, app.buttons["None"].frame.minY, "the label isn't above Repeat")
         XCTAssertTrue(text(containing: "7:00 AM\nin ").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["None"].isSelected)
         // 4.2 and 4.5: the two rows, and None needs no date.
         let row = { (names: [String]) in Set(names.map { self.app.buttons[$0].firstMatch.frame.midY.rounded() }) }
         for _ in 0..<4 where !app.buttons["Every day"].isHittable { app.swipeUp() }
-        XCTAssertEqual(row(["None", "Once", "Custom"]).count, 1)
+        XCTAssertFalse(app.buttons["Once"].exists)
+        XCTAssertEqual(row(["None", "Custom"]).count, 1)
         XCTAssertEqual(row(["Weekdays", "Weekends", "Every day"]).count, 1)
         app.buttons["None"].tap()
         XCTAssertTrue(text(containing: "Rings the next time").waitForExistence(timeout: 5))
@@ -95,7 +106,7 @@ final class FirstTestFixesUITests: XCTestCase {
         let snooze = app.switches["Snooze"].firstMatch
         for _ in 0..<4 where !snooze.isHittable { app.swipeUp() }
         XCTAssertEqual(snooze.value as? String, "0")
-        XCTAssertFalse(anything("Snooze 10 min").exists)
+        XCTAssertFalse(anything("Snooze for").exists)
         shoot("New alarm snooze off")
         app.buttons["Save"].firstMatch.tap()
         noError(within: 4)      // an alarm with no snooze is really scheduled
@@ -108,32 +119,32 @@ final class FirstTestFixesUITests: XCTestCase {
         snooze.switches.firstMatch.tap()
         XCTAssertEqual(snooze.value as? String, "1")
         app.swipeUp()           // rows below the fold don't exist until they're on screen
-        XCTAssertTrue(anything("Snooze 10 min").waitForExistence(timeout: 5))
+        XCTAssertTrue(anything("10 min").waitForExistence(timeout: 5))
         shoot("Snooze on")
+        XCTAssertFalse(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Pin'")).firstMatch.exists)
         app.buttons["Save"].firstMatch.tap()
         noError(within: 4)
     }
 
     /// 4.4: a new set needs a name, then groups its alarms under it.
     func test3NamedSetGroupsItsAlarms() {
-        app.buttons["New alarm"].tap()
-        app.buttons["AM"].tap()
+        openNewAlarm()
+        app.buttons["Weekdays"].tap()
         let save = app.buttons["Save"].firstMatch
         let picker = app.buttons.containing(NSPredicate(format: "label BEGINSWITH 'Wake-up set'")).firstMatch
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
         picker.tap(toShow: app.buttons["New set"])
         app.buttons["New set"].tap()
-        XCTAssertFalse(save.isEnabled, "saved a set with no name")
         let name = app.textFields["Set name"]
         for _ in 0..<3 where !name.isHittable { app.swipeUp() }
         name.tap()
         name.typeText("Work")
-        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         shoot("Naming a wake-up set")
+        XCTAssertTrue(app.staticTexts["Set name"].exists, "the name has no label once it's filled in")
         save.tap()
         XCTAssertTrue(app.staticTexts["WORK"].waitForExistence(timeout: 5))
         XCTAssertTrue(text(containing: "Next: ").exists)
-        XCTAssertLessThan(app.staticTexts["WORK"].frame.minY, text(containing: "No repeat").frame.minY)
+        XCTAssertLessThan(app.staticTexts["WORK"].frame.minY, text(containing: "Weekdays").frame.minY)
         noError(within: 4)
         shoot("Alarms grouped")
     }
@@ -157,8 +168,12 @@ final class FirstTestFixesUITests: XCTestCase {
         sleep(61)
         XCTAssertNotEqual(paused.label, before, "the end time didn't move during the pause")
         let moved = paused.label
+        // Here a dropped tap leaves the timer paused, as a refusal by iOS would. Only a refusal shows a
+        // problem, within 3 seconds, so look for that before tapping again.
         app.buttons["Resume"].tap()
-        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
+        if !app.buttons["Pause"].waitForExistence(timeout: 5) { noError() }
+        app.buttons["Resume"].tap(toShow: app.buttons["Pause"])
+        XCTAssertTrue(app.buttons["Pause"].exists)
         XCTAssertEqual(paused.label.prefix(moved.count - 4), moved.prefix(moved.count - 4))
         shoot("Timer resumed after a minute")
         app.buttons["Cancel timer"].tap()
@@ -226,8 +241,7 @@ final class FirstTestFixesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Start sleep"].waitForExistence(timeout: 5))
         XCTAssertTrue(text(containing: "turn on Smart wake in an alarm").exists)
         open("Alarms")
-        app.buttons["New alarm"].tap()
-        app.buttons["AM"].firstMatch.tap()
+        openNewAlarm()
         let smart = app.switches["Smart wake"].firstMatch
         for _ in 0..<6 where !smart.isHittable { app.swipeUp() }
         XCTAssertEqual(smart.value as? String, "0")
@@ -238,12 +252,10 @@ final class FirstTestFixesUITests: XCTestCase {
         for _ in 0..<3 where !reminder.isHittable { app.swipeUp() }
         reminder.switches.firstMatch.tap()
         let save = app.buttons["Save"].firstMatch
-        XCTAssertFalse(save.isEnabled, "saved a reminder with no AM or PM")
         // The alarm's own AM and PM come first; the reminder's are the last ones.
         var pm: XCUIElement { app.buttons.matching(identifier: "PM").allElementsBoundByIndex.last ?? app.buttons["PM"] }
         for _ in 0..<3 where !pm.isHittable { app.swipeUp() }
         pm.tap()
-        XCTAssertTrue(save.isEnabled)
         shoot("Smart wake on an alarm")
         save.tap()
         noError(within: 4)
@@ -254,9 +266,15 @@ final class FirstTestFixesUITests: XCTestCase {
         shoot("Start sleep")
     }
 
-    private func addDailyAlarm(set: String?) {
+    /// A new alarm for 7:00 AM.
+    private func openNewAlarm() {
         app.buttons["New alarm"].tap()
+        app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "7")
         app.buttons["AM"].firstMatch.tap()
+    }
+
+    private func addDailyAlarm(set: String?) {
+        openNewAlarm()
         for _ in 0..<4 where !app.buttons["Every day"].isHittable { app.swipeUp() }
         app.buttons["Every day"].tap()
         if let set {

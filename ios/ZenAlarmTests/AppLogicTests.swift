@@ -27,7 +27,7 @@ final class AppLogicTests: XCTestCase {
 
     /// iOS drops notifications past 64, and which ones is up to iOS.
     func testEveryKindOfNotificationFitsAtOnce() {
-        XCTAssertLessThanOrEqual(ChimeNotifications.maxPending + BedtimeReminder.maxPending + HolidayReminder.maxPending, 64)
+        XCTAssertLessThanOrEqual(ChimeNotifications.maxPending + BedtimeReminder.maxPending + HolidayReminder.maxPending + 1, 64)     // and a snoozed bedtime reminder
     }
 
     func testAHolidayNotificationKnowsItsDay() {

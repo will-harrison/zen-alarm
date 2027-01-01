@@ -11,12 +11,13 @@ public enum RepeatRule: Codable, Hashable, Sendable {
     public static let everyDay: Set<Int> = Set(1...7)
 
     public enum Preset: String, CaseIterable, Sendable {
-        /// `next` rings the next time that hour comes around; `once` on a date the user picks.
+        /// `next` rings the next time that hour comes around. `once` rings on a date; it can't be chosen
+        /// any more, but alarms saved with it keep their date.
         case next = "None", once = "Once", custom = "Custom", weekdays = "Weekdays", weekends = "Weekends", everyDay = "Every day"
     }
 
     /// How the editor lays the choices out.
-    public static let presetRows: [[Preset]] = [[.next, .once, .custom], [.weekdays, .weekends, .everyDay]]
+    public static let presetRows: [[Preset]] = [[.next, .custom], [.weekdays, .weekends, .everyDay]]
 
     public var preset: Preset {
         switch self {
@@ -50,9 +51,18 @@ public enum RepeatRule: Codable, Hashable, Sendable {
 public struct ZenBuildUp: Codable, Hashable, Sendable {
     public var minutes: Int
     public var steepness: Double
-    public init(minutes: Int = 10, steepness: Double = ZenCurve.golden) {
+    public init(minutes: Int = 10, steepness: Double = ZenCurve.standard) {
         self.minutes = minutes
         self.steepness = steepness
+    }
+
+    public static let most = 60
+
+    /// The most minutes `alarm` can have. One that rings once has only the time left until then. A repeating
+    /// one keeps what was chosen, because only its first build-up could be cut short.
+    public static func most(for alarm: AlarmSpec, now: Date, calendar: Calendar) -> Int {
+        guard !alarm.rule.isRepeating, let ring = Planner.nextRing(of: alarm, after: now, calendar: calendar) else { return most }
+        return min(max(Int(ring.timeIntervalSince(now) / 60), 1), most)
     }
 }
 
@@ -81,6 +91,8 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var smartWake: Int?
     /// When to remind the user to start sleep the night before. Goes with `smartWake`: nil is no reminder.
     public var bedtime: ClockTime?
+    /// Minutes until that reminder comes back after Snooze. Nil is no snooze.
+    public var bedtimeSnooze: Int?
 
     public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule, ringsNextTime: Bool? = nil,
                 enabled: Bool = true, snoozeMinutes: Int = 0, skipDays: Set<DayKey> = [],
@@ -92,6 +104,13 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
         self.wakeSetID = wakeSetID; self.zen = zen; self.sound = sound
         self.pinned = pinned; self.lastUsed = lastUsed
         self.silencedThrough = nil
+    }
+
+    /// What the New Alarm screen opens with.
+    public static func new(now: Date, calendar: Calendar) -> AlarmSpec {
+        let first = calendar.nextDate(after: now, matching: DateComponents(minute: 0, second: 0), matchingPolicy: .nextTime)!    // the next full hour
+        let time = ClockTime(hour24: calendar.component(.hour, from: first), minute: 0)
+        return AlarmSpec(time: time, rule: .once(DayKey(first, calendar: calendar)), ringsNextTime: true)    // no repeat
     }
 
     public var preset: RepeatRule.Preset { ringsNextTime == true ? .next : rule.preset }
@@ -111,6 +130,25 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
         case .weekly(let s): rulePart = "wk:" + s.sorted().map(String.init).joined(separator: ",")
         }
         return "\(id.uuidString)|\(time.hour24):\(time.minute)|\(rulePart)|snz\(snoozeMinutes)|\(label)|\(sound)"
+    }
+}
+
+/// Where a snooze starts when it's turned on: 10 minutes, or the length that two of the last three used
+/// alarms with a snooze share. Read from the alarms themselves, so nothing is kept about what was chosen.
+public enum SnoozeHabit {
+    public static func alarm(_ alarms: [AlarmSpec]) -> Int {
+        usual(alarms) { $0.snoozeMinutes > 0 ? $0.snoozeMinutes : nil }
+    }
+
+    /// The bedtime reminder's own. A wake-up set shares one reminder, so it counts once.
+    public static func bedtime(_ alarms: [AlarmSpec]) -> Int {
+        let onePerSet = Dictionary(grouping: alarms) { $0.wakeSetID ?? $0.id }.values.compactMap { $0.max { $0.lastUsed < $1.lastUsed } }
+        return usual(onePerSet, \.bedtimeSnooze)
+    }
+
+    private static func usual(_ alarms: [AlarmSpec], _ minutes: (AlarmSpec) -> Int?) -> Int {
+        let last = alarms.sorted { $0.lastUsed > $1.lastUsed }.compactMap(minutes).prefix(3)
+        return last.first { length in last.filter { $0 == length }.count > 1 } ?? 10
     }
 }
 
@@ -259,6 +297,7 @@ extension WakeSet {
         for i in alarms.indices where alarms[i].wakeSetID == set {
             alarms[i].smartWake = alarm.smartWake
             alarms[i].bedtime = alarm.bedtime
+            alarms[i].bedtimeSnooze = alarm.bedtimeSnooze
         }
     }
 

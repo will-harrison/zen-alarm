@@ -137,7 +137,6 @@ final class ZenCoreTests: XCTestCase {
         let week = ZenCurve.chimeTimes(start: end.addingTimeInterval(-7 * 86400), end: end)
         XCTAssertEqual(ten.first, end.addingTimeInterval(-600))
         XCTAssertLessThanOrEqual(abs(ten.count - week.count), 1)
-        XCTAssertTrue((9...13).contains(ten.count), "\(ten.count)")
         // Gaps strictly shrink.
         let gaps = zip(ten.dropFirst(), ten).map { $0.timeIntervalSince($1) }
         XCTAssertEqual(gaps, gaps.sorted(by: >))

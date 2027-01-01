@@ -10,7 +10,7 @@ struct ZenAlarmApp: App {
 
     init() {
         UNUserNotificationCenter.current().delegate = notificationDelegate
-        BedtimeReminder.registerButton()
+        BedtimeReminder.registerButtons()
         // Screen titles in Montserrat, like the original Title component.
         if let large = UIFont(name: "Montserrat-Regular", size: 32), let small = UIFont(name: "Montserrat-Regular", size: 17) {
             UINavigationBar.appearance().largeTitleTextAttributes = [.font: large]
@@ -45,7 +45,7 @@ final class ForegroundNotificationDelegate: NSObject, UNUserNotificationCenterDe
         [.sound, .banner]
     }
 
-    /// The holiday reminder opens the skip screen. The bedtime reminder: its button starts sleep, a tap only opens the Sleep screen.
+    /// The holiday reminder opens the skip screen. The bedtime reminder: its buttons start sleep or snooze it, a tap only opens the Sleep screen.
     /// On the main actor, because iOS stops the app if its answer comes back on another thread.
     @MainActor
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
@@ -56,6 +56,8 @@ final class ForegroundNotificationDelegate: NSObject, UNUserNotificationCenterDe
         guard BedtimeReminder.isReminder(response) else { return }
         if response.actionIdentifier == BedtimeReminder.startAction {
             await SleepTracker.shared.startFromOutside()
+        } else if response.actionIdentifier == BedtimeReminder.snoozeAction {
+            await BedtimeReminder.snooze(response)
         } else if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
             AppModel.shared.tab = .sleep
         }

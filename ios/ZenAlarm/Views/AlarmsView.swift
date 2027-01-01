@@ -108,7 +108,7 @@ struct AlarmsView: View {
     }
 
     private func newAlarm() {
-        editing = Editing(alarm: AlarmSpec(time: ClockTime(hour12: 7, minute: 0, meridiem: .am), rule: .weekly(RepeatRule.weekdays)), isNew: true)
+        editing = Editing(alarm: .new(now: Date(), calendar: model.calendar), isNew: true)
     }
 
     @ViewBuilder

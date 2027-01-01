@@ -128,6 +128,61 @@ Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is aver
   night. A second file for tonight, which then has to be merged back without losing or doubling a night.
 - **Limit:** a night cut short has no end time. It ends with the last minute saved, and says so.
 
+### D62
+**Zen starts with 5 chimes** · 2026-12-31
+
+Each gap is a quarter of the one before, instead of 62%. The slider reaches down to 0.15.
+- **Why:** 11 chimes bunch up at the end and sound like one. The old default was near the middle of the slider and
+  nobody had chosen it, so saved alarms and recent timers that have it follow.
+- **Turned down:** 7 chimes, which the slider could already do, but it was still more than wanted. Changing a timer that
+  is running.
+- **Limit:** in a 10 minute build-up, 7 and a half minutes are quiet after the first chime. Someone who chose the old
+  default on the slider by hand gets the new one too, because the two can't be told apart.
+
+### D61
+**No switch for Zen chimes in silent mode** · 2026-12-31
+
+They sound through silent mode while sleep tracking runs, as before. The alarm at the end always rings.
+- **Why:** iOS leaves no dependable way to do it at other times, and a switch must not promise what it can't keep.
+- **Turned down:** Critical Alerts, a permission Apple has to grant, which other makers of alarm apps report being
+  refused. Keeping the app running and playing silence, which costs battery, ends when the app is closed and can
+  be refused by App Review. A real alarm for each chime: since iOS 26.1 each one rings until it's stopped.
+
+### D59
+**Save, Start and Send are never grayed out. They go to what's missing** · 2026-12-31
+
+- **Why:** a gray button says that something is wrong, but not what or where, and the missing part can be off screen.
+- AM and PM still start empty, and stop you until you choose. Filling them in with the next hour would bring back the
+  mistake the empty choice prevents.
+- **Turned down:** a list of problems at the top, which still leaves the looking to you. An alert, which has to be
+  closed first.
+
+### D58
+**Timers have no snooze** · 2026-12-31
+
+- **Why:** a timer that's done is done, and one more minute was nobody's choice. With Stop alone there is nothing to
+  hit by mistake.
+- **Turned down:** a longer or adjustable snooze. Taking the button off timers that are already running, because that
+  means setting them again in iOS, and a timer could get lost.
+
+### D57
+**The usual snooze is read from the alarms, not recorded** · 2026-12-31
+
+Two of the last three used alarms with a snooze decide it, or else it's 10 minutes.
+- **Why:** choosing a length twice shows a habit and choosing it once doesn't. Three are few enough that a new habit takes over
+  quickly. Nothing has to be saved that isn't there already.
+- **Turned down:** keeping a history of choices, which is data about a person. The last length used, which one
+  unusual morning would change.
+- **Limit:** deleting alarms can lose the habit. It's back after two more.
+
+### D56
+**An alarm can't be set for a later date any more** · 2026-12-31
+
+Takes Once out of [D25](#d25).
+- **Why:** most alarms are for the next time that hour comes around, or repeat. One choice fewer on every new alarm.
+- **Turned down:** changing alarms that were saved with a date, because they have to ring on it.
+- **Limit:** an alarm for one day next week isn't possible. A timer with an end time on that day is.
+
 ### D47
 **"I'm up" ends every snooze in its set** · 2026-12-28
 
@@ -344,7 +399,7 @@ alarms with no set. Groups are sorted by repeat days, then time. A set must have
 **Repeat has two rows: None, Once, Custom, then Weekdays, Weekends, Every day** · 2026-12-23
 
 None rings the next time that hour comes around, then turns off. Once rings on a date you
-pick. Adds to [D7](#d7).
+pick. Adds to [D7](#d7). Once is gone again since [D56](#d56).
 - **Why:** there was no plain way to say "don't repeat".
 - **Turned down:** a single "Never" option next to the old presets.
 
@@ -431,6 +486,7 @@ While sleep tracking runs, the app plays the chimes itself. Android plays them a
 **Zen countdowns work at any length** · 2026-12-11
 
 Chimes come closer together toward the end, spaced by the golden ratio, from 10 minutes to weeks.
+The spacing is replaced by [D62](#d62).
 - **Why:** it's modeled on the Zen Alarm Clock, whose build-up lasts about 10 minutes.
   Stretching it lets you hear a deadline coming.
 - **Turned down:** the fixed 10 minutes.
@@ -453,7 +509,7 @@ The quiet lasts 4 hours. Snooze doesn't do this. An "I'm up" button does it befo
 **Snooze is always visible and can be undone, and looks the same everywhere** · 2026-12-11
 
 On iPhone the system draws Stop itself, as a slider, so only Snooze can be matched there.
-Android has two equal buttons.
+Android has two equal buttons. Timers have only Stop since [D58](#d58).
 - **Why:** in Apple's Clock the two swap places between alarms and timers, and a snooze
   tapped by accident can't be taken back.
 - **Turned down:** taking Snooze off the iPhone alert to avoid a button beside a slider.

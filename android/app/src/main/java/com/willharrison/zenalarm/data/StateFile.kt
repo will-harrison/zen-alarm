@@ -11,6 +11,7 @@ import com.willharrison.zenalarm.core.TimerRecent
 import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.core.ZenCountdown
+import com.willharrison.zenalarm.core.ZenCurve
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -95,6 +96,7 @@ class StateFile(private val file: File) {
                 if (a.ringsNextTime) put("next", true)
                 a.smartWake?.let { put("smart", it) }
                 a.bedtime?.let { put("bed", it.localTime.toString()) }
+                a.bedtimeSnooze?.let { put("bedSnooze", it) }
                 a.silencedThrough?.let { put("silenced", it.toEpochMilli()) }
             }
         }))
@@ -145,13 +147,14 @@ class StateFile(private val file: File) {
                 snoozeMinutes = j.getInt("snooze"),
                 skipDays = j.getJSONArray("skips").let { a -> (0 until a.length()).map { LocalDate.parse(a.getString(it)) }.toSet() },
                 wakeSetId = if (j.has("set")) UUID.fromString(j.getString("set")) else null,
-                zen = if (j.has("zenMin")) ZenBuildUp(j.getInt("zenMin"), j.getDouble("zenR")) else null,
+                zen = if (j.has("zenMin")) ZenBuildUp(j.getInt("zenMin"), ZenCurve.current(j.getDouble("zenR"))) else null,
                 pinned = j.getBoolean("pinned"),
                 lastUsed = Instant.ofEpochMilli(j.getLong("used")),
                 silencedThrough = if (j.has("silenced")) Instant.ofEpochMilli(j.getLong("silenced")) else null,
                 ringsNextTime = j.optBoolean("next"),
                 smartWake = if (j.has("smart")) j.getInt("smart") else null,
                 bedtime = if (j.has("bed")) LocalTime.parse(j.getString("bed")).let { ClockTime.of24(it.hour, it.minute) } else null,
+                bedtimeSnooze = if (j.has("bedSnooze")) j.getInt("bedSnooze") else null,
             )
         },
         wakeSetNames = runCatching {
@@ -159,7 +162,9 @@ class StateFile(private val file: File) {
         }.onFailure { lost = true }.getOrDefault(emptyMap()),
         unreadable = o.optBoolean("unreadable"),
         timerRecents = o.entries("recents") {
-            TimerRecent(it.getLong("d"), it.getString("l"), Instant.ofEpochMilli(it.getLong("u")), it.getBoolean("p"), it.buildUp())
+            TimerRecent(it.getLong("d"), it.getString("l"), Instant.ofEpochMilli(it.getLong("u")), it.getBoolean("p"),
+                // Started again, it gets today's default. A running timer keeps its own.
+                it.buildUp()?.let { b -> b.copy(steepness = ZenCurve.current(b.steepness)) })
         },
         timers = o.entries("timers") {
             ActiveTimer(UUID.fromString(it.getString("id")), it.getLong("d"), it.getString("l"),

@@ -8,6 +8,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.abs
@@ -53,7 +54,10 @@ sealed class RepeatRule {
     data class Once(val date: LocalDate) : RepeatRule()
     data class Weekly(val days: Set<DayOfWeek>) : RepeatRule()
 
-    /** NEXT rings the next time that hour comes around; ONCE on a date the user picks. */
+    /**
+     * NEXT rings the next time that hour comes around. ONCE rings on a date; it can't be chosen any more,
+     * but alarms saved with it keep their date.
+     */
     enum class Preset(val label: String) {
         NEXT("None"), ONCE("Once"), CUSTOM("Custom"), WEEKDAYS("Weekdays"), WEEKENDS("Weekends"), EVERY_DAY("Every day")
     }
@@ -86,11 +90,24 @@ sealed class RepeatRule {
         val EVERY_DAY = DayOfWeek.values().toSet()
 
         /** How the editor lays the choices out. */
-        val PRESET_ROWS = Preset.values().toList().chunked(3)
+        val PRESET_ROWS = listOf(listOf(Preset.NEXT, Preset.CUSTOM), listOf(Preset.WEEKDAYS, Preset.WEEKENDS, Preset.EVERY_DAY))
     }
 }
 
-data class ZenBuildUp(val minutes: Int = 10, val steepness: Double = ZenCurve.GOLDEN)
+data class ZenBuildUp(val minutes: Int = 10, val steepness: Double = ZenCurve.STANDARD) {
+    companion object {
+        const val MOST = 60
+
+        /**
+         * The most minutes [alarm] can have. One that rings once has only the time left until then. A repeating
+         * one keeps what was chosen, because only its first build-up could be cut short.
+         */
+        fun most(alarm: AlarmSpec, now: Instant, zone: ZoneId): Int {
+            val ring = if (alarm.rule.isRepeating) null else Planner.nextRing(alarm, now, zone)
+            return ring?.let { Duration.between(now, it.toInstant()).toMinutes().toInt().coerceIn(1, MOST) } ?: MOST
+        }
+    }
+}
 
 data class AlarmSpec(
     val id: UUID = UUID.randomUUID(),
@@ -110,10 +127,38 @@ data class AlarmSpec(
     val smartWake: Int? = null,
     /** When to remind the user to start sleep the night before. Goes with [smartWake]: null is no reminder. */
     val bedtime: ClockTime? = null,
+    /** Minutes until that reminder comes back after Snooze. Null is no snooze. */
+    val bedtimeSnooze: Int? = null,
 ) {
     val preset: RepeatRule.Preset get() = if (ringsNextTime) RepeatRule.Preset.NEXT else rule.preset
     fun repeatSummary(): String = if (ringsNextTime) "No repeat" else rule.summary()
     val displayLabel: String get() = label.ifBlank { "Alarm" }
+
+    companion object {
+        /** What the New Alarm screen opens with. */
+        fun new(now: Instant, zone: ZoneId): AlarmSpec {
+            val first = now.atZone(zone).truncatedTo(ChronoUnit.HOURS).plusHours(1)     // the next full hour
+            val time = ClockTime.of24(first.hour, 0)
+            return AlarmSpec(time = time, rule = RepeatRule.Once(first.toLocalDate()), ringsNextTime = true)     // no repeat
+        }
+    }
+}
+
+/**
+ * Where a snooze starts when it's turned on: 10 minutes, or the length that two of the last three used
+ * alarms with a snooze share. Read from the alarms themselves, so nothing is kept about what was chosen.
+ */
+object SnoozeHabit {
+    fun alarm(alarms: List<AlarmSpec>): Int = usual(alarms) { a -> a.snoozeMinutes.takeIf { it > 0 } }
+
+    /** The bedtime reminder's own. A wake-up set shares one reminder, so it counts once. */
+    fun bedtime(alarms: List<AlarmSpec>): Int =
+        usual(alarms.sortedByDescending { it.lastUsed }.distinctBy { it.wakeSetId ?: it.id }) { it.bedtimeSnooze }
+
+    private fun usual(alarms: List<AlarmSpec>, minutes: (AlarmSpec) -> Int?): Int {
+        val last = alarms.sortedByDescending { it.lastUsed }.mapNotNull(minutes).take(3)
+        return last.firstOrNull { length -> last.count { it == length } > 1 } ?: 10
+    }
 }
 
 object Format {
@@ -278,7 +323,7 @@ object WakeSet {
 
     /** Smart wake is a setting of the whole set: what was just chosen on one alarm goes for the others. */
     fun shareSmartWake(from: AlarmSpec, all: List<AlarmSpec>): List<AlarmSpec> =
-        if (from.wakeSetId == null) all else all.map { if (it.wakeSetId == from.wakeSetId) it.copy(smartWake = from.smartWake, bedtime = from.bedtime) else it }
+        if (from.wakeSetId == null) all else all.map { if (it.wakeSetId == from.wakeSetId) it.copy(smartWake = from.smartWake, bedtime = from.bedtime, bedtimeSnooze = from.bedtimeSnooze) else it }
 }
 
 object AlarmList {
@@ -403,9 +448,16 @@ object TimerRecents {
 /** Progressive chimes: chime k at end - D * r^k until gaps drop below max(2 s, 0.3% of D). */
 object ZenCurve {
     val GOLDEN = (sqrt(5.0) - 1) / 2
-    val STEEPNESS_RANGE = 0.40..0.85
+    val STEEPNESS_RANGE = 0.15..0.85
 
-    fun chimeTimes(start: Instant, end: Instant, steepness: Double = GOLDEN): List<Instant> {
+    /** Where the steepness slider starts, and what every alarm uses. */
+    // It gives 5 chimes, or fewer for a build-up under 2:51, which has no room for 5 with 2 seconds between them.
+    const val STANDARD = 0.25
+
+    /** What a saved steepness is now: one that was the default then follows the default. */
+    fun current(saved: Double): Double = if (saved == GOLDEN) STANDARD else saved
+
+    fun chimeTimes(start: Instant, end: Instant, steepness: Double = STANDARD): List<Instant> {
         val d = Duration.between(start, end).toMillis() / 1000.0
         if (d <= 0) return emptyList()
         val r = min(max(steepness, STEEPNESS_RANGE.start), STEEPNESS_RANGE.endInclusive)
@@ -427,7 +479,7 @@ data class ZenCountdown(
     val label: String,
     val start: Instant,
     val end: Instant,
-    val steepness: Double = ZenCurve.GOLDEN,
+    val steepness: Double = ZenCurve.STANDARD,
 ) {
     val chimes: List<Instant> get() = ZenCurve.chimeTimes(start, end, steepness)
 }
@@ -446,6 +498,9 @@ data class SmartWakePlan(
 }
 
 object SmartWake {
+    /** A reminder to start sleep, and the ring it's for. [snooze] is in minutes, or null for none. */
+    data class Reminder(val at: Instant, val ring: Instant, val snooze: Int?)
+
     /** Every alarm or set with smart wake on, the next to ring first. */
     fun plans(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<SmartWakePlan> =
         alarms.filter { it.enabled && it.smartWake != null }.groupBy { it.wakeSetId ?: it.id }.values.mapNotNull { members ->
@@ -457,14 +512,23 @@ object SmartWake {
         }.sortedBy { it.first }
 
     /** When to remind someone to start sleep: at each alarm's bedtime, the last one before it rings. */
-    fun bedtimeReminders(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<Instant> =
+    fun bedtimeReminders(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<Reminder> =
+        reminders(alarms, now, zone).filter { it.at.isAfter(now) }
+
+    /** Whether a reminder snoozed until [time] still makes sense: tonight's has come, and its alarm rings later than that. */
+    fun snoozedReminderFits(time: Instant, alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): Boolean =
+        reminders(alarms, now, zone).any { !it.at.isAfter(now) && time.isBefore(it.ring) }
+
+    /** One for each bedtime before a ring still ahead, past bedtimes too. It belongs to the first alarm it's for. */
+    private fun reminders(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<Reminder> =
         alarms.filter { it.enabled && it.smartWake != null }.flatMap { alarm ->
             val bedtime = alarm.bedtime?.localTime ?: return@flatMap emptyList()
             Planner.occurrences(alarm, now, zone, horizonDays = 14).map { ring ->
                 val same = ZonedDateTime.of(ring.toLocalDate(), bedtime, zone)
-                (if (same.isBefore(ring)) same else ZonedDateTime.of(ring.toLocalDate().minusDays(1), bedtime, zone)).toInstant()
+                val evening = if (same.isBefore(ring)) same else ZonedDateTime.of(ring.toLocalDate().minusDays(1), bedtime, zone)
+                Reminder(evening.toInstant(), ring.toInstant(), alarm.bedtimeSnooze)
             }
-        }.filter { it.isAfter(now) }.distinct().sorted()
+        }.sortedWith(compareBy({ it.at }, { it.ring })).distinctBy { it.at }
 
     /**
      * Whether [alarm], snoozed at [now], would ring again no later than the last alarm of its set.
@@ -502,6 +566,28 @@ object SmartWake {
             lastEnd = m.start.plusSeconds(60)
         }
         return count
+    }
+}
+
+/** How long before a timer's end its build-up starts, as the timer form sets it: "10 minutes". */
+data class ZenLead(val amount: Int, val unit: Unit) {
+    enum class Unit(val label: String, val seconds: Long) {
+        MINUTES("minutes", 60), HOURS("hours", 3600), DAYS("days", 86400), WEEKS("weeks", 604800);
+
+        /** The most of this unit that fits in [leftSec]. Null is a timer whose end isn't set yet. */
+        fun most(leftSec: Long?): Int = min((leftSec ?: Long.MAX_VALUE) / seconds, 120L).toInt()
+    }
+
+    val seconds: Long get() = amount * unit.seconds
+    val text: String get() = "$amount " + if (amount == 1) unit.label.dropLast(1) else unit.label
+
+    /**
+     * The same, lowered to fit in [leftSec]: in its own unit if one of those fits, or else in the next smaller one
+     * that does. Null when less than a minute is left.
+     */
+    fun fitted(leftSec: Long?): ZenLead? {
+        val fits = Unit.values().lastOrNull { it <= unit && it.most(leftSec) > 0 } ?: return null
+        return ZenLead(if (fits == unit) min(amount, unit.most(leftSec)) else fits.most(leftSec), fits)
     }
 }
 

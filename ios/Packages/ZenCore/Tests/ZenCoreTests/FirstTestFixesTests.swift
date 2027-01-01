@@ -91,9 +91,17 @@ struct RepeatChoiceTests {
     let day = DayKey(year: 2026, month: 12, day: 24)
 
     @Test func choicesAreInTheTwoRowsAsked() {
-        #expect(RepeatRule.presetRows.map { $0.map(\.rawValue) }
-            == [["None", "Once", "Custom"], ["Weekdays", "Weekends", "Every day"]])
-        #expect(Set(RepeatRule.presetRows.joined()) == Set(RepeatRule.Preset.allCases))
+        #expect(RepeatRule.presetRows.map { $0.map(\.rawValue) } == [["None", "Custom"], ["Weekdays", "Weekends", "Every day"]])
+    }
+
+    /// Once can't be chosen any more, but an alarm saved with a date keeps it and rings on it.
+    @Test func aDatedAlarmStaysDated() {
+        let dated = AlarmSpec(time: time, rule: .once(DayKey(year: 2027, month: 2, day: 3)))
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/Chicago")!
+        #expect(dated.preset == .once)
+        #expect(Planner.nextRing(of: dated, after: day.startOfDay(calendar: cal), calendar: cal)
+            == cal.date(from: DateComponents(year: 2027, month: 2, day: 3, hour: 7)))
     }
 
     @Test func noneIsStillNoneAfterSavingAndLoading() throws {

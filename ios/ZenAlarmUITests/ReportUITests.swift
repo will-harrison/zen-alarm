@@ -71,11 +71,21 @@ final class ReportUITests: XCTestCase {
         report.tap()
         let send = app.buttons["Send"].firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 5))
-        XCTAssertFalse(send.isEnabled)
+        // Section 18: Send says what's missing, one thing after the other.
+        scroll(to: privacy)
+        send.tap()
+        let kind = app.staticTexts["Choose what kind"].firstMatch, words = app.staticTexts["Write a few words"].firstMatch
+        XCTAssertTrue(kind.waitForExistence(timeout: 5))
+        XCTAssertTrue(kind.isHittable)
+        shoot("Report with nothing chosen")
         app.buttons["Confusing"].tap()
+        scroll(to: privacy)
+        send.tap()
+        XCTAssertTrue(words.waitForExistence(timeout: 5))
+        XCTAssertTrue(words.isHittable)
         note.tap()
         note.typeText("I can't find the timers")
-        XCTAssertTrue(send.isEnabled)
+        XCTAssertFalse(words.exists)
 
         // The app under the panel still works, even with a sheet of its own open.
         let take = app.buttons["Take a screenshot"].firstMatch
@@ -104,8 +114,9 @@ final class ReportUITests: XCTestCase {
 
         send.tap()
         let kept = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'saved here'")).firstMatch
-        for _ in 0..<5 where !kept.waitForExistence(timeout: 5) { app.swipeDown() }
-        XCTAssertTrue(kept.exists)
+        XCTAssertTrue(kept.waitForExistence(timeout: 20))
+        sleep(1)
+        XCTAssertTrue(kept.isHittable, "the reason it didn't send is off screen")
         shoot("Send failed")
 
         // Still there after the app is closed and opened again.
@@ -117,7 +128,7 @@ final class ReportUITests: XCTestCase {
         let delete = app.buttons["Delete this draft"].firstMatch
         scroll(to: delete)
         delete.tap()
-        XCTAssertFalse(send.isEnabled)
+        XCTAssertFalse(kind.exists)
         app.buttons["Close"].tap()
     }
 }

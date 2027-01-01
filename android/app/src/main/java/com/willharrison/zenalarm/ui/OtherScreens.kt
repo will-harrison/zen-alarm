@@ -75,6 +75,7 @@ import com.willharrison.zenalarm.core.TimerEnd
 import com.willharrison.zenalarm.core.TimerRecents
 import com.willharrison.zenalarm.core.WorldClock
 import com.willharrison.zenalarm.core.ZenCurve
+import com.willharrison.zenalarm.core.ZenLead
 import com.willharrison.zenalarm.data.Repository
 import com.willharrison.zenalarm.data.WorldPlace
 import com.willharrison.zenalarm.sleep.SleepService
@@ -205,8 +206,9 @@ fun TimersScreen() {
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 )
             }
-            ZenFields(zen) { zen = it }
-            OutlinedTextField(label, { label = it }, placeholder = { Text("Label (optional)") }, modifier = Modifier.fillMaxWidth())
+            ZenFields(zen, plannedEnd(now)?.let { Duration.between(now, it).seconds }) { zen = it }
+
+            OutlinedTextField(label, { label = it }, label = { Text("Timer Name") }, placeholder = { Text("Optional") }, modifier = Modifier.fillMaxWidth())
             Button(
                 onClick = {
                     val n = Instant.now()
@@ -237,27 +239,27 @@ fun TimersScreen() {
                     IconButton(onClick = { start(r.durationSec, r.label, r.buildUp) }) { Icon(Icons.Default.PlayArrow, "Start", tint = ZenColors.tint) }
                 }
             }
-            item { Text("One row per timer, no duplicates. Unpinned timers drop off after 14 days unused.", style = MaterialTheme.typography.bodySmall) }
+            item { Text("Tap the star to pin a timer. Unpinned timers drop off after 14 days unused.", style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
 
 // ---------------- Zen, as part of a timer ----------------
 
-private val ZEN_UNITS = mapOf("minutes" to 60L, "hours" to 3600L, "days" to 86400L, "weeks" to 604800L)
-
 /** The Zen settings of a timer being set. */
 private data class ZenOptions(
-    val on: Boolean = false, val rightAway: Boolean = true, val amount: Long = 10, val unit: String = "minutes",
-    val steepness: Double = ZenCurve.GOLDEN,
+    val on: Boolean = false, val rightAway: Boolean = true,
+    /** As chosen. A shorter timer shows and uses less of it, and a longer one brings it back. */
+    val lead: ZenLead = ZenLead(10, ZenLead.Unit.MINUTES),
+    val steepness: Double = ZenCurve.STANDARD,
 ) {
     fun buildUp(durationSec: Long): TimerBuildUp? =
-        if (!on) null else TimerBuildUp.of(if (rightAway) null else Duration.ofSeconds(amount * ZEN_UNITS.getValue(unit)), durationSec, steepness)
+        if (!on) null else TimerBuildUp.of(if (rightAway) null else lead.fitted(durationSec)?.let { Duration.ofSeconds(it.seconds) }, durationSec, steepness)
 }
 
 /** The Zen part of the timer form: one switch until it's turned on. */
 @Composable
-private fun ZenFields(o: ZenOptions, onChange: (ZenOptions) -> Unit) {
+private fun ZenFields(o: ZenOptions, leftSec: Long?, onChange: (ZenOptions) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Zen build-up", Modifier.weight(1f))
         Switch(checked = o.on, onCheckedChange = { onChange(o.copy(on = it)) })
@@ -271,14 +273,22 @@ private fun ZenFields(o: ZenOptions, onChange: (ZenOptions) -> Unit) {
         Text("Start right away", Modifier.weight(1f))
         Switch(checked = o.rightAway, onCheckedChange = { onChange(o.copy(rightAway = it)) })
     }
-    if (!o.rightAway) {
+    val lead = o.lead.fitted(leftSec)
+    if (!o.rightAway && lead == null) {
+        Text("Under a minute is left, so it starts right away.", style = MaterialTheme.typography.bodySmall)
+    } else if (!o.rightAway && lead != null) {
+        fun set(amount: Int) = onChange(o.copy(lead = ZenLead(amount.coerceIn(1, lead.unit.most(leftSec)), lead.unit)))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(monoNumbers("${o.amount} ${o.unit} before the end"), Modifier.weight(1f))
-            TextButton(onClick = { onChange(o.copy(amount = (o.amount - 1).coerceAtLeast(1))) }) { Text("−") }
-            TextButton(onClick = { onChange(o.copy(amount = (o.amount + 1).coerceAtMost(120))) }) { Text("+") }
+            Text(monoNumbers("${lead.text} before the end"), Modifier.weight(1f))
+            TextButton(onClick = { set(lead.amount - 1) }) { Text("−") }
+            TextButton(onClick = { set(lead.amount + 1) }) { Text("+") }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ZEN_UNITS.keys.forEach { u -> FilterChip(selected = o.unit == u, onClick = { onChange(o.copy(unit = u)) }, label = { Text(u) }) }
+        // Only the units that fit. With minutes alone there is nothing to pick.
+        val units = ZenLead.Unit.values().filter { it.most(leftSec) > 0 }
+        if (units.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            units.forEach { u ->
+                FilterChip(selected = lead.unit == u, onClick = { onChange(o.copy(lead = o.lead.copy(unit = u))) }, label = { Text(u.label) })
+            }
         }
     }
     Text("Steepness: lower = chimes bunch up near the end.", style = MaterialTheme.typography.bodySmall)

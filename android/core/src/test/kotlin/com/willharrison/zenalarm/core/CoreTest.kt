@@ -99,12 +99,20 @@ class CoreTest {
         assertEquals(listOf(300L, 600L), TimerRecents.visible(r, now).map { it.durationSec })
     }
 
+    @Test fun zenStartsWithFiveChimes() {
+        val end = at(2026, 12, 11, 7)
+        for ((length, count) in listOf(171 to 5, 600 to 5, 3600 to 5, 86_400 to 5, 604_800 to 5, 170 to 4, 43 to 4, 42 to 3, 11 to 3, 10 to 2)) {
+            assertEquals("$length s", count, ZenCurve.chimeTimes(end.minusSeconds(length.toLong()), end).size)
+        }
+        assertEquals(ZenCurve.STANDARD, ZenCurve.current(ZenCurve.GOLDEN), 0.0)
+        assertEquals(0.5, ZenCurve.current(0.5), 0.0)
+    }
+
     @Test fun zenCurve() {
         val end = at(2026, 12, 11, 7)
         val ten = ZenCurve.chimeTimes(end.minusSeconds(600), end)
         val week = ZenCurve.chimeTimes(end.minusSeconds(7 * 86400), end)
         assertEquals(end.minusSeconds(600), ten.first())
-        assertTrue(ten.size in 9..13)
         assertTrue(kotlin.math.abs(ten.size - week.size) <= 1)
         val gaps = ten.zipWithNext { a, b -> Duration.between(a, b).toMillis() }
         assertEquals(gaps.sortedDescending(), gaps)
@@ -163,7 +171,7 @@ class CoreTest {
     }
 
     @Test fun noneRingsOnceThenTurnsOffAndIsNotOnce() {
-        assertEquals(listOf(listOf("None", "Once", "Custom"), listOf("Weekdays", "Weekends", "Every day")),
+        assertEquals(listOf(listOf("None", "Custom"), listOf("Weekdays", "Weekends", "Every day")),
             RepeatRule.PRESET_ROWS.map { row -> row.map { it.label } })
         val once = AlarmSpec(time = ClockTime(7, 0, Meridiem.AM), rule = RepeatRule.Once(LocalDate.of(2026, 12, 24)))
         val none = once.copy(ringsNextTime = true)

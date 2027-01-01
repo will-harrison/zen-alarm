@@ -29,9 +29,8 @@ public struct ReportDraft: Codable, Equatable, Sendable {
 
     public var isEmpty: Bool { self == ReportDraft() }
     public var charactersOver: Int { max(note.utf16.count - Self.longestNote, 0) }
-    public var canSend: Bool {
-        type != nil && charactersOver == 0 && !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
+    public var isNoteEmpty: Bool { note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    public var canSend: Bool { type != nil && charactersOver == 0 && !isNoteEmpty }
 }
 
 /// The only things sent besides the draft.

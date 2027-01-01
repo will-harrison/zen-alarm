@@ -6,6 +6,42 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- New Alarm opens on the next full hour. You still choose AM or PM.
+
+- New alarms start with no repeat.
+
+- Once is gone from Repeat. Alarms you already set for a date still ring.
+
+- An alarm's label now comes before Repeat.
+
+- To pin an alarm, slide it left in the list. Pin is gone from the edit screen.
+
+- Snooze starts at 10 minutes, or at the length you use most.
+
+- The bedtime reminder can have a Snooze button too.
+
+- A wake-up set's name has a label.
+
+- Save, Start and Send take you to what's missing, so you don't have to look for it.
+
+- A Zen build-up can't be longer than the time left, and you only see the units that fit.
+
+- Recent timers say how to pin one.
+
+- Timers have no Snooze any more. One that was already running keeps it until it ends.
+
+- A timer's label is now called Timer Name.
+
+- Zen starts with 5 chimes instead of 11, on your alarms too. For more on a timer, slide Steepness to the right.
+
+- A Zen chime's notification shows when your alarm or timer rings, not the time of the chime.
+
+- If a timer doesn't pause, resume or cancel when you ask, ZenAlarm tries again and tells you.
+
+- If your iPhone doesn't start a snooze, ZenAlarm sets it itself, so it still rings.
+
+## 1.0 (157), December 31, 2026
+
 - World: places are now in order of time. Your own time is in the middle, with places behind you above it and places ahead below. If none of your places has your time, a row called Here does. It goes by your phone's clock and never asks where you are.
 
 - World: a place at your own time is highlighted and says Your time.

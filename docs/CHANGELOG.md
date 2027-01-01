@@ -8,6 +8,52 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- New Alarm opens on the next full hour. AM and PM still start empty. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- A new alarm starts with no repeat. It was weekdays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Once is gone from Repeat. An alarm saved with a date keeps it and rings on it. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D56](decisions/README.md#d56))
+
+- An alarm's label comes before Repeat. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Pin is gone from the edit screen, because it's done in the list. Editing a pinned alarm keeps it pinned.
+  Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Snooze starts at 10 minutes, or at the length two of the last three alarms with a snooze have. The length is a
+  menu instead of a stepper. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D57](decisions/README.md#d57))
+
+- The bedtime reminder can have a Snooze button, with its own usual length. It never comes back once its alarm
+  has rung. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- The name of a wake-up set has a label that stays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Save, Start and Send are never grayed out on iPhone and iPad. They scroll to what's missing. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D59](decisions/README.md#d59))
+
+- A Zen build-up can't be longer than the time left, and the timer form offers only the units that fit.
+  Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Under recent timers, the note says how to pin one and no longer explains the list. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Timers have no Snooze any more, on the Lock Screen either. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D58](decisions/README.md#d58))
+
+- A timer's "Label (optional)" is now Timer Name, with a label that stays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Zen starts with 5 chimes instead of 11, and the Steepness slider goes lower. Alarms and recent timers that had
+  the old default follow. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D62](decisions/README.md#d62))
+
+- A Zen chime's notification leads with the time its alarm or timer rings. It used to show the chime's own time.
+  One for a time that no longer holds goes away. iPhone and iPad only: on Android a chime only sounds. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- The note under an alarm's Zen build-up says when its chimes are heard in silent mode. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D61](decisions/README.md#d61))
+
+- Pause, Resume and Cancel on a timer check that iOS did it, try again, and say so if it didn't. Before, a
+  resume that iOS refused was ignored, and the timer stayed paused without a word. iOS only. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+- Snooze checks that iOS is counting it down. If not, the app sets a new alarm for the same time. Before, the
+  app could show a snooze that iOS never started. iOS only. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
+
+## 1.0 (157), December 31, 2026
+
 - World puts places in order of their time difference, with your own time in the middle of the screen. On Android as
   well. ([D85](decisions/README.md#d85))
 

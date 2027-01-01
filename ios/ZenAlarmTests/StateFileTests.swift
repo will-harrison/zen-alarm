@@ -117,6 +117,21 @@ final class StateFileTests {
         #expect(try file.load(now: before).endedSnoozes == state.endedSnoozes)
     }
 
+    /// Alarms and recent timers saved with the old default follow the new one. A running timer, and a chosen steepness, don't change.
+    @Test func theOldDefaultSteepnessFollowsTheNewOne() throws {
+        func zen(_ steepness: Double) -> TimerBuildUp { TimerBuildUp(lead: nil, of: 600, steepness: steepness) }
+        var state = PersistedState()
+        state.alarms = [AlarmSpec(time: ClockTime(hour24: 7, minute: 0), rule: .weekly(RepeatRule.weekdays), zen: ZenBuildUp(steepness: ZenCurve.golden))]
+        state.activeTimers = [ActiveTimer(id: UUID(), duration: 600, label: "Tea", startedAt: before, buildUp: zen(ZenCurve.golden))]
+        state.timerRecents = [TimerRecent(duration: 600, label: "Tea", lastUsed: before, buildUp: zen(ZenCurve.golden)),
+                              TimerRecent(duration: 600, label: "", lastUsed: before, buildUp: zen(0.7))]
+        try file.save(state)
+        let loaded = try file.load(now: before)
+        #expect(loaded.alarms.map(\.zen?.steepness) == [ZenCurve.standard])
+        #expect(loaded.timerRecents.map(\.buildUp?.steepness) == [ZenCurve.standard, 0.7])
+        #expect(loaded.activeTimers == state.activeTimers)
+    }
+
     @Test func firstLaunchHasNothingToSay() throws {
         let state = try file.load()
         #expect(state.alarms.isEmpty && !state.lostEntries && !state.unreadable)

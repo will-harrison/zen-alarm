@@ -57,6 +57,7 @@ import com.willharrison.zenalarm.core.Planner
 import com.willharrison.zenalarm.core.RepeatRule
 import com.willharrison.zenalarm.core.SmartWake
 import com.willharrison.zenalarm.core.SmartWakePlan
+import com.willharrison.zenalarm.core.SnoozeHabit
 import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.data.Repository
@@ -66,6 +67,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.UUID
+import kotlin.math.min
 
 @Composable
 fun AlarmsScreen() {
@@ -286,6 +288,18 @@ private fun SkipDateDialog(a: AlarmSpec, onDone: () -> Unit) {
     ) { DatePicker(picker) }
 }
 
+/** How long a snooze lasts, 1 to 60 minutes. */
+@Composable
+private fun MinutesMenu(minutes: Int, onChange: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }) { Text(monoNumbers("$minutes min")) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            (1..60).forEach { m -> DropdownMenuItem(text = { Text(monoNumbers("$m min")) }, onClick = { onChange(m); open = false }) }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSave: (AlarmSpec, String) -> Unit) {
@@ -303,10 +317,10 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
     var zenOn by remember { mutableStateOf(original.zen != null) }
     var zenMinutes by remember { mutableStateOf(original.zen?.minutes ?: 10) }
     var setId by remember { mutableStateOf(original.wakeSetId) }
-    var pinned by remember { mutableStateOf(original.pinned) }
     var smartWake by remember { mutableStateOf(original.smartWake) }
     var reminds by remember { mutableStateOf(original.bedtime != null) }
     var bedtime by remember { mutableStateOf(original.bedtime?.let { ClockTimeDraft(it.hour12, it.minute, it.meridiem) } ?: ClockTimeDraft(10, 30, null)) }
+    var bedtimeSnooze by remember { mutableStateOf(original.bedtimeSnooze) }
     var pickingDate by remember { mutableStateOf(false) }
     val names = Repository.state.value.wakeSetNames
     var setName by remember { mutableStateOf(names[original.wakeSetId] ?: "") }
@@ -321,13 +335,16 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
         RepeatRule.Preset.EVERY_DAY -> RepeatRule.Weekly(RepeatRule.EVERY_DAY)
         RepeatRule.Preset.CUSTOM -> custom.takeIf { it.isNotEmpty() }?.let { RepeatRule.Weekly(it) }
     }
+    val mostZen = if (time != null && rule != null) ZenBuildUp.most(AlarmSpec(time = time, rule = rule), Instant.now(), Repository.zone) else ZenBuildUp.MOST
     val named = setId == null || WakeSet.cleanName(setName) != null
     val remindAt = if (smartWake != null && reminds) bedtime.resolved else null
     val reminderSet = smartWake == null || !reminds || remindAt != null
     val result = if (time != null && rule != null && named && reminderSet) original.copy(
         time = time, rule = rule, ringsNextTime = preset == RepeatRule.Preset.NEXT, label = label, snoozeMinutes = snooze,
-        zen = if (zenOn) ZenBuildUp(zenMinutes) else null, wakeSetId = setId, pinned = pinned,
+        zen = if (zenOn) ZenBuildUp(min(zenMinutes, mostZen)) else null,
+        wakeSetId = setId,
         smartWake = smartWake, bedtime = remindAt,
+        bedtimeSnooze = if (remindAt != null) bedtimeSnooze else null,
         enabled = true, silencedThrough = null,
     ) else null
 
@@ -349,6 +366,9 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                     }
                 }
 
+                SectionTitle("Label")
+                OutlinedTextField(label, { label = it }, placeholder = { Text("Alarm") }, modifier = Modifier.fillMaxWidth())
+
                 SectionTitle("Repeat")
                 RepeatRule.PRESET_ROWS.forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -368,31 +388,26 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                         }
                     }
                 }
+                // Only for an alarm saved with a date, back when one could be chosen.
                 if (preset == RepeatRule.Preset.ONCE) {
                     TextButton(onClick = { pickingDate = true }) {
                         Text("Date: " + ((rule as? RepeatRule.Once)?.date?.let(Format::dayLabel) ?: "next time it comes around"))
                     }
                 }
 
-                SectionTitle("Label")
-                OutlinedTextField(label, { label = it }, placeholder = { Text("Alarm") }, modifier = Modifier.fillMaxWidth())
-
                 SectionTitle("Snooze")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (snooze > 0) "Snooze $snooze min" else "Off", Modifier.weight(1f))
-                    if (snooze > 0) {
-                        TextButton(onClick = { snooze = (snooze - 1).coerceAtLeast(1) }) { Text("−") }
-                        TextButton(onClick = { snooze = (snooze + 1).coerceAtMost(60) }) { Text("+") }
-                    }
-                    Switch(checked = snooze > 0, onCheckedChange = { snooze = if (it) 10 else 0 })
+                    Text(if (snooze > 0) "Snooze for" else "Off", Modifier.weight(1f))
+                    if (snooze > 0) MinutesMenu(snooze) { snooze = it }
+                    Switch(checked = snooze > 0, onCheckedChange = { snooze = if (it) SnoozeHabit.alarm(Repository.state.value.alarms) else 0 })
                 }
 
                 SectionTitle("Zen build-up")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (zenOn) "Chimes start $zenMinutes min before" else "Off", Modifier.weight(1f))
+                    Text(if (zenOn) "Chimes start ${min(zenMinutes, mostZen)} min before" else "Off", Modifier.weight(1f))
                     if (zenOn) {
-                        TextButton(onClick = { zenMinutes = (zenMinutes - 1).coerceAtLeast(2) }) { Text("−") }
-                        TextButton(onClick = { zenMinutes = (zenMinutes + 1).coerceAtMost(60) }) { Text("+") }
+                        TextButton(onClick = { zenMinutes = (min(zenMinutes, mostZen) - 1).coerceAtLeast(min(2, mostZen)) }) { Text("−") }
+                        TextButton(onClick = { zenMinutes = (zenMinutes + 1).coerceAtMost(mostZen) }) { Text("+") }
                     }
                     Switch(checked = zenOn, onCheckedChange = { zenOn = it })
                 }
@@ -409,13 +424,14 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                                 smartWake = member.smartWake
                                 reminds = member.bedtime != null
                                 member.bedtime?.let { bedtime = ClockTimeDraft(it.hour12, it.minute, it.meridiem) }
+                                bedtimeSnooze = member.bedtimeSnooze
                             }
                         }, label = { Text(name) })
                     }
                     FilterChip(selected = setId == newSet, onClick = { setId = newSet; setName = "" }, label = { Text("New set") })
                 }
                 setId?.let { id ->
-                    OutlinedTextField(setName, { setName = it }, placeholder = { Text("Set name") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(setName, { setName = it }, label = { Text("Set name") }, modifier = Modifier.fillMaxWidth())
                     if (!named) Text("Name this set", color = ZenColors.snooze, style = MaterialTheme.typography.labelLarge)
                     else if (WakeSet.assign(setName, id, names).first != id) {
                         Text("You already have a set with this name, so this alarm joins it.", style = MaterialTheme.typography.bodySmall)
@@ -441,12 +457,12 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                         Switch(checked = reminds, onCheckedChange = { reminds = it })
                     }
                     if (reminds) ExplicitTimePicker(bedtime) { bedtime = it }
-                }
-
-                SectionTitle("Keep")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Pin (never auto-remove)", Modifier.weight(1f))
-                    Switch(checked = pinned, onCheckedChange = { pinned = it })
+                    if (reminds) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (bedtimeSnooze != null) "Remind again after" else "Snooze reminder", Modifier.weight(1f))
+                        bedtimeSnooze?.let { MinutesMenu(it) { m -> bedtimeSnooze = m } }
+                        Switch(checked = bedtimeSnooze != null,
+                            onCheckedChange = { bedtimeSnooze = if (it) SnoozeHabit.bedtime(Repository.state.value.alarms) else null })
+                    }
                 }
             }
         }

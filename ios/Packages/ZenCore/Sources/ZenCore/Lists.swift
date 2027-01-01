@@ -177,6 +177,40 @@ public enum TimerRecents {
     }
 }
 
+/// How long before a timer's end its build-up starts, as the timer form sets it: "10 minutes".
+public struct ZenLead: Hashable, Sendable {
+    public enum Unit: String, CaseIterable, Sendable {
+        case minutes, hours, days, weeks
+        public var seconds: TimeInterval {
+            switch self {
+            case .minutes: return 60
+            case .hours: return 3600
+            case .days: return 86400
+            case .weeks: return 604800
+            }
+        }
+
+        /// The most of this unit that fits in `left`. Nil is a timer whose end isn't set yet. The time between two dates
+        /// can be a hair under the minute it should be, so a millisecond doesn't count.
+        public func most(in left: TimeInterval?) -> Int { min(left.map { Int(($0 + 0.001) / seconds) } ?? 120, 120) }
+    }
+
+    public var amount: Int
+    public var unit: Unit
+
+    public init(_ amount: Int, _ unit: Unit) { self.amount = amount; self.unit = unit }
+
+    public var seconds: TimeInterval { Double(amount) * unit.seconds }
+    public var text: String { "\(amount) \(amount == 1 ? String(unit.rawValue.dropLast()) : unit.rawValue)" }
+
+    /// The same, lowered to fit in `left`: in its own unit if one of those fits, or else in the next smaller one that
+    /// does. Nil when less than a minute is left.
+    public func fitted(to left: TimeInterval?) -> ZenLead? {
+        guard let unit = Unit.allCases.last(where: { $0.seconds <= unit.seconds && $0.most(in: left) > 0 }) else { return nil }
+        return ZenLead(unit == self.unit ? min(amount, unit.most(in: left)) : unit.most(in: left), unit)
+    }
+}
+
 /// Zen on a timer: chimes that speed up over the last `length` seconds before it rings.
 public struct TimerBuildUp: Codable, Hashable, Sendable {
     public var length: TimeInterval

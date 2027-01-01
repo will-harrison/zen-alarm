@@ -6,7 +6,9 @@ import com.willharrison.zenalarm.core.ClockTime
 import com.willharrison.zenalarm.core.RepeatRule
 import com.willharrison.zenalarm.core.TimerBuildUp
 import com.willharrison.zenalarm.core.TimerRecent
+import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.core.ZenCountdown
+import com.willharrison.zenalarm.core.ZenCurve
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -84,9 +86,23 @@ class StateFileTest {
         assertEquals(state, store.load(before))
     }
 
+    /** Alarms and recent timers saved with the old default follow the new one. A running timer, and a chosen steepness, don't change. */
+    @Test fun theOldDefaultSteepnessFollowsTheNewOne() {
+        fun zen(r: Double) = TimerBuildUp(600, r)
+        store.save(AppState(
+            alarms = listOf(AlarmSpec(time = ClockTime.of24(7, 0), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS), lastUsed = before, zen = ZenBuildUp(10, ZenCurve.GOLDEN))),
+            timers = listOf(ActiveTimer(UUID.randomUUID(), 600, "Tea", before.plusSeconds(600), buildUp = zen(ZenCurve.GOLDEN))),
+            timerRecents = listOf(TimerRecent(600, "Tea", before, buildUp = zen(ZenCurve.GOLDEN)), TimerRecent(600, "", before, buildUp = zen(0.7))),
+        ))
+        val state = store.load(before)
+        assertEquals(ZenCurve.STANDARD, state.alarms.single().zen!!.steepness, 0.0)
+        assertEquals(listOf(ZenCurve.STANDARD, 0.7), state.timerRecents.map { it.buildUp!!.steepness })
+        assertEquals(ZenCurve.GOLDEN, state.timers.single().buildUp!!.steepness, 0.0)
+    }
+
     @Test fun smartWakeAndItsReminderSurviveSaving() {
         val alarm = AlarmSpec(time = ClockTime.of24(7, 0), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS), lastUsed = before,
-            smartWake = 30, bedtime = ClockTime.of24(22, 30))
+            smartWake = 30, bedtime = ClockTime.of24(22, 30), bedtimeSnooze = 24)
         store.save(AppState(alarms = listOf(alarm)))
         assertEquals(listOf(alarm), store.load(before).alarms)
     }

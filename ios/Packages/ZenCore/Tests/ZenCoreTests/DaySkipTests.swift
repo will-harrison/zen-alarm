@@ -96,11 +96,11 @@ struct DaySkipTests {
         let now = at(23, 21), ids = alarms.map(\.id)
         DaySkip.choose([ids[0]], of: ids, on: dec(24), in: &alarms)
         #expect(try #require(SmartWake.plans(alarms: alarms, now: now, calendar: cal).first).first == at(24, 6, 50))
-        #expect(SmartWake.bedtimeReminders(alarms: alarms, now: now, calendar: cal).first == at(23, 22, 30))
+        #expect(SmartWake.bedtimeReminders(alarms: alarms, now: now, calendar: cal).first?.at == at(23, 22, 30))
 
         DaySkip.choose(Set(ids), of: ids, on: dec(24), in: &alarms)
         #expect(try #require(SmartWake.plans(alarms: alarms, now: now, calendar: cal).first).first == at(25, 6, 30))
-        #expect(SmartWake.bedtimeReminders(alarms: alarms, now: now, calendar: cal).first == at(24, 22, 30))
+        #expect(SmartWake.bedtimeReminders(alarms: alarms, now: now, calendar: cal).first?.at == at(24, 22, 30))
     }
 
     /// Chosen in the afternoon or before today's ring, tomorrow's skip shows on the alarm straight away.
