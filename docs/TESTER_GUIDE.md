@@ -28,6 +28,7 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - Put two or more alarms in a wake-up set and name it. Are the groups clear, and is what rings next on top?
 - Snooze an alarm in a wake-up set, then tap I'm awake on the Lock Screen. Does the snooze go away, and does the alarm stay quiet?
 - Put a few alarms within the next hour in a wake-up set. Turn I'm awake on, then off before the last one. Do the rest still ring? Leave it on another time: do they all ring the next day?
+- Let a timer ring with your phone locked. Is Stop the only button?
 - Pause a timer, then resume it. Does the end time make sense?
 - On an Always-On screen, start a timer, lock the phone and let the screen dim. Does it say when the timer rings?
 - Start a 10-minute timer with Zen build-up on. How does the build-up sound? Pause it for a minute: do the chimes wait too?

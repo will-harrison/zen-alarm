@@ -137,48 +137,45 @@ final class AlarmScheduler {
         return stableID("zen|\(timer.id.uuidString)|\(Int(timer.endDate(at: Date()).timeIntervalSince1970.rounded()))")
     }
 
-    /// A timer too long for an iOS countdown. Same alert as every timer.
-    static func dateTimerConfig(_ timer: ActiveTimer, osID: UUID) -> ZenConfiguration {
-        let label = timer.label.isEmpty ? "Timer" : timer.label
-        let presentation = AlarmPresentation(
-            alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: label),
-                                           secondaryButton: ZenStyle.snoozeButton,
-                                           secondaryButtonBehavior: .countdown),
-            countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: "Snoozed · \(label)"),
+    /// A finished timer can only be stopped: no snooze. One set by an earlier version keeps its Snooze until it ends,
+    /// because iOS already has it.
+    static func timerPresentation(_ label: String, countsDown: Bool) -> AlarmPresentation {
+        let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: label),
+                                            secondaryButton: nil, secondaryButtonBehavior: nil)
+        guard countsDown else { return AlarmPresentation(alert: alert) }
+        return AlarmPresentation(
+            alert: alert,
+            countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: label),
                                                    pauseButton: ZenStyle.pauseButton),
             paused: AlarmPresentation.Paused(title: LocalizedStringResource(stringLiteral: "Paused · \(label)"),
                                              resumeButton: ZenStyle.resumeButton))
+    }
+
+    /// A timer too long for an iOS countdown. Same alert as every timer.
+    static func dateTimerConfig(_ timer: ActiveTimer, osID: UUID) -> ZenConfiguration {
+        let label = timer.label.isEmpty ? "Timer" : timer.label
         return ZenConfiguration(
-            countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: 60),
+            countdownDuration: nil,
             schedule: .fixed(timer.endDate(at: Date())),
-            attributes: AlarmAttributes(presentation: presentation,
+            attributes: AlarmAttributes(presentation: timerPresentation(label, countsDown: false),
                                         metadata: ZenMetadata(kind: .zen, label: label, wakeSetID: nil),
                                         tintColor: ZenStyle.alertTint),
             stopIntent: AlarmStopIntent(osID: osID.uuidString, specID: ""),
-            secondaryIntent: AlarmSnoozeIntent(osID: osID.uuidString, specID: "", label: label, minutes: 1),
+            secondaryIntent: nil as AlarmSnoozeIntent?,
             sound: .named("zen-chime.wav"))
     }
 
-    /// Timers use the exact same alert buttons as alarms. Timer snooze = 1 minute.
     func startTimer(duration: TimeInterval, label: String) async throws -> UUID {
         let id = UUID()
         let title = label.isEmpty ? TimerRecents.format(duration) + " timer" : label
-        let presentation = AlarmPresentation(
-            alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title),
-                                           secondaryButton: ZenStyle.snoozeButton,
-                                           secondaryButtonBehavior: .countdown),
-            countdown: AlarmPresentation.Countdown(title: LocalizedStringResource(stringLiteral: title),
-                                                   pauseButton: ZenStyle.pauseButton),
-            paused: AlarmPresentation.Paused(title: LocalizedStringResource(stringLiteral: "Paused · \(title)"),
-                                             resumeButton: ZenStyle.resumeButton))
         let config = ZenConfiguration(
-            countdownDuration: Alarm.CountdownDuration(preAlert: duration, postAlert: 60),
+            countdownDuration: Alarm.CountdownDuration(preAlert: duration, postAlert: nil),
             schedule: nil,
-            attributes: AlarmAttributes(presentation: presentation,
+            attributes: AlarmAttributes(presentation: Self.timerPresentation(title, countsDown: true),
                                         metadata: ZenMetadata(kind: .timer, label: title, wakeSetID: nil),
                                         tintColor: ZenStyle.alertTint),
             stopIntent: AlarmStopIntent(osID: id.uuidString, specID: ""),
-            secondaryIntent: AlarmSnoozeIntent(osID: id.uuidString, specID: "", label: title, minutes: 1),
+            secondaryIntent: nil as AlarmSnoozeIntent?,
             sound: .named("zen-chime.wav"))
         _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
         return id

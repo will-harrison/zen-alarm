@@ -34,6 +34,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Under recent timers, the note says how to pin one and no longer explains the list. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Timers have no Snooze any more, on the Lock Screen either. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D58](decisions/README.md#d58))
 
 
 

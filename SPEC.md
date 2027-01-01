@@ -89,20 +89,22 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
   same button. Snoozing by accident is undoable. For an alarm in a wake-up set the Live
   Activity has "I'm awake" as well (section 8), above Cancel snooze.
+- **Timers have no snooze.** One that was set by an earlier version keeps its button until it ends.
 - iOS: while an Always-On screen is dimmed, the countdown of a snooze or a timer says when it
   rings instead (`Rings 7:19 AM`), because iOS hides a dimmed countdown's seconds.
 
 ## 7. Stop and Snooze look the same everywhere
 
-- Alarms and timers present identical alert buttons: same position, color,
-  icon and label. Snooze: orange, `zzz` icon, "Snooze".
+- Every alarm has identical alert buttons: same position, color, icon and label. Snooze: orange,
+  `zzz` icon, "Snooze". A timer has Stop in the same place, and no Snooze.
 - Stop and Snooze are the same kind of control: two equal-size buttons, never a
   slider next to a button.
 - Android: the app draws the whole ringing screen, so this holds fully. Snooze is
-  always the orange button on the left and Stop the red button on the right.
+  always the orange button on the left and Stop the red button on the right. Without a snooze the left
+  stays empty.
 - iOS limit: since iOS 26.1 the system draws the Stop control itself (a slider on
   the Lock Screen) and apps can only style the second button. ZenAlarm can't make
-  Stop a button on iOS; it keeps Snooze identical for alarms and timers.
+  Stop a button on iOS; it keeps Snooze identical for all alarms.
 
 ## 8. Wake-up sets ("I'm awake")
 
@@ -140,7 +142,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 - Recent timers are deduplicated by duration, label and Zen settings: one row per
   distinct timer, most recently used first, at most 6 shown.
 - Recents unused for 14 days drop off unless pinned.
-- Timers use the same alert buttons as alarms (section 7). Timer snooze is 1 min.
+- A finished timer can only be stopped. It has no snooze (section 6).
 
 ## 10. Zen progressive alarm (any time scale)
 

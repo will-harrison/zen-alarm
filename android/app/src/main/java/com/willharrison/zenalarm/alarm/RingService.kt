@@ -155,8 +155,8 @@ class RingService : Service() {
     }
 
     private fun snoozeMinutesFor(key: String, kind: RingKind): Int = when (kind) {
-        RingKind.TIMER -> 1
-        RingKind.ZEN -> 0       // the early smart wake; the alarms themselves are still to come
+        // A finished timer can only be stopped. ZEN is the early smart wake; the alarms themselves are still to come.
+        RingKind.TIMER, RingKind.ZEN -> 0
         else -> {
             val id = runCatching { UUID.fromString(key.removePrefix("alarm|")) }.getOrNull()
             val alarms = Repository.state.value.alarms

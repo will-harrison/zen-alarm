@@ -139,6 +139,13 @@ Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is aver
 - **Turned down:** a list of problems at the top, which still leaves the looking to you. An alert, which has to be
   closed first.
 
+### D58
+**Timers have no snooze** · 2026-12-31
+
+- **Why:** a timer that's done is done, and one more minute was nobody's choice. With Stop alone there is nothing to
+  hit by mistake.
+- **Turned down:** a longer or adjustable snooze. Taking the button off timers that are already running, because that
+  means setting them again in iOS, and a timer could get lost.
 
 ### D57
 **The usual snooze is read from the alarms, not recorded** · 2026-12-31
@@ -483,7 +490,7 @@ The quiet lasts 4 hours. Snooze doesn't do this. An "I'm up" button does it befo
 **Snooze is always visible and can be undone, and looks the same everywhere** · 2026-12-11
 
 On iPhone the system draws Stop itself, as a slider, so only Snooze can be matched there.
-Android has two equal buttons.
+Android has two equal buttons. Timers have only Stop since [D58](#d58).
 - **Why:** in Apple's Clock the two swap places between alarms and timers, and a snooze
   tapped by accident can't be taken back.
 - **Turned down:** taking Snooze off the iPhone alert to avoid a button beside a slider.
