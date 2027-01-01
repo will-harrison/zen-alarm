@@ -54,7 +54,7 @@ struct SleepView: View {
                             }
                             Button("Stop recording, keep tracking") { tracker.stopRecording() }
                         }
-                        Button("I'm awake: stop tracking", role: .destructive) { Task { await tracker.stop() } }
+                        Button("Stop tracking, keep alarms on", role: .destructive) { Task { await tracker.stop() } }
                     }
                     Section {
                         Text("Keep the phone plugged in, near the bed, with ZenAlarm left open or in the background. Don't force-quit it.")

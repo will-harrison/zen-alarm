@@ -53,6 +53,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - While a night is tracked and the device isn't charging, Sleep says that no alarm rings once the battery is empty. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- The button that ends a night is called Stop tracking, keep alarms on. It said I'm awake, which silences a wake-up
+  set elsewhere in the app, and here it doesn't. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

@@ -38,6 +38,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Sleep warns you when your phone isn't charging.
 
+- The button that ends a night now says that your alarms stay on.
 
 
 
