@@ -61,9 +61,10 @@ struct AlarmsView: View {
 
             if let next = groups.next {
                 Section {
-                    Text(monoNumbers: "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar), style: .headline, semibold: true)
+                    Text(monoNumbers: model.authorized ? "Next: " + Format.timeAndDay(next, now: now, calendar: model.calendar)
+                         : "Nothing will ring until alarms are allowed.", style: .headline, semibold: true)
                         .font(.zen(.headline, semibold: true))
-                        .foregroundStyle(ZenStyle.tint)
+                        .foregroundStyle(model.authorized ? ZenStyle.tint : ZenStyle.stopColor)
                     if !due.isEmpty { DaySkipButton(day: day, alarms: due, now: now) }
                 }
             }
@@ -220,7 +221,7 @@ struct AlarmRow: View {
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)
                 }
-                if let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
+                if model.authorized, let next = Planner.nextRing(of: alarm, after: now, calendar: cal) {
                     Text(monoNumbers: "Rings " + Format.relative(from: now, to: next), style: .footnote)
                         .font(.zen(.footnote))
                         .foregroundStyle(.secondary)

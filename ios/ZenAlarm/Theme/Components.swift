@@ -84,6 +84,27 @@ struct PolicyText: View {
     }
 }
 
+/// Below the title of every screen, once alarms were refused or turned off in Settings. Not while iOS is still asking.
+struct NotAllowedNotice: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if model.permission == .denied {
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            } label: {
+                Label("Alarms are turned off, so nothing will ring. Tap to open Settings.", systemImage: "exclamationmark.triangle.fill")
+                    .font(.zen(.subheadline, semibold: true)).foregroundStyle(ZenStyle.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(ZenStyle.highlight, in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.horizontal, 16)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
 /// Above the tab bar: what the last change took away, with Undo. It covers the list instead of
 /// moving it, so nothing slides under a finger. It stays until it's used, closed or something else changes.
 struct UndoNotice: View {
@@ -174,5 +195,6 @@ extension View {
                 }
             }
             .overlay(alignment: .bottom) { UndoNotice() }
+            .safeAreaInset(edge: .top) { NotAllowedNotice() }
     }
 }

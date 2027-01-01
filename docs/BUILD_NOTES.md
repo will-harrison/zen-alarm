@@ -12,6 +12,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Fixed: after a moment with no sound from the microphone, the sleep graph could show an hour of noise, and smart wake could go by it.
 
+- If alarms are turned off for ZenAlarm in Settings, every screen says that nothing will ring.
 
 
 

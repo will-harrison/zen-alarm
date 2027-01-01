@@ -15,6 +15,9 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Fixed: when iOS sends no sound at all for a moment, the next hour of the night no longer counts as loud. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- While alarms aren't allowed in Settings, every screen says that nothing will ring, below its title. That notice
+  used to lie on top of the title, and Alarms still said when an alarm would ring. Saving an alarm or starting a
+  timer says so too. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

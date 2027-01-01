@@ -62,7 +62,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 
 ## 5. Alarm list
 
-- One line at the top says what rings next: `Next: 6:30 AM tomorrow`.
+- One line at the top says what rings next: `Next: 6:30 AM tomorrow`. iOS: while alarms aren't allowed in Settings,
+  every screen says that nothing will ring, and none says when something would.
 - Enabled alarms are in the order they ring next. A wake-up set stays together under its name and
   stands where its soonest alarm does. Alarms with no set go in between.
   - A skipped day counts, so a skipped alarm or set moves below what rings before it's back.

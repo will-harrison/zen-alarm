@@ -54,7 +54,8 @@ final class AppModel {
     static let shared = AppModel()
 
     var state: PersistedState
-    var authorized = AlarmManager.shared.authorizationState == .authorized
+    var permission = AlarmManager.shared.authorizationState
+    var authorized: Bool { permission == .authorized }
     var lastError: String?
     /// Live AlarmKit states, refreshed from `alarmUpdates`.
     var osStates: [UUID: Alarm.State] = [:]
@@ -164,7 +165,7 @@ final class AppModel {
         }
         Task { @MainActor in
             for await auth in AlarmManager.shared.authorizationUpdates {
-                self.authorized = auth == .authorized
+                self.permission = auth
             }
         }
     }
@@ -175,7 +176,7 @@ final class AppModel {
 
     func requestAuthorization() async {
         do {
-            authorized = try await AlarmManager.shared.requestAuthorization() == .authorized
+            permission = try await AlarmManager.shared.requestAuthorization()
         } catch {
             lastError = "Alarm permission request failed: \(error.localizedDescription)"
         }
@@ -222,6 +223,8 @@ final class AppModel {
 
     // MARK: Alarms
 
+    private static let notAllowed = "ZenAlarm isn't allowed to set alarms. Turn on Alarms for it in the Settings app."
+
     /// `setName` names the alarm's wake-up set; a name already in use joins that set.
     func upsert(_ alarm: AlarmSpec, setName: String) async {
         var a = alarm
@@ -235,6 +238,7 @@ final class AppModel {
         if !authorized { await requestAuthorization() }
         let old = state.alarms.first { $0.id == a.id }
         let warning = old.flatMap { WakeSafety.warning(from: $0, to: a, now: Date(), calendar: calendar) }
+        if !authorized { lastError = "Saved, but it won't ring. " + Self.notAllowed }
         await change(undo: warning.map { "Saved. " + $0 }) {
             if let i = state.alarms.firstIndex(where: { $0.id == a.id }) {
                 state.alarms[i] = a
@@ -509,6 +513,7 @@ final class AppModel {
         let asked = Date()
         undo = nil
         if !authorized { await requestAuthorization() }
+        guard authorized else { lastError = "The timer didn't start. " + Self.notAllowed; return }
         do {
             let timer: ActiveTimer
             if ActiveTimer.needsDate(duration: duration) {
