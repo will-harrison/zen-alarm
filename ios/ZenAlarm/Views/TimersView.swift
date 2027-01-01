@@ -85,7 +85,9 @@ struct TimersView: View {
 
                         ZenFields(options: $zen, end: plannedEnd)
 
-                        TextField("Label (optional)", text: $label)
+                        LabeledContent("Timer Name") {
+                            TextField("Timer Name", text: $label, prompt: Text("Optional")).multilineTextAlignment(.trailing)
+                        }
                         Button {
                             blocked = problem.map(Blocked.init)
                             guard let end = plannedEnd(now: Date()) else { return }

@@ -30,6 +30,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Timers have no Snooze any more. One that was already running keeps it until it ends.
 
+- A timer's label is now called Timer Name.
 
 
 

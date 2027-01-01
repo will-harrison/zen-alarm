@@ -208,7 +208,7 @@ fun TimersScreen() {
             }
             ZenFields(zen, plannedEnd(now)?.let { Duration.between(now, it).seconds }) { zen = it }
 
-            OutlinedTextField(label, { label = it }, placeholder = { Text("Label (optional)") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(label, { label = it }, label = { Text("Timer Name") }, placeholder = { Text("Optional") }, modifier = Modifier.fillMaxWidth())
             Button(
                 onClick = {
                     val n = Instant.now()

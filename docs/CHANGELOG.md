@@ -36,6 +36,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Timers have no Snooze any more, on the Lock Screen either. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D58](decisions/README.md#d58))
 
+- A timer's "Label (optional)" is now Timer Name, with a label that stays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 
