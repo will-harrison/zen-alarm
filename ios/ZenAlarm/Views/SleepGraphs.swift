@@ -97,3 +97,54 @@ struct NightCard: View {
         }
     }
 }
+
+/// The morning a night belongs to.
+struct NightTitle: View {
+    let night: SleepSession
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let morning = night.day(calendar: model.calendar).startOfDay(calendar: model.calendar)
+        Text(monoNumbers: Format.dayLabel(morning, calendar: model.calendar), style: .headline, semibold: true)
+            .font(.zen(.headline, semibold: true))
+    }
+}
+
+/// The nights of the last 7 days, one at a time. Swipe, or use the arrows.
+struct NightPager: View {
+    /// Oldest first.
+    let nights: [SleepSession]
+    @Binding var shown: UUID?
+
+    private var index: Int { nights.firstIndex { $0.id == shown } ?? nights.count - 1 }
+
+    private func arrow(_ name: String, _ icon: String, by step: Int) -> some View {
+        Button(name, systemImage: icon) { withAnimation { shown = nights[index + step].id } }
+            .labelStyle(.iconOnly).buttonStyle(.borderless)
+            .foregroundStyle(ZenStyle.tint.opacity(nights.indices.contains(index + step) ? 1 : 0.25))
+            .frame(minWidth: 44, minHeight: 44)
+            .disabled(!nights.indices.contains(index + step))
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            HStack {
+                arrow("Earlier night", "chevron.left", by: -1)
+                Spacer()
+                NightTitle(night: nights[index])
+                Spacer()
+                arrow("Later night", "chevron.right", by: 1)
+            }
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(nights) { NightCard(night: $0).containerRelativeFrame(.horizontal) }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.paging)
+            .scrollPosition(id: $shown)
+            .defaultScrollAnchor(.trailing)
+            .scrollIndicators(.hidden)
+        }
+    }
+}

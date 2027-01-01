@@ -65,7 +65,8 @@ testing. I use it only to find and fix problems. [Apple explains it here](https:
 
 ## Keeping and deleting
 
-- **On your device:** to delete one night, swipe it left on the Sleep screen and tap Delete.
+- **On your device:** to delete one night, open All saved nights on the Sleep screen, swipe the
+  night left and tap Delete.
   After 30 nights, each new one replaces the oldest. Deleting ZenAlarm deletes everything it
   saved there. Backups are yours to delete.
 - **Reports you haven't sent:** they stay on your device until you send or delete them.

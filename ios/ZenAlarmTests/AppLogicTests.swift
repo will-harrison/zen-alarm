@@ -119,6 +119,27 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(try file.load().sleepSessions.map(\.id), [nights[0].id, nights[2].id])
     }
 
+    /// The whole Sleep screen with nights on it, kept as pictures. The night being tracked isn't listed.
+    func testTheSleepScreenWithNights() async throws {
+        let model = AppModel.shared, before = model.state.sleepSessions, tab = model.tab
+        defer { model.state.sleepSessions = before; model.tab = tab }
+        model.state.sleepSessions = (0..<9).map {
+            SleepScreenTests.night(daysAgo: $0, start: Double($0 % 3) - 1, hours: 6.5 + Double($0 % 2), snores: $0 == 0)
+        }
+        model.tab = .sleep
+        let window = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first)
+        func shoot(_ name: String) {
+            let picture = XCTAttachment(image: UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            })
+            picture.name = name
+            picture.lifetime = .keepAlways
+            add(picture)
+        }
+        try await Task.sleep(for: .seconds(5))
+        shoot("Sleep screen")
+    }
+
     /// AlarmKit refuses an alarm that has a countdown screen but no countdown.
     func testOnlyAlarmsWithSnoozeHaveACountdownScreen() {
         var alarm = AlarmSpec(time: ClockTime(hour24: 7, minute: 0), rule: .weekly(RepeatRule.weekdays))

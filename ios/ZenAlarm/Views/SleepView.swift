@@ -6,6 +6,8 @@ struct SleepView: View {
     @Environment(SleepTracker.self) private var tracker
     /// The alarm or set to wake for. Not picked yet means the next one to ring.
     @State private var picked: UUID??
+    /// The night on screen. Nil is the newest.
+    @State private var shown: UUID?
 
     private func time(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
 
@@ -66,25 +68,46 @@ struct SleepView: View {
                     Section { Text(err).foregroundStyle(.red) }
                 }
 
-                Section { PrivacyLink() }
-
                 let nights = model.nights
-                if !nights.isEmpty {
-                    Section(header: ZenHeader("Past nights")) {
-                        ForEach(nights) { night in
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(monoNumbers: night.start.formatted(date: .abbreviated, time: .omitted), style: .headline, semibold: true)
-                                    .font(.zen(.headline, semibold: true))
-                                NightCard(night: night)
-                            }
-                        }
-                        .onDelete { for night in $0.map({ nights[$0] }) { model.deleteNight(night.id) } }
+                let week = SleepWeek.nights(nights, now: Date(), calendar: model.calendar)
+                if !week.isEmpty {
+                    Section(header: ZenHeader("Last 7 days")) {
+                        NightPager(nights: week, shown: $shown)
                     }
+                }
+                Section {
+                    if !nights.isEmpty {
+                        NavigationLink { AllNights() } label: {
+                            Text(monoNumbers: "All saved nights (\(nights.count))", style: .subheadline).font(.zen(.subheadline))
+                        }
+                    }
+                    PrivacyLink()
                 }
             }
             .scrollContentBackground(.hidden)
             .background(ZenStyle.background)
             .zenScreenTitle("Sleep")
         }
+    }
+}
+
+/// Every night that's kept, newest first. Swipe one left to delete it.
+struct AllNights: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let nights = model.nights
+        List {
+            ForEach(nights) { night in
+                VStack(alignment: .leading, spacing: 6) {
+                    NightTitle(night: night)
+                    NightCard(night: night)
+                }
+            }
+            .onDelete { for night in $0.map({ nights[$0] }) { model.deleteNight(night.id) } }
+        }
+        .scrollContentBackground(.hidden)
+        .background(ZenStyle.background)
+        .navigationTitle("All saved nights").navigationBarTitleDisplayMode(.inline)
     }
 }

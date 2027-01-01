@@ -9,6 +9,8 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - Fixed: a night you never stopped was lost if iOS closed the app, for example for an update. Nights are now saved every 5 minutes as they go. Nights that are already gone can't be brought back.
 - Snoring may have shown 0 because iOS stops the sound detector when the phone is locked. This build asks iOS to keep it running.
 - The sleep graph has a time scale and High, Mid and Low.
+- New: swipe back through the last 7 days, one night at a time.
+- Older nights moved to All saved nights, at the bottom of Sleep. Swipe one left there to delete it.
 - Fixed: in light mode the words on Start sleep were too dark to read.
 - The privacy policy opens inside the app and works offline.
 

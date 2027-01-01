@@ -174,13 +174,14 @@ spacing) until it rings continuously at the end time.
   Start sleep action for Shortcuts, Siri and the Action button.
 - If sleep can't start, the app says why.
 - Morning summary: time in bed, snoring episodes, activity graph.
-- iOS: swiping a past night deletes it. Android can't yet.
 
 The rest of this section is iOS only for now.
 
 - **The graph** has a bar for each minute, as high as the share of it that was clearly louder than the
   quiet room, with a time scale and Low, Mid and High. Minutes with snoring are orange.
 - **Snoring** is what Apple's detector is over 60% sure of.
+- **The last 7 days** are shown one night at a time. A night that starts at 6 PM or later belongs to the next day.
+- **All saved nights** lists every night that's kept. Swiping one left offers Delete.
 
 ## 12. World clock
 

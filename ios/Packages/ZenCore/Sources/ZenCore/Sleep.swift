@@ -48,6 +48,28 @@ public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     public var duration: TimeInterval { lastMoment.timeIntervalSince(start) }
 }
 
+extension SleepSession {
+    /// The morning it belongs to: from 6 PM on, the next day's.
+    public func day(calendar: Calendar) -> DayKey {
+        DayKey(calendar.date(byAdding: .hour, value: 6, to: start)!, calendar: calendar)
+    }
+}
+
+/// The last 7 days, for the history.
+public enum SleepWeek {
+    /// Oldest first, today last.
+    public static func days(now: Date, calendar: Calendar) -> [DayKey] {
+        let today = DayKey(now, calendar: calendar)
+        return (-6...0).map { today.adding(days: $0, calendar: calendar) }
+    }
+
+    /// The nights of those days, oldest first. One begun this evening belongs to tomorrow, and is in as well.
+    public static func nights(_ nights: [SleepSession], now: Date, calendar: Calendar) -> [SleepSession] {
+        guard let first = days(now: now, calendar: calendar).first else { return [] }
+        return nights.filter { $0.day(calendar: calendar) >= first }.sorted { $0.start < $1.start }
+    }
+}
+
 /// When smart wake may ring: in the `window` before the first alarm of a set, or of one alarm by itself.
 public struct SmartWakePlan: Hashable, Identifiable, Sendable {
     /// The alarm that rings first.

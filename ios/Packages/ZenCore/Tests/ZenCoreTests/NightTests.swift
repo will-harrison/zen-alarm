@@ -32,4 +32,21 @@ struct NightTests {
         s.minutes = []
         #expect(s.duration == 0)
     }
+
+    // MARK: Days
+
+    @Test func aNightBelongsToItsMorning() {
+        for (start, day) in [(at(12, 30, 23, 30), 31), (at(12, 31, 1, 41), 31), (at(12, 30, 18), 31), (at(12, 30, 17, 59), 30), (at(12, 31, 23), 1)] {
+            #expect(night([0], from: start).day(calendar: calendar).day == day)
+        }
+    }
+
+    @Test func theWeekIsTodayAndTheSixDaysBefore() {
+        let now = at(1, 2, 17, 30)
+        let days = SleepWeek.days(now: now, calendar: calendar)
+        #expect(days.map(\.day) == [27, 28, 29, 30, 31, 1, 2])
+        let nights = [at(1, 2, 0, 30), at(12, 26, 23), at(12, 26, 17), at(12, 20, 23)].map { night([0], from: $0) }
+        #expect(SleepWeek.nights(nights, now: now, calendar: calendar).map(\.start) == [at(12, 26, 23), at(1, 2, 0, 30)])
+        #expect(SleepWeek.nights([], now: now, calendar: calendar).isEmpty)
+    }
 }
