@@ -62,6 +62,19 @@ struct RingingTests {
                          snoozeMinutes: 10, wakeSetID: set)
     }
 
+    /// iOS has nothing to count down, so it refuses. The app mustn't show a snooze that won't ring.
+    @Test func aSnoozeIOSRefusesStillRings() async throws {
+        let alarm = alarm(set: nil)
+        try await with([alarm]) {
+            _ = try await AlarmSnoozeIntent(osID: UUID().uuidString, specID: alarm.id.uuidString, label: "Tea", minutes: 10).perform()
+            let snooze = try #require(model.state.snoozes.first)
+            #expect(model.state.snoozes.count == 1)
+            #expect(try osState(snooze.osID) == .countdown)
+            #expect(abs((snooze.until ?? .distantPast).timeIntervalSinceNow - 600) < 10)
+            #expect(model.lastError == nil)
+        }
+    }
+
     @Test(arguments: ["Lock Screen", "app"])
     func endsTheSetsSnoozeAndNothingElse(from place: String) async throws {
         let snoozed = alarm(.weekly(RepeatRule.everyDay), set: work), later = alarm(.weekly(RepeatRule.everyDay), set: work)

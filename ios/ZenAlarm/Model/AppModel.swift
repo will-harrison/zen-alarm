@@ -474,11 +474,14 @@ final class AppModel {
         return SmartWake.snoozeFits(alarm, at: Date(), alarms: state.alarms, calendar: calendar)
     }
 
-    func alarmSnoozed(osID: UUID, specID: UUID?, label: String, minutes: Int) async {
+    /// If iOS isn't `counting` the snooze down, a new iOS alarm does, so it still rings.
+    func alarmSnoozed(osID: UUID, specID: UUID?, label: String, minutes: Int, counting: Bool) async {
         load()
         state.snoozes.removeAll { $0.osID == osID }
-        state.snoozes.append(SnoozeInfo(osID: osID, specID: specID, label: label,
-                                        until: Date().addingTimeInterval(Double(minutes) * 60)))
+        let until = Date().addingTimeInterval(Double(minutes) * 60)
+        let snooze = SnoozeInfo(osID: osID, specID: specID, label: label, until: until)
+        guard counting else { return await snoozeAgain(snooze, until: until) }
+        state.snoozes.append(snooze)
         save()
     }
 

@@ -38,6 +38,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - If a timer doesn't pause, resume or cancel when you ask, ZenAlarm tries again and tells you.
 
+- If your iPhone doesn't start a snooze, ZenAlarm sets it itself, so it still rings.
 
 ## 1.0 (157), December 31, 2026
 

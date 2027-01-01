@@ -49,6 +49,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - Pause, Resume and Cancel on a timer check that iOS did it, try again, and say so if it didn't. Before, a
   resume that iOS refused was ignored, and the timer stayed paused without a word. iOS only. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Snooze checks that iOS is counting it down. If not, the app sets a new alarm for the same time. Before, the
+  app could show a snooze that iOS never started. iOS only. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 ## 1.0 (157), December 31, 2026
 

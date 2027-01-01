@@ -54,8 +54,8 @@ struct AlarmSnoozeIntent: LiveActivityIntent {
             try? AlarmManager.shared.stop(id: os)
             return .result()
         }
-        try? AlarmManager.shared.countdown(id: os)
-        await AppModel.shared.alarmSnoozed(osID: os, specID: UUID(uuidString: specID), label: label, minutes: minutes)
+        let counting = await AlarmScheduler.ask(os, for: .countdown) { try AlarmManager.shared.countdown(id: $0) }
+        await AppModel.shared.alarmSnoozed(osID: os, specID: UUID(uuidString: specID), label: label, minutes: minutes, counting: counting)
         return .result()
     }
 }

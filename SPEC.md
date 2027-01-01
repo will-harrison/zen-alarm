@@ -92,6 +92,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 - **Timers have no snooze.** One that was set by an earlier version keeps its button until it ends.
 - iOS: while an Always-On screen is dimmed, the countdown of a snooze or a timer says when it
   rings instead (`Rings 7:19 AM`), because iOS hides a dimmed countdown's seconds.
+- If iOS isn't counting a snooze down after Snooze is tapped, the app sets a new alarm for the same time.
 
 ## 7. Stop and Snooze look the same everywhere
 
