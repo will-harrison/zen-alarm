@@ -24,6 +24,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - The day buttons under Custom are easier to hit, and VoiceOver says their names.
 
+- VoiceOver says an alarm's time in one piece, and that a tap opens it.
 
 
 

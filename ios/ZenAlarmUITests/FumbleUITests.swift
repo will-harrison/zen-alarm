@@ -138,7 +138,7 @@ final class FumbleUITests: XCTestCase {
         launch()
         let on = onSwitch("9:00 AM")
         reveal(on)
-        app.staticTexts["9:00"].firstMatch.tap()
+        app.buttons["9:00 AM"].firstMatch.tap()
         XCTAssertTrue(app.buttons["PM"].firstMatch.waitForExistence(timeout: 5))
         app.buttons["PM"].firstMatch.tap()
         app.buttons["Save"].firstMatch.tap()

@@ -36,6 +36,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - VoiceOver says which timer the play button in Recent starts. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- VoiceOver reads an alarm's time as one thing and says that it opens the alarm. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

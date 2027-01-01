@@ -145,7 +145,7 @@ struct AlarmsView: View {
 
 /// Sets a group of alarms apart from the one above it.
 private struct GroupLine: View {
-    var body: some View { Divider().overlay(ZenStyle.icon) }
+    var body: some View { Divider().overlay(ZenStyle.icon).accessibilityHidden(true) }
 }
 
 /// A wake-up set's name, and what can be done with all of it.
@@ -202,6 +202,11 @@ struct AlarmRow: View {
                     if alarm.pinned { Image(systemName: "star.fill").foregroundStyle(.yellow).font(.zen(.caption)) }
                 }
                 .opacity(dimmed)
+                // The row opens with a tap, which VoiceOver and Voice Control would otherwise never mention.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(alarm.time.display + (alarm.pinned ? ", pinned" : ""))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Opens this alarm")
                 Text([alarm.label.isEmpty ? nil : alarm.label,
                       alarm.repeatSummary(calendar: cal),
                       alarm.zen.map { "Zen \($0.minutes) min" },
