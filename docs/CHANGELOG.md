@@ -46,6 +46,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - The note under an alarm's Zen build-up says when its chimes are heard in silent mode. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D61](decisions/README.md#d61))
 
+- Pause, Resume and Cancel on a timer check that iOS did it, try again, and say so if it didn't. Before, a
+  resume that iOS refused was ignored, and the timer stayed paused without a word. iOS only. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 ## 1.0 (157), December 31, 2026

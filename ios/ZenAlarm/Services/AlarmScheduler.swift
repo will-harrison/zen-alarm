@@ -202,6 +202,19 @@ final class AlarmScheduler {
 
     // MARK: Helpers
 
+    /// Asks iOS to change an alarm, then looks whether it did: it can refuse, or agree and change nothing.
+    /// Three tries in three seconds. False if the alarm still isn't as `wanted`, nil being gone.
+    static func ask(_ id: UUID, for wanted: Alarm.State?, _ request: (UUID) throws -> Void) async -> Bool {
+        for _ in 0..<3 {
+            try? request(id)
+            for _ in 0..<10 {
+                if let alarms = try? AlarmManager.shared.alarms, alarms.first(where: { $0.id == id })?.state == wanted { return true }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
+        return false
+    }
+
     /// Of the OS alarms held after an unreadable load, those still scheduled that the app doesn't know.
     static func stillHeld(_ held: Set<UUID>, scheduled: Set<UUID>, known: Set<UUID>) -> Set<UUID> {
         held.intersection(scheduled).subtracting(known)

@@ -168,8 +168,12 @@ final class FirstTestFixesUITests: XCTestCase {
         sleep(61)
         XCTAssertNotEqual(paused.label, before, "the end time didn't move during the pause")
         let moved = paused.label
+        // Here a dropped tap leaves the timer paused, as a refusal by iOS would. Only a refusal shows a
+        // problem, within 3 seconds, so look for that before tapping again.
         app.buttons["Resume"].tap()
-        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
+        if !app.buttons["Pause"].waitForExistence(timeout: 5) { noError() }
+        app.buttons["Resume"].tap(toShow: app.buttons["Pause"])
+        XCTAssertTrue(app.buttons["Pause"].exists)
         XCTAssertEqual(paused.label.prefix(moved.count - 4), moved.prefix(moved.count - 4))
         shoot("Timer resumed after a minute")
         app.buttons["Cancel timer"].tap()

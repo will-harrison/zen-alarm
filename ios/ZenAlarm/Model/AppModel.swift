@@ -516,7 +516,10 @@ final class AppModel {
     func cancelTimer(_ id: UUID) async {
         guard let timer = state.activeTimers.first(where: { $0.id == id }) else { return }
         // `sync` leaves an alarm that is ringing or snoozed alone, so stop it here.
-        try? AlarmManager.shared.cancel(id: AlarmScheduler.osID(timer))
+        guard await AlarmScheduler.ask(AlarmScheduler.osID(timer), for: nil, { try AlarmManager.shared.cancel(id: $0) }) else {
+            lastError = "Couldn't cancel this timer, so it may still ring. Try again."
+            return
+        }
         state.activeTimers.removeAll { $0.id == id }
         let now = Date(), left = timer.remaining(at: now)
         undo = left <= 0 ? nil : Undo(text: "\(timer.label.isEmpty ? TimerRecents.format(timer.duration) + " timer" : timer.label) is cancelled.") { [weak self] in
@@ -528,14 +531,25 @@ final class AppModel {
         await sync()
     }
 
+    // iOS counts the other timers, so the app's timer changes only once iOS has done it. Otherwise
+    // the app could say that a timer is running when it's still paused and won't ring.
+
     func pauseTimer(_ id: UUID) async {
-        try? AlarmManager.shared.pause(id: id)
+        guard let timer = state.activeTimers.first(where: { $0.id == id }) else { return }
+        if timer.ringsAtDate != true, await !AlarmScheduler.ask(id, for: .paused, { try AlarmManager.shared.pause(id: $0) }) {
+            lastError = "Couldn't pause this timer, so it's still running. Try again."
+            return
+        }
         if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].pause(at: Date()) }
         await sync()
     }
 
     func resumeTimer(_ id: UUID) async {
-        try? AlarmManager.shared.resume(id: id)
+        guard let timer = state.activeTimers.first(where: { $0.id == id }) else { return }
+        if timer.ringsAtDate != true, await !AlarmScheduler.ask(id, for: .countdown, { try AlarmManager.shared.resume(id: $0) }) {
+            lastError = "Couldn't resume this timer, so it won't ring. Try again, or cancel it and start a new one."
+            return
+        }
         if let i = state.activeTimers.firstIndex(where: { $0.id == id }) { state.activeTimers[i].resume(at: Date()) }
         await sync()
     }

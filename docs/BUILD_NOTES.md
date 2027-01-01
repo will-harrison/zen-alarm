@@ -36,6 +36,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - A Zen chime's notification shows when your alarm or timer rings, not the time of the chime.
 
+- If a timer doesn't pause, resume or cancel when you ask, ZenAlarm tries again and tells you.
 
 
 ## 1.0 (157), December 31, 2026

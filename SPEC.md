@@ -132,6 +132,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   `Ends at 10:42 AM · 35 min`. Running timers show their end time in the list.
 - Pausing a timer moves its end time: while paused, `Ends at` keeps showing when
   it would ring if resumed now, and after resuming it stays there.
+- If iOS doesn't pause, resume or cancel a timer when asked, the app asks again, then says so. It never shows
+  a timer as running while iOS has it paused. Android's timers are the app's own, so it has no such step.
 - A timer just started stands out: it goes to the top of Running, the screen
   moves to it, and for its first minute it's highlighted and says
   `New · running`. Every timer shows a bar of the time left.
