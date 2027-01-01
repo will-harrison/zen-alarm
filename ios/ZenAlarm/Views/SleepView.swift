@@ -142,8 +142,9 @@ struct AllNights: View {
                     NightTitle(night: night)
                     NightCard(night: night)
                 }
+                // A full swipe would delete it by itself, and a night can't be brought back.
+                .swipeActions(allowsFullSwipe: false) { Button("Delete", role: .destructive) { model.deleteNight(night.id) } }
             }
-            .onDelete { for night in $0.map({ nights[$0] }) { model.deleteNight(night.id) } }
         }
         .scrollContentBackground(.hidden)
         .background(ZenStyle.background)

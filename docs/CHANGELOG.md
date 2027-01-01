@@ -40,6 +40,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - VoiceOver reads out the line with Undo when it appears. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- A long swipe no longer deletes a night or a recorded sound, or pins a timer, by itself. It shows the button. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

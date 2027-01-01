@@ -28,6 +28,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - VoiceOver reads out what you just turned off.
 
+- A long swipe no longer deletes a night or a recorded sound by itself. Tap Delete after the swipe.
 
 
 

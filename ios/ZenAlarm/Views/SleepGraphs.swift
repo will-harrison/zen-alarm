@@ -160,8 +160,10 @@ struct ClipList: View {
         let clips = model.clips[night] ?? []
         List {
             Section {
-                ForEach(clips) { ClipRow(clip: $0) }
-                    .onDelete { model.deleteClips($0.map { clips[$0] }) }
+                ForEach(clips) { clip in
+                    ClipRow(clip: clip)
+                        .swipeActions(allowsFullSwipe: false) { Button("Delete", role: .destructive) { model.deleteClips([clip]) } }
+                }
             } footer: {
                 Text(monoNumbers: "Kept only on this device, and deleted after 7 days. Anyone in the room can be heard.", style: .footnote).font(.zen(.footnote))
             }
