@@ -32,6 +32,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - A Zen build-up can't be longer than the time left, and the timer form offers only the units that fit.
   Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Under recent timers, the note says how to pin one and no longer explains the list. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 

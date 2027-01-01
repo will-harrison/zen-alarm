@@ -26,6 +26,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - A Zen build-up can't be longer than the time left, and you only see the units that fit.
 
+- Recent timers say how to pin one.
 
 
 

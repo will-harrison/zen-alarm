@@ -239,7 +239,7 @@ fun TimersScreen() {
                     IconButton(onClick = { start(r.durationSec, r.label, r.buildUp) }) { Icon(Icons.Default.PlayArrow, "Start", tint = ZenColors.tint) }
                 }
             }
-            item { Text("One row per timer, no duplicates. Unpinned timers drop off after 14 days unused.", style = MaterialTheme.typography.bodySmall) }
+            item { Text("Tap the star to pin a timer. Unpinned timers drop off after 14 days unused.", style = MaterialTheme.typography.bodySmall) }
         }
     }
 }
