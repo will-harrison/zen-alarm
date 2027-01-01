@@ -216,6 +216,7 @@ struct ActiveTimerRow: View {
                 Button(role: .destructive) { Task { await model.cancelTimer(timer.id) } } label: { Image(systemName: "xmark") }
                     .buttonStyle(.bordered).accessibilityLabel("Cancel timer")
             }
+            .controlSize(.large)
             if let first = chimes.first {
                 ChimeStrip(chimes: chimes, start: first, end: end, now: now)
                     .frame(height: 18)

@@ -71,6 +71,7 @@ Central. The Android app is in the same repo and isn't released yet.
   each other, and Skip tomorrow, the names of wake-up sets and places in World aren't broken in the middle of a
   word. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- Pause, Resume and Cancel on a running timer are at least 44 points high and wide. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 ## 1.0 (172), January 1, 2027
 

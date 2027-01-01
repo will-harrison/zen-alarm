@@ -50,6 +50,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - With very large text, Alarms, the repeat choices, sleep graphs and World no longer cut off words.
 
+- Pause and Cancel on a timer are bigger.
 
 ## 1.0 (172), January 1, 2027
 
