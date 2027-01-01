@@ -43,6 +43,7 @@ struct AlarmsView: View {
     private func list(now: Date) -> some View {
         let groups = AlarmList.groups(model.state.alarms, setNames: model.setNames, now: now, calendar: model.calendar)
         let day = DaySkip.day(for: model.state.alarms, now: now, calendar: model.calendar)
+        let plans = model.smartWakePlans
         let due = DaySkip.alarms(model.state.alarms, on: day, now: now, calendar: model.calendar)
         return List {
             if model.state.unreadable {
@@ -70,12 +71,13 @@ struct AlarmsView: View {
             ForEach(groups.active) { group in
                 Section {
                     ForEach(group.alarms) { alarm in
-                        row(alarm, now: now)
+                        row(alarm, now: now, plan: plans.first { $0.id == alarm.id })
                     }
                 } header: {
                     VStack(alignment: .leading, spacing: 8) {
                         if group.id != groups.active.first?.id { GroupLine() }
                         if let name = group.name { SetHeader(id: group.id, name: name, now: now) }
+                        if group.name != nil, let plan = plans.first(where: { $0.id == group.id }) { WakeZone(plan: plan, now: now) }
                     }
                 }
             }
@@ -110,8 +112,8 @@ struct AlarmsView: View {
     }
 
     @ViewBuilder
-    private func row(_ alarm: AlarmSpec, now: Date) -> some View {
-        AlarmRow(alarm: alarm, now: now)
+    private func row(_ alarm: AlarmSpec, now: Date, plan: SmartWakePlan? = nil) -> some View {
+        AlarmRow(alarm: alarm, plan: plan, now: now)
             .contentShape(Rectangle())
             .onTapGesture { editing = Editing(alarm: alarm, isNew: false) }
             // A full swipe would act by itself, so it's off.
@@ -181,6 +183,8 @@ private struct AwakeSwitch: View {
 struct AlarmRow: View {
     @Environment(AppModel.self) private var model
     let alarm: AlarmSpec
+    /// Its smart wake, when it has no set. A set says it above its alarms.
+    let plan: SmartWakePlan?
     let now: Date
 
     var body: some View {
@@ -200,11 +204,12 @@ struct AlarmRow: View {
                 Text([alarm.label.isEmpty ? nil : alarm.label,
                       alarm.repeatSummary(calendar: cal),
                       alarm.zen.map { "Zen \($0.minutes) min" },
-                      alarm.smartWake == nil ? nil : "Smart wake",
+                      alarm.smartWake == nil || plan != nil ? nil : "Smart wake",
                       alarm.enabled || alarm.wakeSetID == nil ? nil : "Wake-up set"]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.zen(.subheadline))
                     .foregroundStyle(.secondary)
+                if let plan { WakeZone(plan: plan, now: now) }
                 if let skip = Planner.skipStatus(of: alarm, now: now, calendar: cal) {
                     Label { Text(monoNumbers: skip, style: .footnote, semibold: true) } icon: { Image(systemName: "calendar.badge.minus") }
                         .font(.zen(.footnote, semibold: true))
@@ -230,6 +235,22 @@ struct AlarmRow: View {
         .opacity(alarm.enabled ? 1 : 0.6)
         // The tap that opens the alarm would otherwise merge the switch into the row for VoiceOver.
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// When smart wake may wake you: before the first alarm of a set, or of an alarm with no set.
+private struct WakeZone: View {
+    @Environment(AppModel.self) private var model
+    let plan: SmartWakePlan
+    let now: Date
+
+    var body: some View {
+        Label {
+            Text(monoNumbers: "Smart wake zone \(Format.time(plan.first - plan.window, calendar: model.calendar)) to "
+                 + Format.timeAndDay(plan.first, now: now, calendar: model.calendar), style: .footnote)
+        } icon: { Image(systemName: "sunrise") }
+            .font(.zen(.footnote))
+            .foregroundStyle(.secondary)
     }
 }
 

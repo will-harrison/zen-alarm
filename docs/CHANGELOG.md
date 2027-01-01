@@ -26,6 +26,7 @@ Central. The Android app is in the same repo and isn't released yet.
   ([D83](decisions/README.md#d83))
 - A line separates all groups on the Alarms screen, not only the alarms with no set.
 - An alarm whose next time is skipped is dimmed.
+- A wake-up set shows its smart wake zone, and so does an alarm with no set.
 
 ## 1.0 (96), December 28, 2026
 

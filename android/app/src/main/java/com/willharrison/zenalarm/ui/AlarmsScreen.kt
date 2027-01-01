@@ -55,6 +55,8 @@ import com.willharrison.zenalarm.core.ClockTimeDraft
 import com.willharrison.zenalarm.core.Format
 import com.willharrison.zenalarm.core.Planner
 import com.willharrison.zenalarm.core.RepeatRule
+import com.willharrison.zenalarm.core.SmartWake
+import com.willharrison.zenalarm.core.SmartWakePlan
 import com.willharrison.zenalarm.core.WakeSet
 import com.willharrison.zenalarm.core.ZenBuildUp
 import com.willharrison.zenalarm.data.Repository
@@ -71,6 +73,7 @@ fun AlarmsScreen() {
     var editing by remember { mutableStateOf<Pair<AlarmSpec, Boolean>?>(null) }
     var skipping by remember { mutableStateOf<AlarmSpec?>(null) }
     val now = rememberNow(10_000)      // what rings next, and in how long, depends on the time
+    val plans = SmartWake.plans(state.alarms, now, Repository.zone)
     val groups = AlarmList.groups(state.alarms, state.wakeSetNames, now, Repository.zone)
 
     val newAlarm = { editing = Repository.newAlarmTemplate() to true }
@@ -124,7 +127,10 @@ fun AlarmsScreen() {
                         }
                     }
                 }
-                items(group.alarms, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
+                plans.firstOrNull { it.id == group.id && group.name != null }?.let { plan -> item(key = "z${group.id}") { WakeZone(plan, now) } }
+                items(group.alarms, key = { it.id }) { a ->
+                    AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }, plan = plans.firstOrNull { it.id == a.id })
+                }
             }
             if (groups.active.isEmpty()) {
                 item { SectionTitle("Active") }
@@ -172,9 +178,10 @@ private fun AwakeSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 private fun GroupLine() = HorizontalDivider(Modifier.padding(vertical = 12.dp))
 
+/** [plan] is its smart wake, when it has no set. A set says it above its alarms. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates: () -> Unit) {
+private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates: () -> Unit, plan: SmartWakePlan? = null) {
     var menu by remember { mutableStateOf(false) }
     val zone = Repository.zone
     // A skipped alarm is on but won't ring next: its time and switch are dimmed, the words that say so aren't.
@@ -191,10 +198,11 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
                     if (a.pinned) Icon(Icons.Default.Star, contentDescription = "Pinned", tint = ZenColors.snooze)
                 }
                 Text(
-                    listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" }, a.smartWake?.let { "Smart wake" },
+                    listOfNotNull(a.label.ifBlank { null }, a.repeatSummary(), a.zen?.let { "Zen ${it.minutes} min" }, a.smartWake?.takeIf { plan == null }?.let { "Smart wake" },
                         a.wakeSetId?.takeIf { !a.enabled }?.let { "Wake-up set" }).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                plan?.let { WakeZone(it, now) }
                 val skip = Planner.skipStatus(a, now, zone)
                 val silenced = a.silencedThrough?.let { through -> Planner.nextDue(a, now, zone)?.toInstant()?.let { it <= through } } == true
                 if (skip != null) Text(monoNumbers(skip), color = ZenColors.tint, style = MaterialTheme.typography.bodySmall)
@@ -246,6 +254,13 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
         }
     }
 }
+
+/** When smart wake may wake you: before the first alarm of a set, or of an alarm with no set. */
+@Composable
+private fun WakeZone(plan: SmartWakePlan, now: Instant) = Text(
+    monoNumbers("Smart wake zone ${timeText(plan.first - plan.window)} to ${Format.timeAndDay(plan.first, now, Repository.zone)}"),
+    style = MaterialTheme.typography.bodySmall,
+)
 
 fun nextDay(t: java.time.LocalTime): LocalDate {
     val now = ZonedDateTime.now(Repository.zone)

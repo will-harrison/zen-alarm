@@ -66,6 +66,8 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   - "I'm awake" doesn't count: the set stays where it is until its last alarm has passed.
 - A line separates the groups, and Recent from them.
 - An alarm whose next time is skipped is on but dimmed: its time and its switch.
+- A set with smart wake on shows when it may wake you, `Smart wake zone 6:30 AM to 7:00 AM tomorrow`,
+  under its name. An alarm with no set shows it in its row.
 - **Recent**: disabled alarms used in the last 30 days.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). Setting a new alarm is as fast as finding an old one.

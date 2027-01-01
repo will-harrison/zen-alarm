@@ -17,6 +17,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - Alarms are in the order they ring next. One you've skipped moves down until it's back.
 - There's a line between the groups on the Alarms screen.
 - An alarm you've skipped is dimmed until it's back.
+- A wake-up set with Smart wake on shows when it may wake you.
 
 ## 1.0 (96), December 28, 2026
 
