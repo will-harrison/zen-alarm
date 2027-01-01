@@ -102,7 +102,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   the set too. Other sets, alarms with no set and timers aren't touched. In the app it can be
   undone (section 17), snooze included.
 - The switch shows from an hour before the set's first alarm until its last, and while one of its alarms
-  is snoozed. While it's on, it always shows.
+  is snoozed. While it's on, it always shows. It doesn't while the set's next alarm is skipped.
 - The switch is on while the set is silenced, whichever of these silenced it. After the last alarm it
   silenced, it's off again by itself: it never reaches the next day.
 - Turned off before that, the alarms still to come ring as set. iOS: a snooze it ended goes on too.

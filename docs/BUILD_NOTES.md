@@ -12,6 +12,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - Skip tomorrow is now a switch. Turn it on to skip everything tomorrow, and off to bring it all back. To skip only some, tap Choose alarms.
 - I'm up is now a switch. It goes off by itself after a wake-up set's last alarm. Going back to sleep? Turn it off and the rest of your alarms ring again, a snoozed one too.
 - I'm up only shows from an hour before a wake-up set's first alarm until its last one, or while you've snoozed one of them.
+- I'm up doesn't show on a wake-up set whose next alarm you've skipped.
 
 ## 1.0 (96), December 28, 2026
 

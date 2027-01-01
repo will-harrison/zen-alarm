@@ -226,13 +226,15 @@ object WakeSet {
 
     /**
      * Whether to offer "I'm awake": from an hour before the set's first alarm until its last.
-     * A snoozed alarm of the set is its next alarm.
+     * A snoozed alarm of the set is its next alarm. Not while its next alarm is skipped.
      */
     fun canBeAwake(setId: UUID, all: List<AlarmSpec>, snoozed: Boolean, now: Instant, zone: ZoneId): Boolean {
         if (snoozed) return true
         val set = all.filter { it.wakeSetId == setId }
         val active = set.filter { it.enabled }
         val next = active.mapNotNull { Planner.nextDue(it, now, zone)?.toInstant() }.minOrNull() ?: return false
+        val skips = active.mapNotNull { Planner.occurrences(it, now, zone, horizonDays = 7, includeSkipped = true).firstOrNull()?.toInstant() }
+        if (skips.any { it < next }) return false
         if (next <= now + Duration.ofHours(1)) return true
         // Between its first and last. A one-time alarm is turned off once it has rung.
         return rings(set.filter { it.enabled || !it.rule.isRepeating }, now - SILENCE, now, zone).any { next <= it + SILENCE }

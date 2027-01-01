@@ -267,11 +267,13 @@ extension WakeSet {
     }
 
     /// Whether to offer "I'm awake": from an hour before the set's first alarm until its last.
-    /// A snoozed alarm of the set is its next alarm.
+    /// A snoozed alarm of the set is its next alarm. Not while its next alarm is skipped.
     public static func canBeAwake(setID: UUID, alarms: [AlarmSpec], snoozed: Bool, now: Date, calendar: Calendar) -> Bool {
         if snoozed { return true }
         let set = alarms.filter { $0.wakeSetID == setID }, active = set.filter(\.enabled)
         guard let next = active.compactMap({ Planner.nextDue(of: $0, after: now, calendar: calendar) }).min() else { return false }
+        let skips = active.flatMap { Planner.occurrences(of: $0, after: now, calendar: calendar, horizonDays: 7, includeSkipped: true).prefix(1) }
+        if skips.contains(where: { $0 < next }) { return false }
         if next <= now + 3600 { return true }
         // Between its first and last. A one-time alarm is turned off once it has rung.
         return rings(set.filter { $0.enabled || !$0.rule.isRepeating }, after: now - silenceWindow, through: now, calendar: calendar)
