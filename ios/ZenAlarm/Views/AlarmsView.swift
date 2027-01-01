@@ -152,14 +152,15 @@ private struct GroupLine: View {
 /// A wake-up set's name, and what can be done with all of it.
 private struct SetHeader: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let id: UUID
     let name: String
     let now: Date
 
     var body: some View {
-        HStack {
-            ZenHeader(name)
-            Spacer()
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
+            ZenHeader(name).frame(maxWidth: .infinity, alignment: .leading)
             if model.offersAwake(id, now: now) { AwakeSwitch(id: id, now: now) }
         }
     }

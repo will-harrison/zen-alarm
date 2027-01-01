@@ -4,6 +4,7 @@ import ZenCore
 /// Skips everything due tomorrow, and says what is skipped already. The words open the screen that skips some of it.
 struct DaySkipButton: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     let day: DayKey
     let alarms: [AlarmSpec]
     let now: Date
@@ -13,7 +14,9 @@ struct DaySkipButton: View {
         let skipped = alarms.filter { $0.skipDays.contains(day) }.count
         let detail = [Format.dayLabel(day.startOfDay(calendar: model.calendar), calendar: model.calendar),
                       Holidays.name(of: day, calendar: model.calendar)].compactMap { $0 }.joined(separator: " · ")
-        HStack {
+        // Side by side, the largest sizes break the words in the middle.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
             Button { model.skipping = day } label: {
                 Label {
                     VStack(alignment: .leading, spacing: 2) {
@@ -24,7 +27,7 @@ struct DaySkipButton: View {
                             .font(.zen(.footnote)).foregroundStyle(ZenStyle.icon)
                         Text("Choose alarms").font(.zen(.footnote, semibold: true)).foregroundStyle(ZenStyle.tint)
                     }
-                } icon: { Image(systemName: "calendar.badge.minus") }
+                } icon: { if !typeSize.isAccessibilitySize { Image(systemName: "calendar.badge.minus") } }
                 .foregroundStyle(skipped == 0 ? ZenStyle.tint : .indigo)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())

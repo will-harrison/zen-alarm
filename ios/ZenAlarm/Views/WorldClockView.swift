@@ -4,6 +4,7 @@ import ZenCore
 
 struct WorldClockView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var adding = false
     /// The row for the phone's own clock, when no saved place has its time.
     @State private var hereID = UUID()
@@ -55,7 +56,9 @@ struct WorldClockView: View {
 
     private func row(_ name: String, zone: TimeZone, now: Date) -> some View {
         let yours = WorldClock.offset(zone, home: model.calendar.timeZone, now: now) == 0
-        return HStack {
+        // Side by side, the largest sizes break a name in the middle of a word.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        return layout {
             VStack(alignment: .leading) {
                 if yours {
                     Text("\(Image(systemName: "clock.fill")) Your time").accessibilityLabel("Your time")

@@ -109,6 +109,7 @@ struct NightGraph: View {
                 }
             }
             .frame(height: 120)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)        // larger labels lie on top of each other
             .padding(.top, moment == nil ? 0 : momentHeight)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Noise from \(clock(night.start)) to \(clock(night.lastMoment)). "
@@ -309,6 +310,7 @@ struct WeekGraph: View {
                     }
                 }
                 .frame(height: 190)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(counted.map { "\(label($0.day(calendar: calendar))): \(clock($0.start)) to \(clock($0.lastMoment))" }.joined(separator: ". "))
 
@@ -321,6 +323,7 @@ struct WeekGraph: View {
                         Spacer()
                         Text(length(SleepWeek.average(zone, of: counted))).font(.zenMono(.subheadline))
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)     // any larger and Restless breaks
                     .accessibilityElement(children: .combine)
                 }
                 Text("Estimated from sound. A microphone can't measure sleep stages such as REM or deep sleep.")

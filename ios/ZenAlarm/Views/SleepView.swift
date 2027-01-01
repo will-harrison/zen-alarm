@@ -96,7 +96,8 @@ struct SleepView: View {
                                 recordTonight = false
                             }
                         } label: {
-                            Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).foregroundStyle(.white).frame(maxWidth: .infinity)
+                            Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).foregroundStyle(.white)
+                                .lineLimit(1).dynamicTypeSize(...DynamicTypeSize.accessibility3).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                     }

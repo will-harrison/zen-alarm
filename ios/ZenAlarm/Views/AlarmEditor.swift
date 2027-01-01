@@ -41,6 +41,7 @@ struct ExplicitTimePicker: View {
 struct AlarmEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let original: AlarmSpec
     let isNew: Bool
@@ -166,7 +167,8 @@ struct AlarmEditor: View {
 
                 Section(header: ZenHeader("Repeat")) {
                     VStack(spacing: 8) {
-                        ForEach(RepeatRule.presetRows, id: \.self) { row in
+                        // At the largest sizes Weekdays and Weekends would both be cut to "Wee…".
+                        ForEach(typeSize.isAccessibilitySize ? RepeatRule.presetRows.joined().map { [$0] } : RepeatRule.presetRows, id: \.self) { row in
                             HStack(spacing: 8) {
                                 ForEach(row, id: \.self) { p in
                                     ChoiceButton(title: p.rawValue, selected: preset == p) { preset = p }
@@ -335,6 +337,7 @@ struct DayToggles: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)     // any larger and the letters don't fit side by side
         .frame(maxWidth: .infinity)
     }
 }

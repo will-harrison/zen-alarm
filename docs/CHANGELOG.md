@@ -67,6 +67,9 @@ Central. The Android app is in the same repo and isn't released yet.
 - Small gray words, such as when an alarm rings, have the gray of the spec. In light mode their contrast goes from
   3.4 to 4.7 to 1. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- At the largest text sizes, Weekdays and Weekends are whole words on rows of their own, graph labels don't cover
+  each other, and Skip tomorrow, the names of wake-up sets and places in World aren't broken in the middle of a
+  word. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 ## 1.0 (172), January 1, 2027
