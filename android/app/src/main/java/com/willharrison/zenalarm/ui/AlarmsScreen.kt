@@ -429,7 +429,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                     FilterChip(selected = setId == newSet, onClick = { setId = newSet; setName = "" }, label = { Text("New set") })
                 }
                 setId?.let { id ->
-                    OutlinedTextField(setName, { setName = it }, placeholder = { Text("Set name") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(setName, { setName = it }, label = { Text("Set name") }, modifier = Modifier.fillMaxWidth())
                     if (!named) Text("Name this set", color = ZenColors.snooze, style = MaterialTheme.typography.labelLarge)
                     else if (WakeSet.assign(setName, id, names).first != id) {
                         Text("You already have a set with this name, so this alarm joins it.", style = MaterialTheme.typography.bodySmall)

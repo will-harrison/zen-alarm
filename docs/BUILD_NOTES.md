@@ -20,6 +20,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - The bedtime reminder can have a Snooze button too.
 
+- A wake-up set's name has a label.
 
 
 

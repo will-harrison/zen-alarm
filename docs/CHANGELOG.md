@@ -25,6 +25,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - The bedtime reminder can have a Snooze button, with its own usual length. It never comes back once its alarm
   has rung. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- The name of a wake-up set has a label that stays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 

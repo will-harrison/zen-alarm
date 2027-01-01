@@ -142,6 +142,7 @@ final class FirstTestFixesUITests: XCTestCase {
         name.typeText("Work")
         XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 5))
         shoot("Naming a wake-up set")
+        XCTAssertTrue(app.staticTexts["Set name"].exists, "the name has no label once it's filled in")
         save.tap()
         XCTAssertTrue(app.staticTexts["WORK"].waitForExistence(timeout: 5))
         XCTAssertTrue(text(containing: "Next: ").exists)

@@ -213,7 +213,9 @@ struct AlarmEditor: View {
                         }
                     }
                     if let id = wakeSetID {
-                        TextField("Set name", text: $setName)
+                        LabeledContent("Set name") {
+                            TextField("Set name", text: $setName, prompt: Text("Name")).multilineTextAlignment(.trailing)
+                        }
                         if WakeSet.cleanName(setName) == nil {
                             Label("Name this set", systemImage: "pencil")
                                 .font(.zen(.footnote, semibold: true)).foregroundStyle(.orange)
