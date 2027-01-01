@@ -6,6 +6,23 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- The times on the Alarms screen, like Rings in 2 h 5 m, now keep up while the screen is open.
+- Fixed: an alarm that rings only once didn't come back when you let its wake-up set ring again.
+- Fixed: an alarm you changed while its wake-up set was quiet stayed quiet. It now rings when it says.
+- Skip tomorrow is now a switch. Turn it on to skip everything tomorrow, and off to bring it all back. To skip only some, tap Choose alarms.
+- I'm up is now a switch. It goes off by itself after a wake-up set's last alarm. Going back to sleep? Turn it off and the rest of your alarms ring again, a snoozed one too.
+- I'm up only shows from an hour before a wake-up set's first alarm until its last one, or while you've snoozed one of them.
+- I'm up doesn't show on a wake-up set whose next alarm you've skipped.
+- I'm up is now called I'm awake, on the Lock Screen too.
+- Alarms are in the order they ring next. One you've skipped moves down until it's back.
+- There's a line between the groups on the Alarms screen.
+- An alarm you've skipped is dimmed until it's back.
+- A wake-up set with Smart wake on shows when it may wake you.
+- Recent shows each alarm once, keeps the same times together, and puts the one you used last on top. Pinned alarms are kept, but no longer go first.
+- The words under Recent say how to keep an alarm: slide it left and tap Pin.
+
+## 1.0 (96), December 28, 2026
+
 - Fixed: I'm up now ends a snooze too, on the Lock Screen and in the app. Before, the snoozed alarm stayed there and rang again. The other alarms in the set stay quiet for 4 hours, as before.
 - Fixed: on a snoozed alarm in a wake-up set, the words on the Lock Screen buttons broke apart. The buttons are now one above the other.
 - Fixed: a snooze could be missing from the Alarms screen while it was still running.

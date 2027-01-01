@@ -5,7 +5,7 @@ import Testing
 @testable import ZenAlarm
 import ZenCore
 
-/// "I'm up" ends its set's snoozes in iOS too, not only in the app's own list, and quiets nothing else.
+/// "I'm awake" ends its set's snoozes in iOS too, not only in the app's own list, and quiets nothing else.
 ///
 /// These alarms really ring, which can restart the simulator's Home Screen and leave the app's window
 /// blank. Files run by name, so this one comes after ReportTests, which takes a picture of that window.
@@ -14,7 +14,6 @@ import ZenCore
 struct RingingTests {
     private let model = AppModel.shared
     private let work = UUID(), gym = UUID()
-    private let noon = ClockTime(hour24: 12, minute: 0)
 
     /// Runs with these alarms alone, then puts back what the app and iOS had.
     private func with(_ alarms: [AlarmSpec], _ body: () async throws -> Void) async throws {
@@ -31,6 +30,7 @@ struct RingingTests {
         }
         model.state.alarms = alarms
         model.state.snoozes = []
+        model.state.endedSnoozes = []
         model.state.wakeSetNames = [work: "Work", gym: "Gym"]
         try await body()
     }
@@ -55,14 +55,16 @@ struct RingingTests {
         return id
     }
 
+    /// Due in an hour.
     private func alarm(_ rule: RepeatRule? = nil, set: UUID?) -> AlarmSpec {
-        let tomorrow = DayKey(Date(), calendar: model.calendar).adding(days: 1, calendar: model.calendar)
-        return AlarmSpec(time: noon, rule: rule ?? .once(tomorrow), snoozeMinutes: 10, wakeSetID: set)
+        let due = Date() + 3600
+        return AlarmSpec(time: ClockTime(due, calendar: model.calendar), rule: rule ?? .once(DayKey(due, calendar: model.calendar)),
+                         snoozeMinutes: 10, wakeSetID: set)
     }
 
     @Test(arguments: ["Lock Screen", "app"])
     func endsTheSetsSnoozeAndNothingElse(from place: String) async throws {
-        let snoozed = alarm(.weekly(RepeatRule.everyDay), set: work), later = alarm(set: work)
+        let snoozed = alarm(.weekly(RepeatRule.everyDay), set: work), later = alarm(.weekly(RepeatRule.everyDay), set: work)
         let otherSet = alarm(set: gym), noSet = alarm(set: nil)
         try await with([snoozed, later, otherSet, noSet]) {
             let mine = try await ringAndSnooze(snoozed), others = [try await ringAndSnooze(otherSet), try await ringAndSnooze(noSet)]
@@ -84,6 +86,55 @@ struct RingingTests {
                 #expect(next < now + 2 * 86_400)
                 #expect(scheduled.contains(AlarmScheduler.stableID(alarm.scheduleFingerprint + "|\(Int(next.timeIntervalSince1970))")))
             }
+            #expect(model.lastError == nil)
+        }
+    }
+
+    /// iOS has exactly what the screen says, with the switch on and after it's off again.
+    @Test func iOSFollowsTheSwitch() async throws {
+        let daily = RepeatRule.weekly(RepeatRule.everyDay)
+        var first = alarm(daily, set: work), second = alarm(daily, set: work)
+        first.time = ClockTime(Date() + 1800, calendar: model.calendar)
+        second.snoozeMinutes = 0
+        let others = [alarm(set: gym), alarm(set: nil)]
+        try await with([first, second] + others) {
+            @MainActor func scheduled() throws -> Set<UUID> { Set(try AlarmManager.shared.alarms.map(\.id)) }
+            @MainActor func id(_ alarm: AlarmSpec, _ ring: Date) -> UUID { AlarmScheduler.stableID(alarm.scheduleFingerprint + "|\(Int(ring.timeIntervalSince1970))") }
+            @MainActor func next(_ alarm: AlarmSpec) throws -> Date { try #require(Planner.nextRing(of: alarm, after: Date(), calendar: model.calendar)) }
+            await model.sync()
+            let before = try scheduled(), today = [id(first, try next(first)), id(second, try next(second))]
+            #expect(before.isSuperset(of: today))
+
+            await model.imUp(wakeSetID: work)
+            #expect(try scheduled() == before.subtracting(today))
+            await model.ringAgain(wakeSetID: work)
+            #expect(try scheduled() == before)
+            #expect(model.lastError == nil)
+        }
+    }
+
+    /// Back to asleep, the snooze goes on as if nothing was tapped, also when there was no other alarm to silence.
+    @Test(arguments: ["Lock Screen", "app"])
+    func turningItOffBringsTheSnoozeBack(from place: String) async throws {
+        var snoozed = alarm(.weekly(RepeatRule.everyDay), set: work)
+        snoozed.time = ClockTime(Date() + 6 * 3600, calendar: model.calendar)
+        try await with([snoozed]) {
+            let id = try await ringAndSnooze(snoozed)
+            let until = try #require(model.state.snoozes.first?.until)
+            #expect(model.offersAwake(work, now: Date()) && !model.isAwake(work, now: Date()))
+            if place == "app" {
+                await model.imUp(wakeSetID: work)
+            } else {
+                _ = try await ImUpIntent(wakeSetID: work.uuidString, alarmID: id.uuidString).perform()
+            }
+            #expect(model.state.snoozes.isEmpty)
+            #expect(model.isAwake(work, now: until - 1) && !model.isAwake(work, now: until))
+
+            await model.ringAgain(wakeSetID: work)
+            let again = try #require(model.state.snoozes.first)
+            #expect(again.until == until)
+            #expect(try osState(again.osID) == .countdown)
+            #expect(model.state.endedSnoozes.isEmpty && !model.isAwake(work, now: Date()))
             #expect(model.lastError == nil)
         }
     }
@@ -126,6 +177,22 @@ struct RingingTests {
             await model.takeBack()
             #expect(model.state.alarms.map(\.silencedThrough) == [nil])
             #expect(model.state.snoozes.isEmpty)
+            #expect(model.lastError == nil)
+        }
+    }
+
+    /// Silenced with its set and taken back, an alarm that rings once is in iOS again.
+    @Test func aOneTimeAlarmComesBackWithItsSet() async throws {
+        let due = Date() + 3600
+        let once = AlarmSpec(time: ClockTime(due, calendar: model.calendar), rule: .once(DayKey(due, calendar: model.calendar)), snoozeMinutes: 0, wakeSetID: work)
+        try await with([once]) {
+            @MainActor func scheduled() throws -> Set<UUID> { Set(try AlarmManager.shared.alarms.map(\.id)) }
+            await model.sync()
+            let before = try scheduled()
+            await model.imUp(wakeSetID: work)
+            #expect(try scheduled().count == before.count - 1)
+            await model.ringAgain(wakeSetID: work)
+            #expect(try scheduled() == before)
             #expect(model.lastError == nil)
         }
     }

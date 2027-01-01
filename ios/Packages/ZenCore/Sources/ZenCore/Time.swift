@@ -120,14 +120,18 @@ public enum Format {
         return f.string(from: date)
     }
 
-    /// "10:42 AM" today, "1:15 AM tomorrow", or "6:30 AM Mon, Dec 28".
-    public static func timeAndDay(_ date: Date, now: Date, calendar: Calendar) -> String {
+    public static func time(_ date: Date, calendar: Calendar) -> String {
         let f = DateFormatter()
         f.calendar = calendar
         f.timeZone = calendar.timeZone
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "h:mm a"
-        let time = f.string(from: date)
+        return f.string(from: date)
+    }
+
+    /// "10:42 AM" today, "1:15 AM tomorrow", or "6:30 AM Mon, Dec 28".
+    public static func timeAndDay(_ date: Date, now: Date, calendar: Calendar) -> String {
+        let time = time(date, calendar: calendar)
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
                                            to: calendar.startOfDay(for: date)).day ?? 0
         return days == 1 ? time + " tomorrow" : days > 1 ? time + " " + dayLabel(date, calendar: calendar) : time

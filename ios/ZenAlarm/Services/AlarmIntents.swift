@@ -3,7 +3,7 @@ import AppIntents
 import Foundation
 
 /// Runs when the system Stop control is used on any ZenAlarm alert.
-/// Handles wake-up sets ("stop one = I'm up") and refreshes the schedule,
+/// Handles wake-up sets ("stop one = I'm awake") and refreshes the schedule,
 /// which keeps date-based alarms topped up every time an alarm rings.
 struct AlarmStopIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Stop Alarm"

@@ -3,33 +3,84 @@ import Foundation
 public enum AlarmList {
     public static let recentDays = 30
 
-    public struct SetGroup: Equatable, Identifiable, Sendable {
+    /// A wake-up set, or alarms with no set that ring one after the other.
+    public struct Group: Equatable, Identifiable, Sendable {
+        /// The set's, or that of the first alarm.
         public var id: UUID
-        public var name: String
+        /// Nil for alarms with no set.
+        public var name: String?
         public var alarms: [AlarmSpec]
     }
 
     public struct Groups: Equatable, Sendable {
         /// The soonest ring of any alarm, wherever it is in the list.
         public var next: Date?
-        public var sets: [SetGroup]
-        /// Enabled alarms with no wake-up set.
-        public var other: [AlarmSpec]
+        public var active: [Group]
         public var recent: [AlarmSpec]
     }
 
-    /// Enabled alarms by wake-up set name, then repeat days, then time.
-    /// Recent = disabled, used in the last 30 days, newest first.
+    /// Enabled alarms by what rings next, a wake-up set standing where its soonest alarm does. A skipped day
+    /// moves an alarm down. Silence doesn't, so a set doesn't leave from under the finger that said "I'm awake".
     public static func groups(_ alarms: [AlarmSpec], setNames: [UUID: String], now: Date, calendar: Calendar) -> Groups {
-        let active = alarms.filter(\.enabled).sorted(by: ordered)
-        let next = active.compactMap { Planner.nextRing(of: $0, after: now, calendar: calendar) }.min()
-        let sets = Dictionary(grouping: active.filter { $0.wakeSetID != nil }, by: { $0.wakeSetID! })
-            .map { SetGroup(id: $0.key, name: setNames[$0.key] ?? "Wake-up set", alarms: $0.value) }
-            .sorted { $0.name.lowercased() < $1.name.lowercased() }
+        let dues: [(alarm: AlarmSpec, at: Date)] = alarms.filter(\.enabled).map {
+            ($0, Planner.nextDue(of: $0, after: now, calendar: calendar) ?? .distantFuture)
+        }
+        let active = dues.sorted { $0.at == $1.at ? ordered($0.alarm, $1.alarm) : $0.at < $1.at }.map(\.alarm)
+        return Groups(next: active.compactMap { Planner.nextRing(of: $0, after: now, calendar: calendar) }.min(),
+                      active: grouped(active, setNames: setNames), recent: recent(alarms, now: now))
+    }
+
+    /// In the order given: a set comes where its first alarm is, and alarms with no set between two sets share a group.
+    public static func grouped(_ alarms: [AlarmSpec], setNames: [UUID: String]) -> [Group] {
+        var groups: [Group] = []
+        for alarm in alarms {
+            if let set = alarm.wakeSetID {
+                if groups.contains(where: { $0.id == set }) { continue }
+                groups.append(Group(id: set, name: setNames[set] ?? "Wake-up set", alarms: alarms.filter { $0.wakeSetID == set }))
+            } else if let last = groups.last, last.name == nil {
+                groups[groups.count - 1].alarms.append(alarm)
+            } else {
+                groups.append(Group(id: alarm.id, name: nil, alarms: [alarm]))
+            }
+        }
+        return groups
+    }
+
+    /// Disabled alarms used in the last 30 days or pinned, last used first. The same alarm shows once, and not at
+    /// all while it's on. Alarms at the same time sit together, where the last used of them is.
+    private static func recent(_ alarms: [AlarmSpec], now: Date) -> [AlarmSpec] {
         let cutoff = now.addingTimeInterval(-Double(recentDays) * 86400)
-        let recent = alarms.filter { !$0.enabled && ($0.pinned || $0.lastUsed >= cutoff) }
-            .sorted { ($0.pinned ? 1 : 0, $0.lastUsed) > ($1.pinned ? 1 : 0, $1.lastUsed) }
-        return Groups(next: next, sets: sets, other: active.filter { $0.wakeSetID == nil }, recent: recent)
+        let on = Set(alarms.filter(\.enabled).map(settings))
+        let rows = Dictionary(grouping: alarms.filter { !$0.enabled && ($0.pinned || $0.lastUsed >= cutoff) }, by: settings)
+            .filter { !on.contains($0.key) }.values
+            .compactMap { copies -> AlarmSpec? in
+                var row = copies.max { ($0.pinned ? 1 : 0, $0.lastUsed) < ($1.pinned ? 1 : 0, $1.lastUsed) }
+                row?.lastUsed = copies.map(\.lastUsed).max()!
+                return row
+            }
+        let used = Dictionary(rows.map { ($0.time, $0.lastUsed) }, uniquingKeysWith: max)
+        func key(_ a: AlarmSpec) -> (Date, Int, Int, Date, String) { (used[a.time]!, a.time.hour24, a.time.minute, a.lastUsed, a.id.uuidString) }
+        return rows.sorted { key($0) > key($1) }
+    }
+
+    /// The off alarms one row in Recent stands for, itself included.
+    public static func copies(of alarm: AlarmSpec, in alarms: [AlarmSpec]) -> Set<UUID> {
+        Set(alarms.filter { !$0.enabled && settings($0) == settings(alarm) }.map(\.id)).union([alarm.id])
+    }
+
+    private static let noID = UUID()
+
+    /// What makes two alarms the same: everything that was set, not which one it is or when it was used.
+    private static func settings(_ alarm: AlarmSpec) -> AlarmSpec {
+        var same = alarm
+        same.id = noID
+        same.enabled = false
+        same.pinned = false
+        same.lastUsed = .distantPast
+        same.silencedThrough = nil
+        // With repeat "None" the app chose the day, not the user.
+        if alarm.preset == .next { same.rule = .weekly([]) }
+        return same
     }
 
     /// Repeat days from Monday (weekdays before weekends), one-time alarms last by date, then time.
@@ -50,7 +101,8 @@ public enum AlarmList {
         let cutoff = now.addingTimeInterval(-Double(recentDays) * 86400)
         return alarms.compactMap { a in
             var a = a
-            if a.enabled, case .once = a.rule, Planner.nextRing(of: a, after: now, calendar: calendar) == nil {
+            // Silenced isn't passed: the silence can still be taken back.
+            if a.enabled, case .once = a.rule, Planner.nextDue(of: a, after: now, calendar: calendar) == nil {
                 a.enabled = false
             }
             Planner.pruneSkips(&a, now: now, calendar: calendar)

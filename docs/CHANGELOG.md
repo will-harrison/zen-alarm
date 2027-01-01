@@ -8,6 +8,31 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- The Alarms screen follows the clock every minute while it's open, so what rings next and in how long stay true.
+  ([#38](https://github.com/will-harrison/zen-alarm/pull/38))
+- Fixed: a one-time alarm in a silenced wake-up set was turned off for good, so it didn't come back with the others.
+- Fixed: an alarm edited while its set was silenced stayed silent, though the edit screen said when it would ring. iPhone and iPad.
+- Skip tomorrow is a switch on iPhone and iPad. On, it skips everything due that day. Choose alarms, next to
+  it, still skips only some. ([D80](decisions/README.md#d80))
+- "I'm up" is a switch on each wake-up set. It goes off by itself after the set's last alarm, and can be turned
+  off before that to have the rest ring again, a snooze included. It took the place of Ring again. Android too,
+  without the snooze. ([D81](decisions/README.md#d81))
+- "I'm up" and Stop silence a wake-up set through its last alarm, not for a flat 4 hours.
+- "I'm up" shows from an hour before a wake-up set's first alarm until its last, and while one of them is snoozed.
+  ([D82](decisions/README.md#d82))
+- "I'm up" doesn't show while a wake-up set's next alarm is skipped.
+- "I'm up" is called "I'm awake", on the Lock Screen too.
+- Alarms are listed by what rings next. A wake-up set stands where its soonest alarm does, and a skipped day moves an alarm down.
+  ([D83](decisions/README.md#d83))
+- A line separates all groups on the Alarms screen, not only the alarms with no set.
+- An alarm whose next time is skipped is dimmed.
+- A wake-up set shows its smart wake zone, and so does an alarm with no set.
+- Recent shows each alarm once, keeps the same times together and puts the last used first. Pinned alarms no longer go on top.
+  ([D84](decisions/README.md#d84))
+- The words under Recent say how to pin an alarm.
+
+## 1.0 (96), December 28, 2026
+
 - "I'm up" ends a snooze in its wake-up set, on the Lock Screen and in the app. It only silenced
   the other alarms, so the snoozed one stayed and rang again. In the app, Undo brings the snooze
   back too. Android's button does the same. ([#33](https://github.com/will-harrison/zen-alarm/pull/33), [D47](decisions/README.md#d47))

@@ -39,13 +39,14 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   It says so as soon as the next ring or tomorrow is skipped, and still says when it rings next.
 - The alarm itself stays on. Only those dates are skipped, and past skip dates
   are deleted automatically.
-- **Skip tomorrow** (iOS only for now) sits under the Next line on Alarms whenever a
-  repeating alarm is due that day. It lists that day's repeating alarms by wake-up set, all
-  ticked. Untick a set or an alarm to let it ring. Save changes that day only.
-  - The button and the screen always name the day. From midnight to 4 AM, while something
+- **Skip tomorrow** (iOS only for now) is a switch under the Next line on Alarms whenever a
+  repeating alarm is due that day. On, it skips all of that day's repeating alarms. Off, they're all back.
+  - **Choose alarms**, beside the switch, lists them by wake-up set, all ticked. Untick a set or
+    an alarm to let it ring. Save changes that day only.
+  - The switch and the screen always name the day. From midnight to 4 AM, while something
     still rings that morning, it says **Skip today**: "tomorrow" is the morning ahead.
-  - Afterwards the button says `Skipping 3 of 4 tomorrow`. Tap it to change it, or tap **Undo**.
-  - No single tap, long swipe or notification skips an alarm by itself.
+  - While some are skipped the switch is on and says `Skipping 3 of 4 tomorrow`.
+  - No long swipe or notification skips an alarm by itself.
   - An alarm set for that one date isn't in the list. The screen says it still rings.
   - Smart wake and its bedtime reminder follow the alarms that are left (section 11).
 - **Before a US holiday** (iOS only for now), a notification at 8:00 PM the evening before
@@ -59,12 +60,20 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 ## 5. Alarm list
 
 - One line at the top says what rings next: `Next: 6:30 AM tomorrow`.
-- Enabled alarms are grouped by wake-up set, under the set's name with its
-  "I'm up" button. Alarms with no set come after a divider. Inside each group they
-  are sorted by repeat days (weekdays, then weekends, one-time alarms last), then time.
-- **Recent**: disabled alarms used in the last 30 days.
+- Enabled alarms are in the order they ring next. A wake-up set stays together under its name and
+  stands where its soonest alarm does. Alarms with no set go in between.
+  - A skipped day counts, so a skipped alarm or set moves below what rings before it's back.
+  - "I'm awake" doesn't count: the set stays where it is until its last alarm has passed.
+- A line separates the groups, and Recent from them.
+- An alarm whose next time is skipped is on but dimmed: its time and its switch.
+- A set with smart wake on shows when it may wake you, `Smart wake zone 6:30 AM to 7:00 AM tomorrow`,
+  under its name. An alarm with no set shows it in its row.
+- **Recent**: disabled alarms used in the last 30 days, last used first.
+  - Alarms that are the same in everything that can be set show once, and not while one of them is on. Nothing is
+    deleted for it. Deleting, pinning or unpinning the row goes for all of them.
+  - Alarms at the same time sit together, whatever else differs, where the last used of them is.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
-  (star). Setting a new alarm is as fast as finding an old one.
+  (star). The list says how to pin. Setting a new alarm is as fast as finding an old one.
 
 ## 6. Snooze
 
@@ -73,7 +82,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 - A snoozed alarm is always visible: in-app banner `Snoozed · rings 7:19 AM
   [Cancel snooze]`, plus a Lock Screen / Dynamic Island Live Activity with the
   same button. Snoozing by accident is undoable. For an alarm in a wake-up set the Live
-  Activity has "I'm up" as well (section 8), above Cancel snooze.
+  Activity has "I'm awake" as well (section 8), above Cancel snooze.
 - iOS: while an Always-On screen is dimmed, the countdown of a snooze or a timer says when it
   rings instead (`Rings 7:19 AM`), because iOS hides a dimmed countdown's seconds.
 
@@ -95,13 +104,16 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   have a name (up to 40 characters). Typing a name another set has joins that set.
   Sets made before names existed are called `Set from 6:30 AM`, after their first
   alarm; editing the name on any of its alarms renames the set.
-- **Stop** on any alarm in a set silences the rest of that set for the next
-  4 hours. Snooze doesn't. An "I'm up" button in the app and in the Live
-  Activity does the same thing without waiting for an alarm to ring, and ends any snooze in
+- **Stop** on any alarm in a set silences the rest of that set, through its last alarm in the next
+  4 hours. Snooze doesn't. **I'm awake**, a switch on the set in the app and a button in the Live
+  Activity, does the same thing without waiting for an alarm to ring, and ends any snooze in
   the set too. Other sets, alarms with no set and timers aren't touched. In the app it can be
   undone (section 17), snooze included.
-- iOS: while a set is silenced, **Ring again** takes the place of "I'm up" and takes it back,
-  whichever of these silenced it. A snooze that "I'm up" ended stays ended.
+- The switch shows from an hour before the set's first alarm until its last, and while one of its alarms
+  is snoozed. While it's on, it always shows. It doesn't while the set's next alarm is skipped.
+- The switch is on while the set is silenced, whichever of these silenced it. After the last alarm it
+  silenced, it's off again by itself: it never reaches the next day.
+- Turned off before that, the alarms still to come ring as set. iOS: a snooze it ended goes on too.
 
 ## 9. Timers
 
@@ -203,7 +215,7 @@ Carried over from the original Expo version of this repo.
 | Secondary text, icons | `#6b7583` | `#9BA1A6` |
 | Dividers | `#e2e5ea` | system |
 | Snooze banner | `#cdd5ea` | `#1f2a37` |
-| "I'm up" (success) | `#4c8a1a` | `#6fb43a` |
+| "I'm awake" (success) | `#4c8a1a` | `#6fb43a` |
 | Stop | `#b4462f` | `#DC2626` |
 | Snooze | `#F59E0B` | `#F59E0B` |
 
@@ -251,7 +263,7 @@ must have it before its first release.
 
 - **Afterwards** a line above the tab bar says what's off, with **Undo**. It stays until it's used,
   closed or something else changes. It comes after turning an alarm off, deleting it, Skip next,
-  Skip dates, "I'm up", Cancel snooze and cancelling a timer. Skip tomorrow has its own Undo, under Next.
+  Skip dates, "I'm awake", Cancel snooze and cancelling a timer. Skip tomorrow has the line too, besides its switch.
 - **So does saving an edit** that takes away a ring that was due at its time, turns snooze off or
   makes it longer: `Saved. It won't ring at 6:30 AM tomorrow any more.` An earlier time counts
   too: 1:30 instead of 6:30 rings in the night, not in the morning.

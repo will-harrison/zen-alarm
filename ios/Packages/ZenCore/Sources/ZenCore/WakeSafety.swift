@@ -24,7 +24,7 @@ public enum WakeSafety {
 }
 
 extension WakeSet {
-    /// Takes back "I'm up", or the silence after one alarm of the set was stopped.
+    /// Takes back "I'm awake", or the silence after one alarm of the set was stopped.
     public static func ringAgain(setID: UUID, alarms: inout [AlarmSpec]) {
         for i in alarms.indices where alarms[i].wakeSetID == setID { alarms[i].silencedThrough = nil }
     }

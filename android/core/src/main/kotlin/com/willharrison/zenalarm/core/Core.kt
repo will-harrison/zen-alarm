@@ -103,7 +103,7 @@ data class AlarmSpec(
     val zen: ZenBuildUp? = null,
     val pinned: Boolean = false,
     val lastUsed: Instant = Instant.now(),
-    val silencedThrough: Instant? = null,  // "I'm up" in a wake-up set
+    val silencedThrough: Instant? = null,  // "I'm awake" in a wake-up set
     val ringsNextTime: Boolean = false,    // repeat "None": rule is a Once whose day the app chose, not the user
     /** Minutes before the first alarm of its set (or before this one) that smart wake may ring. Null is off. Shared by a whole set. */
     val smartWake: Int? = null,
@@ -178,6 +178,13 @@ object Planner {
         return occurrences(alarm, now, zone, horizonDays = 400).firstOrNull()
     }
 
+    /** The next ring that isn't skipped, silenced or not: where the alarm stands in the day. */
+    fun nextDue(alarm: AlarmSpec, now: Instant, zone: ZoneId): ZonedDateTime? = nextRing(alarm.copy(silencedThrough = null), now, zone)
+
+    /** True while the next time it's set for is skipped. Skips of a later day don't count: it still rings before that. */
+    fun skipsNext(alarm: AlarmSpec, now: Instant, zone: ZoneId): Boolean = alarm.enabled && alarm.rule.isRepeating &&
+        occurrences(alarm, now, zone, horizonDays = 7, includeSkipped = true).firstOrNull()?.toLocalDate() in alarm.skipDays
+
     /** Null when neither the next ring nor tomorrow is skipped. */
     fun skipStatus(alarm: AlarmSpec, now: Instant, zone: ZoneId): String? {
         if (!alarm.enabled || !alarm.rule.isRepeating) return null
@@ -200,11 +207,46 @@ object Planner {
 object WakeSet {
     val SILENCE: Duration = Duration.ofHours(4)
 
-    /** Stopping one alarm in a set silences the others for 4 hours. */
-    fun afterStop(stopped: AlarmSpec, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> {
-        val set = stopped.wakeSetId ?: return all
-        return all.map { if (it.wakeSetId == set && it.id != stopped.id) it.copy(silencedThrough = now + SILENCE) else it }
+    /**
+     * "I'm awake": silences the set's alarms through its last one in the next 4 hours, and no further, so it ends by itself.
+     * [stopped] is the alarm that was just stopped: moved to a later time while it rang, it still rings.
+     */
+    fun imUp(setId: UUID, all: List<AlarmSpec>, now: Instant, zone: ZoneId, stopped: UUID? = null): List<AlarmSpec> {
+        val others = all.filter { it.wakeSetId == setId && it.enabled && it.id != stopped }
+        val last = rings(others, now, now + SILENCE, zone).maxOrNull()
+        return all.map { if (it in others) it.copy(silencedThrough = last) else it }
     }
+
+    /** Stopping one alarm in a set silences the others, like "I'm awake". */
+    fun afterStop(stopped: AlarmSpec, all: List<AlarmSpec>, now: Instant, zone: ZoneId): List<AlarmSpec> =
+        stopped.wakeSetId?.let { imUp(it, all, now, zone, stopped.id) } ?: all
+
+    /** Takes back "I'm awake", or the silence after one alarm of the set was stopped. */
+    fun ringAgain(setId: UUID, all: List<AlarmSpec>): List<AlarmSpec> = all.map { if (it.wakeSetId == setId) it.copy(silencedThrough = null) else it }
+
+    /** On until the last ring it silenced would have come. */
+    fun isAwake(setId: UUID, all: List<AlarmSpec>, now: Instant): Boolean =
+        all.any { it.wakeSetId == setId && it.silencedThrough?.isAfter(now) == true }
+
+    /**
+     * Whether to offer "I'm awake": from an hour before the set's first alarm until its last.
+     * A snoozed alarm of the set is its next alarm. Not while its next alarm is skipped.
+     */
+    fun canBeAwake(setId: UUID, all: List<AlarmSpec>, snoozed: Boolean, now: Instant, zone: ZoneId): Boolean {
+        if (snoozed) return true
+        val set = all.filter { it.wakeSetId == setId }
+        val active = set.filter { it.enabled }
+        val next = active.mapNotNull { Planner.nextDue(it, now, zone)?.toInstant() }.minOrNull() ?: return false
+        val skips = active.mapNotNull { Planner.occurrences(it, now, zone, horizonDays = 7, includeSkipped = true).firstOrNull()?.toInstant() }
+        if (skips.any { it < next }) return false
+        if (next <= now + Duration.ofHours(1)) return true
+        // Between its first and last. A one-time alarm is turned off once it has rung.
+        return rings(set.filter { it.enabled || !it.rule.isRepeating }, now - SILENCE, now, zone).any { next <= it + SILENCE }
+    }
+
+    /** Every ring that isn't skipped, silenced or not. */
+    private fun rings(alarms: List<AlarmSpec>, after: Instant, through: Instant, zone: ZoneId): List<Instant> =
+        alarms.flatMap { Planner.occurrences(it.copy(silencedThrough = null), after, zone, horizonDays = 1) }.map { it.toInstant() }.filter { it <= through }
 
     const val MAX_NAME_LENGTH = 40
 
@@ -236,18 +278,16 @@ object WakeSet {
     /** Smart wake is a setting of the whole set: what was just chosen on one alarm goes for the others. */
     fun shareSmartWake(from: AlarmSpec, all: List<AlarmSpec>): List<AlarmSpec> =
         if (from.wakeSetId == null) all else all.map { if (it.wakeSetId == from.wakeSetId) it.copy(smartWake = from.smartWake, bedtime = from.bedtime) else it }
-
-    fun imUp(setId: UUID, all: List<AlarmSpec>, now: Instant): List<AlarmSpec> =
-        all.map { if (it.wakeSetId == setId) it.copy(silencedThrough = now + SILENCE) else it }
 }
 
 object AlarmList {
     const val RECENT_DAYS = 30L
 
-    data class SetGroup(val id: UUID, val name: String, val alarms: List<AlarmSpec>)
+    /** A wake-up set, or alarms with no set that ring one after the other: then id is the first alarm's and name is null. */
+    data class Group(val id: UUID, val name: String?, val alarms: List<AlarmSpec>)
 
-    /** next = the soonest ring of any alarm; other = enabled alarms with no wake-up set. */
-    data class Groups(val next: Instant?, val sets: List<SetGroup>, val other: List<AlarmSpec>, val recent: List<AlarmSpec>)
+    /** next = the soonest ring of any alarm. */
+    data class Groups(val next: Instant?, val active: List<Group>, val recent: List<AlarmSpec>)
 
     /** Repeat days from Monday (weekdays before weekends), one-time alarms last by date, then time. */
     private val order = compareBy<AlarmSpec>(
@@ -256,24 +296,63 @@ object AlarmList {
         { a -> a.time.localTime },
     )
 
-    /** Enabled alarms by wake-up set name, then repeat days, then time. */
+    /**
+     * Enabled alarms by what rings next, a wake-up set standing where its soonest alarm does. A skipped day
+     * moves an alarm down. Silence doesn't, so a set doesn't leave from under the finger that said "I'm awake".
+     */
     fun groups(alarms: List<AlarmSpec>, setNames: Map<UUID, String>, now: Instant, zone: ZoneId): Groups {
-        val active = alarms.filter { it.enabled }.sortedWith(order)
-        val next = active.mapNotNull { Planner.nextRing(it, now, zone)?.toInstant() }.minOrNull()
-        val sets = active.filter { it.wakeSetId != null }.groupBy { it.wakeSetId!! }
-            .map { (id, members) -> SetGroup(id, setNames[id] ?: "Wake-up set", members) }
-            .sortedBy { it.name.lowercase() }
-        val cutoff = now - Duration.ofDays(RECENT_DAYS)
-        val recent = alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }
-            .sortedWith(compareByDescending<AlarmSpec> { it.pinned }.thenByDescending { it.lastUsed })
-        return Groups(next, sets, active.filter { it.wakeSetId == null }, recent)
+        val active = alarms.filter { it.enabled }.sortedWith(order).sortedBy { Planner.nextDue(it, now, zone)?.toInstant() ?: Instant.MAX }
+        return Groups(active.mapNotNull { Planner.nextRing(it, now, zone)?.toInstant() }.minOrNull(), grouped(active, setNames), recent(alarms, now))
     }
+
+    /** In the order given: a set comes where its first alarm is, and alarms with no set between two sets share a group. */
+    private fun grouped(alarms: List<AlarmSpec>, setNames: Map<UUID, String>): List<Group> {
+        val groups = mutableListOf<Group>()
+        for (a in alarms) {
+            val last = groups.lastOrNull()
+            when {
+                a.wakeSetId != null -> if (groups.none { it.id == a.wakeSetId }) {
+                    groups += Group(a.wakeSetId, setNames[a.wakeSetId] ?: "Wake-up set", alarms.filter { it.wakeSetId == a.wakeSetId })
+                }
+                last != null && last.name == null -> groups[groups.lastIndex] = last.copy(alarms = last.alarms + a)
+                else -> groups += Group(a.id, null, listOf(a))
+            }
+        }
+        return groups
+    }
+
+    /**
+     * Disabled alarms used in the last 30 days or pinned, last used first. The same alarm shows once, and not at
+     * all while it's on. Alarms at the same time sit together, where the last used of them is.
+     */
+    private fun recent(alarms: List<AlarmSpec>, now: Instant): List<AlarmSpec> {
+        val cutoff = now - Duration.ofDays(RECENT_DAYS)
+        val on = alarms.filter { it.enabled }.map(::settings).toSet()
+        val rows = alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }.groupBy(::settings).filterKeys { it !in on }.values
+            .map { copies -> copies.sortedWith(compareBy({ it.pinned }, { it.lastUsed })).last().copy(lastUsed = copies.maxOf { it.lastUsed }) }
+        val used = rows.groupBy { it.time }.mapValues { (_, same) -> same.maxOf { it.lastUsed } }
+        return rows.sortedWith(compareByDescending<AlarmSpec> { used.getValue(it.time) }.thenByDescending { it.time.localTime }.thenByDescending { it.lastUsed })
+    }
+
+    /** The off alarms one row in Recent stands for, itself included. */
+    fun copies(of: AlarmSpec, all: List<AlarmSpec>): Set<UUID> =
+        all.filter { !it.enabled && settings(it) == settings(of) }.map { it.id }.toSet() + of.id
+
+    private val NO_ID = UUID(0, 0)
+
+    /** What makes two alarms the same: everything that was set, not which one it is or when it was used. */
+    private fun settings(a: AlarmSpec) = a.copy(
+        id = NO_ID, enabled = false, pinned = false, lastUsed = Instant.EPOCH, silencedThrough = null,
+        // With repeat "None" the app chose the day, not the user.
+        rule = if (a.ringsNextTime) RepeatRule.Weekly(emptySet()) else a.rule,
+    )
 
     fun ageOut(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<AlarmSpec> {
         val cutoff = now - Duration.ofDays(RECENT_DAYS)
         return alarms.mapNotNull { a0 ->
             var a = Planner.pruneSkips(a0, now, zone)
-            if (a.enabled && a.rule is RepeatRule.Once && Planner.nextRing(a, now, zone) == null) a = a.copy(enabled = false)
+            // Silenced isn't passed: the silence can still be taken back.
+            if (a.enabled && a.rule is RepeatRule.Once && Planner.nextDue(a, now, zone) == null) a = a.copy(enabled = false)
             if (!a.enabled && !a.pinned && a.lastUsed.isBefore(cutoff)) null else a
         }
     }

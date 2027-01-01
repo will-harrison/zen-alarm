@@ -64,6 +64,7 @@ extension PersistedState {
         places = list(.places)
         sleepSessions = list(.sleepSessions)
         snoozes = list(.snoozes)
+        endedSnoozes = list(.endedSnoozes)
         managedIDs = read(.managedIDs, or: [])
         wakeSetNames = read(.wakeSetNames, or: [:])
         unreadable = read(.unreadable, or: false)
