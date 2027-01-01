@@ -121,7 +121,7 @@ struct RingingTests {
         try await with([snoozed]) {
             let id = try await ringAndSnooze(snoozed)
             let until = try #require(model.state.snoozes.first?.until)
-            #expect(!model.isAwake(work, now: Date()))
+            #expect(model.offersAwake(work, now: Date()) && !model.isAwake(work, now: Date()))
             if place == "app" {
                 await model.imUp(wakeSetID: work)
             } else {

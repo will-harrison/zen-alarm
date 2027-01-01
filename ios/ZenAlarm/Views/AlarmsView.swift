@@ -154,7 +154,7 @@ private struct SetHeader: View {
         HStack {
             ZenHeader(name)
             Spacer()
-            AwakeSwitch(id: id, now: now)
+            if model.offersAwake(id, now: now) { AwakeSwitch(id: id, now: now) }
         }
     }
 }

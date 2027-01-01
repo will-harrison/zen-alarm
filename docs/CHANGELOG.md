@@ -18,6 +18,8 @@ Central. The Android app is in the same repo and isn't released yet.
   off before that to have the rest ring again, a snooze included. It took the place of Ring again. Android too,
   without the snooze. ([D81](decisions/README.md#d81))
 - "I'm up" and Stop silence a wake-up set through its last alarm, not for a flat 4 hours.
+- "I'm up" shows from an hour before a wake-up set's first alarm until its last, and while one of them is snoozed.
+  ([D82](decisions/README.md#d82))
 
 ## 1.0 (96), December 28, 2026
 

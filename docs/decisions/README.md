@@ -13,6 +13,13 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D82
+**"I'm up" shows from an hour before a set's first alarm until its last** · 2026-12-31
+
+- **Why:** earlier, the likely reason to tap it is a mistake in the night. After the last alarm there is nothing left to quiet.
+- **Turned down:** showing it greyed out the rest of the day, which is one more thing on a crowded screen.
+- **Limit:** someone who is up more than an hour early has to wait, or turn on Skip today before 4 AM.
+
 ### D81
 **"I'm up" is a switch that lasts until the set's last alarm** · 2026-12-31
 

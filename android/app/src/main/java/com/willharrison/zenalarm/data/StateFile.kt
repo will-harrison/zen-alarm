@@ -38,6 +38,8 @@ data class AppState(
     /** Something in the saved file couldn't be read; the app says so until it's dismissed. */
     val unreadable: Boolean = false,
 ) {
+    fun isSnoozed(setId: UUID) = snoozes.any { it.isIn(setId) }
+
     /** "I'm awake": the set's snoozes end, and its other alarms are silenced. */
     fun imUp(setId: UUID, now: Instant, zone: ZoneId) = copy(alarms = WakeSet.imUp(setId, alarms, now, zone), snoozes = snoozes.filterNot { it.isIn(setId) })
 

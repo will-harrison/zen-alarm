@@ -103,7 +103,7 @@ final class FumbleUITests: XCTestCase {
         reveal(on)
     }
 
-    /// Section 8: a switch on the set.
+    /// Section 8: a switch on the set, from an hour before its first alarm.
     func test3ImAwakeIsASwitchThatCanBeTakenBack() {
         launch()
         let soon = Calendar.current.dateComponents([.hour, .minute], from: Date() + 25 * 60), hour = soon.hour!

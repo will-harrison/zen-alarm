@@ -115,7 +115,8 @@ fun AlarmsScreen() {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { SectionTitle(name) }
                             val awake = WakeSet.isAwake(group.id, state.alarms, now)
-                            AwakeSwitch(awake) { on ->
+                            val offered = awake || WakeSet.canBeAwake(group.id, state.alarms, state.isSnoozed(group.id), now, Repository.zone)
+                            if (offered) AwakeSwitch(awake) { on ->
                                 Repository.update { s ->
                                     if (on) s.imUp(group.id, Instant.now(), Repository.zone) else s.copy(alarms = WakeSet.ringAgain(group.id, s.alarms))
                                 }

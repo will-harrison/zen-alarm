@@ -330,6 +330,11 @@ final class AppModel {
             || state.endedSnoozes.contains { ($0.until ?? now) > now && isIn(set, $0) }
     }
 
+    func offersAwake(_ set: UUID, now: Date) -> Bool {
+        isAwake(set, now: now) || WakeSet.canBeAwake(setID: set, alarms: state.alarms, snoozed: state.snoozes.contains { isIn(set, $0) },
+                                                     now: now, calendar: calendar)
+    }
+
     /// Today if the time is still ahead, otherwise tomorrow.
     func nextDay(for time: ClockTime, now: Date = Date()) -> DayKey {
         let today = DayKey(now, calendar: calendar)
