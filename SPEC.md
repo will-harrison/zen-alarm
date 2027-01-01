@@ -343,7 +343,9 @@ now; Android must have it before its first release.
 - "Hey Siri, set an alarm" and the Health app's sleep schedule still use Apple's
   Clock.
 - Only real alarms (AlarmKit / Android alarm clock) break through silent mode
-  when the app isn't running; that's why Zen build-up chimes are notifications.
+  when the app isn't running; that's why Zen build-up chimes are notifications. iOS has no switch for
+  this: a chime that gets through silent mode would need a permission Apple gives to few apps, or the
+  app kept running all day, or a real alarm each time that rings until it's stopped (D61).
 - Alarms with skip dates or in a wake-up set are scheduled as individual dates,
   21 days ahead. The schedule refreshes every time the app opens, every time
   an alarm rings, and in background refresh. If you never open the app and no

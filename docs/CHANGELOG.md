@@ -44,6 +44,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - A Zen chime's notification leads with the time its alarm or timer rings. It used to show the chime's own time.
   One for a time that no longer holds goes away. iPhone and iPad only: on Android a chime only sounds. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- The note under an alarm's Zen build-up says when its chimes are heard in silent mode. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D61](decisions/README.md#d61))
 
 
 

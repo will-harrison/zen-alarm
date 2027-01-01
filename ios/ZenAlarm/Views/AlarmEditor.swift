@@ -214,7 +214,7 @@ struct AlarmEditor: View {
                         }
                     }
                 } footer: {
-                    Text("Chimes get closer together until the alarm rings. Build-up chimes follow the silent switch unless sleep tracking is running.")
+                    Text("Chimes get closer together until the alarm rings. In silent mode you hear them only while sleep tracking is running. The alarm itself always rings.")
                 }
 
                 Section {

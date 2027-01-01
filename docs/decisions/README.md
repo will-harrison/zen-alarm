@@ -139,6 +139,14 @@ Each gap is a quarter of the one before, instead of 62%. The slider reaches down
 - **Limit:** in a 10 minute build-up, 7 and a half minutes are quiet after the first chime. Someone who chose the old
   default on the slider by hand gets the new one too, because the two can't be told apart.
 
+### D61
+**No switch for Zen chimes in silent mode** · 2026-12-31
+
+They sound through silent mode while sleep tracking runs, as before. The alarm at the end always rings.
+- **Why:** iOS leaves no dependable way to do it at other times, and a switch must not promise what it can't keep.
+- **Turned down:** Critical Alerts, a permission Apple has to grant, which other makers of alarm apps report being
+  refused. Keeping the app running and playing silence, which costs battery, ends when the app is closed and can
+  be refused by App Review. A real alarm for each chime: since iOS 26.1 each one rings until it's stopped.
 
 ### D59
 **Save, Start and Send are never grayed out. They go to what's missing** · 2026-12-31
