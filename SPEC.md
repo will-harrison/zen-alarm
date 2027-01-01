@@ -33,6 +33,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   - **None** rings the next time that hour comes around, then turns off.
   - **Once** rings on a date you pick. **Custom** has a toggle for each day.
 - The summary uses the preset's name. You never tap five days to get "Weekdays".
+- New alarms start with None.
 
 ## 4. Skipping days (holidays, days off)
 

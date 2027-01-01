@@ -98,7 +98,7 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public static func new(now: Date, calendar: Calendar) -> AlarmSpec {
         let first = calendar.nextDate(after: now, matching: DateComponents(minute: 0, second: 0), matchingPolicy: .nextTime)!    // the next full hour
         let time = ClockTime(hour24: calendar.component(.hour, from: first), minute: 0)
-        return AlarmSpec(time: time, rule: .weekly(RepeatRule.weekdays))
+        return AlarmSpec(time: time, rule: .once(DayKey(first, calendar: calendar)), ringsNextTime: true)    // no repeat
     }
 
     public var preset: RepeatRule.Preset { ringsNextTime == true ? .next : rule.preset }

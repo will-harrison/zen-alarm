@@ -17,7 +17,8 @@ struct NewAlarmTests {
         let alarm = AlarmSpec.new(now: at(30, 18, 14), calendar: cal)
         #expect(alarm.time == ClockTime(hour24: 19, minute: 0))
         #expect(alarm.snoozeMinutes == 0 && alarm.zen == nil && alarm.label.isEmpty)
-        #expect(alarm.preset == .weekdays)
+        #expect(alarm.preset == .next)
+        #expect(Planner.nextRing(of: alarm, after: at(30, 18, 14), calendar: cal).map { $0 < at(31, 18, 14) } == true)
     }
 
     @Test(arguments: [

@@ -10,6 +10,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - New Alarm opens on the next full hour. AM and PM still start empty. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- A new alarm starts with no repeat. It was weekdays. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 

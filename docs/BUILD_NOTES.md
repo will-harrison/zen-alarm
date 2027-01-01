@@ -8,6 +8,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - New Alarm opens on the next full hour. You still choose AM or PM.
 
+- New alarms start with no repeat.
 
 
 

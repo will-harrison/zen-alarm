@@ -92,6 +92,7 @@ final class FirstTestFixesUITests: XCTestCase {
         app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: "7")
         app.buttons["AM"].tap()
         XCTAssertTrue(text(containing: "7:00 AM\nin ").waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["None"].isSelected)
         // 4.2 and 4.5: the two rows, and None needs no date.
         let row = { (names: [String]) in Set(names.map { self.app.buttons[$0].firstMatch.frame.midY.rounded() }) }
         for _ in 0..<4 where !app.buttons["Every day"].isHittable { app.swipeUp() }

@@ -16,7 +16,7 @@ class NewAlarmTest {
         val alarm = AlarmSpec.new(at(30, 18, 14), zone)
         assertEquals(ClockTime.of24(19, 0), alarm.time)
         assertEquals(0, alarm.snoozeMinutes)
-        assertEquals(RepeatRule.Preset.WEEKDAYS, alarm.preset)
+        assertEquals(RepeatRule.Preset.NEXT, alarm.preset)
     }
 
     @Test fun startsAtTheNextFullHour() {

@@ -121,7 +121,7 @@ data class AlarmSpec(
         fun new(now: Instant, zone: ZoneId): AlarmSpec {
             val first = now.atZone(zone).truncatedTo(ChronoUnit.HOURS).plusHours(1)     // the next full hour
             val time = ClockTime.of24(first.hour, 0)
-            return AlarmSpec(time = time, rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS))
+            return AlarmSpec(time = time, rule = RepeatRule.Once(first.toLocalDate()), ringsNextTime = true)     // no repeat
         }
     }
 }
