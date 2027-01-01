@@ -8,6 +8,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - The times on the Alarms screen, like Rings in 2 h 5 m, now keep up while the screen is open.
 - Fixed: an alarm that rings only once didn't come back when you let its wake-up set ring again.
+- Fixed: an alarm you changed while its wake-up set was quiet stayed quiet. It now rings when it says.
 
 ## 1.0 (96), December 28, 2026
 

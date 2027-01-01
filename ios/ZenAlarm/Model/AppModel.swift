@@ -214,6 +214,7 @@ final class AppModel {
             state.wakeSetNames = set.names
         }
         a.lastUsed = Date()
+        a.silencedThrough = nil     // it rings when the edit screen said it would
         if !authorized { await requestAuthorization() }
         let old = state.alarms.first { $0.id == a.id }
         let warning = old.flatMap { WakeSafety.warning(from: $0, to: a, now: Date(), calendar: calendar) }
