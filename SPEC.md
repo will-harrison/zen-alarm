@@ -193,6 +193,8 @@ continuously at the end time.
 - iOS: pure silence from the microphone means that iOS sent nothing. It's a gap in the night, not a quiet room.
 - iOS: a night is saved when it starts and every 5 minutes, so it isn't lost if the app closes. Such a
   night ends with its last saved minute and says that the end may be missing.
+- iOS: when a call, an alarm or new headphones stop the microphone, the app listens again as soon as iOS lets it, at the
+  latest when it's opened. Until then the Sleep screen says that it can't hear, and Zen chimes are notifications.
 - Smart wake is a setting of an alarm, or of its whole wake-up set: how long before
   the set's **first** alarm it may ring (10 to 60 min). In that window, rising
   activity (a proxy for light sleep) starts a 3-minute Zen build-up, then an early

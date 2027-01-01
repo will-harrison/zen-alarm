@@ -19,6 +19,9 @@ Central. The Android app is in the same repo and isn't released yet.
   used to lie on top of the title, and Alarms still said when an alarm would ring. Saving an alarm or starting a
   timer says so too. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- Sleep tracking starts listening again after a call, an alarm or new headphones stopped it. Until then it says so,
+  and Zen chimes come as notifications. Start sleep during a call says that there's no microphone. It could close
+  the app. ([#41](https://github.com/will-harrison/zen-alarm/pull/41), [D86](decisions/README.md#d86))
 
 
 

@@ -14,6 +14,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - If alarms are turned off for ZenAlarm in Settings, every screen says that nothing will ring.
 
+- Sleep tracking goes on after a phone call or when you connect headphones. Before, it stopped listening and didn't tell you.
 
 
 

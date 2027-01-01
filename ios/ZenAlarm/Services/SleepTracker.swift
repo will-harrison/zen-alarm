@@ -62,6 +62,8 @@ final class SleepTracker {
     static let shared = SleepTracker()
 
     private(set) var isRunning = false
+    /// False while something else has the microphone, such as a call. The night goes on, but nothing is heard.
+    private(set) var isListening = false
     private(set) var session: SleepSession?
     private(set) var smartWakeFired = false
     /// Loud moments are being recorded. Off again with every new night.
@@ -69,7 +71,7 @@ final class SleepTracker {
     let recorder = ClipRecorder()
     var error: String?
 
-    private let engine = AVAudioEngine()
+    @ObservationIgnored private var engine = AVAudioEngine()
     private var analyzer: SNAudioStreamAnalyzer?
     private var observer: ClassifierObserver?
     let acc = Accumulator()
@@ -95,24 +97,7 @@ final class SleepTracker {
         guard granted else { error = "Sleep didn't start: microphone access is off. Turn it on in Settings › ZenAlarm. Your alarms still ring when they're set."; return }
         guard !isRunning else { return }     // started twice while the question was up
 
-        do {
-            let audio = AVAudioSession.sharedInstance()
-            try audio.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
-            try audio.setActive(true)
-
-            let input = engine.inputNode
-            let format = input.outputFormat(forBus: 0)
-            let analyzer = SNAudioStreamAnalyzer(format: format)
-            let observer = ClassifierObserver(acc: acc)
-            try analyzer.add(SNClassifySoundRequest(classifierIdentifier: .version1), withObserver: observer)
-            self.analyzer = analyzer
-            self.observer = observer
-
-            input.installTap(onBus: 0, bufferSize: 8192, format: format,
-                             block: Self.makeTap(acc: acc, recorder: recorder, queue: analysisQueue, analyzer: analyzer,
-                                                 sampleRate: format.sampleRate))
-            try engine.start()
-        } catch {
+        do { try listen() } catch {
             engine.inputNode.removeTap(onBus: 0)
             self.error = "Sleep didn't start: \(error.localizedDescription) Your alarms still ring when they're set."
             return
@@ -129,6 +114,70 @@ final class SleepTracker {
         }
     }
 
+    private struct NoMicrophone: LocalizedError {
+        var errorDescription: String? { "No microphone is available right now." }
+    }
+
+    private func listen() throws {
+        let audio = AVAudioSession.sharedInstance()
+        try audio.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
+        try audio.setActive(true)
+
+        let input = engine.inputNode
+        let format = input.outputFormat(forBus: 0)
+        // During a call there can be no microphone at all. Going on without one ends the app, not only the night.
+        guard format.sampleRate > 0, format.channelCount > 0 else { throw NoMicrophone() }
+        let analyzer = SNAudioStreamAnalyzer(format: format)
+        let observer = ClassifierObserver(acc: acc)
+        try analyzer.add(SNClassifySoundRequest(classifierIdentifier: .version1), withObserver: observer)
+        self.analyzer = analyzer
+        self.observer = observer
+
+        input.installTap(onBus: 0, bufferSize: 8192, format: format,
+                         block: Self.makeTap(acc: acc, recorder: recorder, queue: analysisQueue, analyzer: analyzer,
+                                             sampleRate: format.sampleRate))
+        try engine.start()
+    }
+
+    // MARK: Losing the microphone
+
+    /// A call or an alarm takes the microphone, and new headphones stop the engine. iOS starts neither again.
+    private init() {
+        func on(_ name: Notification.Name, _ then: @escaping @MainActor (SleepTracker, UInt?) async -> Void) {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                let type = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                Task { @MainActor in if let self { await then(self, type) } }
+            }
+        }
+        on(AVAudioSession.interruptionNotification) { tracker, type in
+            if type == AVAudioSession.InterruptionType.began.rawValue { await tracker.lostMicrophone() } else { await tracker.listenAgain() }
+        }
+        on(.AVAudioEngineConfigurationChange) { tracker, _ in await tracker.listenAgain() }
+        // In the background iOS can refuse, so it's tried again when the app is opened.
+        on(UIApplication.didBecomeActiveNotification) { tracker, _ in await tracker.listenAgain() }
+    }
+
+    private func lostMicrophone() async {
+        guard isRunning, isListening else { return }
+        isListening = false
+        ZenPlayer.shared.cancelAll()
+        await AppModel.shared.sync()    // iOS may stop the app now, so chimes go back to notifications
+    }
+
+    private func listenAgain() async {
+        guard isRunning else { return }
+        if !engine.isRunning {
+            engine.stop()
+            engine = AVAudioEngine()    // the old one can keep the format of a microphone that's gone, which ends the app
+            isListening = (try? listen()) != nil
+        } else if isListening {
+            return
+        } else {
+            isListening = true
+        }
+        await AppModel.shared.sync()
+    }
+
     /// A night starts: what `start` does once the microphone is listening.
     func begin(plan: SmartWakePlan?, recording: Bool = false) {
         _ = acc.drain()     // what was left of the last night
@@ -138,6 +187,7 @@ final class SleepTracker {
         planID = plan?.id
         smartWakeFired = false
         isRunning = true
+        isListening = true
         isRecording = recording
         if recording { recorder.start(night: s.id) }
     }
@@ -212,6 +262,7 @@ final class SleepTracker {
         earlyID = nil
         planID = nil
         isRunning = false
+        isListening = false
         stopRecording()
 
         if var s = session {

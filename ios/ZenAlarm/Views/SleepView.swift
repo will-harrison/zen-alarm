@@ -25,6 +25,10 @@ struct SleepView: View {
                                     Text(monoNumbers: "Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))", style: .subheadline)
                                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
                                 }
+                                if !tracker.isListening {
+                                    ProblemLabel("The microphone is in use, so smart wake can't hear you. Your alarms ring as set. Open ZenAlarm to try again.",
+                                                 systemImage: "mic.slash", blocks: nil)
+                                }
                                 NightGraph(night: s)
                                 Text(monoNumbers: NightCard.snoring(s), style: .footnote).font(.zen(.footnote))
                             }

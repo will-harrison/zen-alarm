@@ -42,8 +42,8 @@ enum ChimeNotifications {
         let rings = Set(all.map(\.ring))
         let chimes = all.filter { $0.at > now && $0.at.timeIntervalSince(now) < lookahead }
 
-        // While sleep tracking runs, the app plays chimes itself (through silent mode).
-        let appPlaysChimes = SleepTracker.shared.isRunning
+        // While sleep tracking listens, the app plays chimes itself (through silent mode).
+        let appPlaysChimes = SleepTracker.shared.isListening
         if appPlaysChimes { ZenPlayer.shared.schedule(chimes.map(\.at)) }
 
         center.getDeliveredNotifications { delivered in
