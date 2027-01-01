@@ -8,6 +8,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
 
 ## 1.0 (96), December 28, 2026
 

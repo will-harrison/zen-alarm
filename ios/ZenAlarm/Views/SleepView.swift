@@ -56,7 +56,7 @@ struct SleepView: View {
                         Button {
                             Task { await tracker.start(plan: plan) }
                         } label: {
-                            Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
+                            Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).foregroundStyle(.white).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                     }
