@@ -101,7 +101,7 @@ struct AlarmsView: View {
                         ZenHeader("Recent")
                     }
                 } footer: {
-                    Text("Turned-off alarms you haven't used in 30 days are removed automatically. Pin one (★) to keep it.")
+                    Text(monoNumbers: "Turned-off alarms you haven't used in 30 days are removed automatically. To keep one, slide it left and tap Pin (★).")
                 }
             }
         }

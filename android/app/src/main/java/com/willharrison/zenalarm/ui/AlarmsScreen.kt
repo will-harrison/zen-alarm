@@ -141,7 +141,7 @@ fun AlarmsScreen() {
                 items(groups.recent, key = { it.id }) { a -> AlarmRow(a, now, onEdit = { editing = a to false }, onSkipDates = { skipping = a }) }
                 item {
                     Text(
-                        "Turned-off alarms unused for 30 days are removed automatically. Pin one to keep it.",
+                        "Turned-off alarms unused for 30 days are removed automatically. To keep one, press and hold it, then tap Pin.",
                         style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 8.dp),
                     )
                 }

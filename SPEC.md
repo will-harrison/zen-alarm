@@ -73,7 +73,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
     deleted for it. Deleting, pinning or unpinning the row goes for all of them.
   - Alarms at the same time sit together, whatever else differs, where the last used of them is.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
-  (star). Setting a new alarm is as fast as finding an old one.
+  (star). The list says how to pin. Setting a new alarm is as fast as finding an old one.
 
 ## 6. Snooze
 

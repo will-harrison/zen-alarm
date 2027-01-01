@@ -29,6 +29,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - A wake-up set shows its smart wake zone, and so does an alarm with no set.
 - Recent shows each alarm once, keeps the same times together and puts the last used first. Pinned alarms no longer go on top.
   ([D84](decisions/README.md#d84))
+- The words under Recent say how to pin an alarm.
 
 ## 1.0 (96), December 28, 2026
 
