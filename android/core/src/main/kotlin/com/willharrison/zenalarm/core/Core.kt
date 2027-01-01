@@ -321,12 +321,31 @@ object AlarmList {
         return groups
     }
 
-    /** Disabled alarms used in the last 30 days or pinned. Pinned first, then last used first. */
+    /**
+     * Disabled alarms used in the last 30 days or pinned, last used first. The same alarm shows once, and not at
+     * all while it's on. Alarms at the same time sit together, where the last used of them is.
+     */
     private fun recent(alarms: List<AlarmSpec>, now: Instant): List<AlarmSpec> {
         val cutoff = now - Duration.ofDays(RECENT_DAYS)
-        return alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }
-            .sortedWith(compareByDescending<AlarmSpec> { it.pinned }.thenByDescending { it.lastUsed })
+        val on = alarms.filter { it.enabled }.map(::settings).toSet()
+        val rows = alarms.filter { !it.enabled && (it.pinned || !it.lastUsed.isBefore(cutoff)) }.groupBy(::settings).filterKeys { it !in on }.values
+            .map { copies -> copies.sortedWith(compareBy({ it.pinned }, { it.lastUsed })).last().copy(lastUsed = copies.maxOf { it.lastUsed }) }
+        val used = rows.groupBy { it.time }.mapValues { (_, same) -> same.maxOf { it.lastUsed } }
+        return rows.sortedWith(compareByDescending<AlarmSpec> { used.getValue(it.time) }.thenByDescending { it.time.localTime }.thenByDescending { it.lastUsed })
     }
+
+    /** The off alarms one row in Recent stands for, itself included. */
+    fun copies(of: AlarmSpec, all: List<AlarmSpec>): Set<UUID> =
+        all.filter { !it.enabled && settings(it) == settings(of) }.map { it.id }.toSet() + of.id
+
+    private val NO_ID = UUID(0, 0)
+
+    /** What makes two alarms the same: everything that was set, not which one it is or when it was used. */
+    private fun settings(a: AlarmSpec) = a.copy(
+        id = NO_ID, enabled = false, pinned = false, lastUsed = Instant.EPOCH, silencedThrough = null,
+        // With repeat "None" the app chose the day, not the user.
+        rule = if (a.ringsNextTime) RepeatRule.Weekly(emptySet()) else a.rule,
+    )
 
     fun ageOut(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<AlarmSpec> {
         val cutoff = now - Duration.ofDays(RECENT_DAYS)

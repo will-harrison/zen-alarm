@@ -114,7 +114,7 @@ final class ZenCoreTests: XCTestCase {
         XCTAssertEqual(Set(aged.map(\.id)), [oldPinned.id, recent.id, active.id])
         let g = AlarmList.groups(aged, setNames: [:], now: now, calendar: cal)
         XCTAssertEqual(g.active.map { $0.alarms.map(\.id) }, [[active.id]])
-        XCTAssertEqual(g.recent.map(\.id), [oldPinned.id, recent.id])
+        XCTAssertEqual(g.recent.map(\.id), [oldPinned.id])
     }
 
     func testTimerRecentsDedupe() {

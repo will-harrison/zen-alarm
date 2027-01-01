@@ -245,11 +245,11 @@ private fun AlarmRow(a: AlarmSpec, now: Instant, onEdit: () -> Unit, onSkipDates
             }
             DropdownMenuItem(text = { Text(if (a.pinned) "Unpin" else "Pin") }, onClick = {
                 menu = false
-                Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(pinned = !it.pinned) else it }) }
+                Repository.update { s -> s.copy(alarms = s.alarms.map { if (it.id == a.id) it.copy(pinned = !a.pinned) else if (!a.enabled && it.id in AlarmList.copies(a, s.alarms)) it.copy(pinned = false) else it }) }
             })
             DropdownMenuItem(text = { Text("Delete") }, onClick = {
                 menu = false
-                Repository.update { s -> s.copy(alarms = s.alarms.filter { it.id != a.id }) }
+                Repository.update { s -> s.copy(alarms = s.alarms.filter { it.id !in (if (a.enabled) setOf(a.id) else AlarmList.copies(a, s.alarms)) }) }
             })
         }
     }

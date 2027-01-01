@@ -13,6 +13,16 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D84
+**Recent shows identical alarms once and deletes none** · 2026-12-31
+
+- **Why:** the same alarm set three times was three rows. An off alarm is the same as another when everything that
+  can be set is the same, so nothing that differs is ever hidden.
+- **Turned down:** deleting the copies, because tidying a list is no reason to lose a saved alarm. Merging all alarms
+  at one time into a row, because Zen or a label is often why there are two. Pinned alarms on top: pinning keeps an alarm,
+  and the one used last is the one most likely wanted.
+- **Limit:** a copy comes back into view when the row it was behind is edited.
+
 ### D83
 **Alarms are listed by what rings next** · 2026-12-31
 

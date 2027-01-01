@@ -18,6 +18,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - There's a line between the groups on the Alarms screen.
 - An alarm you've skipped is dimmed until it's back.
 - A wake-up set with Smart wake on shows when it may wake you.
+- Recent shows each alarm once, keeps the same times together, and puts the one you used last on top. Pinned alarms are kept, but no longer go first.
 
 ## 1.0 (96), December 28, 2026
 

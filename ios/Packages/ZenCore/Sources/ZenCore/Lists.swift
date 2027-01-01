@@ -46,11 +46,41 @@ public enum AlarmList {
         return groups
     }
 
-    /// Disabled alarms used in the last 30 days or pinned. Pinned first, then last used first.
+    /// Disabled alarms used in the last 30 days or pinned, last used first. The same alarm shows once, and not at
+    /// all while it's on. Alarms at the same time sit together, where the last used of them is.
     private static func recent(_ alarms: [AlarmSpec], now: Date) -> [AlarmSpec] {
         let cutoff = now.addingTimeInterval(-Double(recentDays) * 86400)
-        return alarms.filter { !$0.enabled && ($0.pinned || $0.lastUsed >= cutoff) }
-            .sorted { ($0.pinned ? 1 : 0, $0.lastUsed) > ($1.pinned ? 1 : 0, $1.lastUsed) }
+        let on = Set(alarms.filter(\.enabled).map(settings))
+        let rows = Dictionary(grouping: alarms.filter { !$0.enabled && ($0.pinned || $0.lastUsed >= cutoff) }, by: settings)
+            .filter { !on.contains($0.key) }.values
+            .compactMap { copies -> AlarmSpec? in
+                var row = copies.max { ($0.pinned ? 1 : 0, $0.lastUsed) < ($1.pinned ? 1 : 0, $1.lastUsed) }
+                row?.lastUsed = copies.map(\.lastUsed).max()!
+                return row
+            }
+        let used = Dictionary(rows.map { ($0.time, $0.lastUsed) }, uniquingKeysWith: max)
+        func key(_ a: AlarmSpec) -> (Date, Int, Int, Date, String) { (used[a.time]!, a.time.hour24, a.time.minute, a.lastUsed, a.id.uuidString) }
+        return rows.sorted { key($0) > key($1) }
+    }
+
+    /// The off alarms one row in Recent stands for, itself included.
+    public static func copies(of alarm: AlarmSpec, in alarms: [AlarmSpec]) -> Set<UUID> {
+        Set(alarms.filter { !$0.enabled && settings($0) == settings(alarm) }.map(\.id)).union([alarm.id])
+    }
+
+    private static let noID = UUID()
+
+    /// What makes two alarms the same: everything that was set, not which one it is or when it was used.
+    private static func settings(_ alarm: AlarmSpec) -> AlarmSpec {
+        var same = alarm
+        same.id = noID
+        same.enabled = false
+        same.pinned = false
+        same.lastUsed = .distantPast
+        same.silencedThrough = nil
+        // With repeat "None" the app chose the day, not the user.
+        if alarm.preset == .next { same.rule = .weekly([]) }
+        return same
     }
 
     /// Repeat days from Monday (weekdays before weekends), one-time alarms last by date, then time.

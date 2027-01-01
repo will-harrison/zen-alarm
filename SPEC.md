@@ -68,7 +68,10 @@ Every rule below comes from a specific complaint about Apple's Clock app.
 - An alarm whose next time is skipped is on but dimmed: its time and its switch.
 - A set with smart wake on shows when it may wake you, `Smart wake zone 6:30 AM to 7:00 AM tomorrow`,
   under its name. An alarm with no set shows it in its row.
-- **Recent**: disabled alarms used in the last 30 days.
+- **Recent**: disabled alarms used in the last 30 days, last used first.
+  - Alarms that are the same in everything that can be set show once, and not while one of them is on. Nothing is
+    deleted for it. Deleting, pinning or unpinning the row goes for all of them.
+  - Alarms at the same time sit together, whatever else differs, where the last used of them is.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). Setting a new alarm is as fast as finding an old one.
 

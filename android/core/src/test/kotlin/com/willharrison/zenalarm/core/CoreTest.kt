@@ -87,7 +87,7 @@ class CoreTest {
         assertEquals(setOf(pinned.id, recent.id, active.id), aged.map { it.id }.toSet())
         val g = AlarmList.groups(aged, emptyMap(), now, zone)
         assertEquals(listOf(listOf(active.id)), g.active.map { s -> s.alarms.map { it.id } })
-        assertEquals(listOf(pinned.id, recent.id), g.recent.map { it.id })
+        assertEquals(listOf(pinned.id), g.recent.map { it.id })
     }
 
     @Test fun timerDedupe() {

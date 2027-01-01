@@ -245,14 +245,23 @@ final class AppModel {
         }
     }
 
+    /// The alarms a row stands for. In Recent that can be several that are the same.
+    private func row(_ alarm: AlarmSpec) -> Set<UUID> {
+        alarm.enabled ? [alarm.id] : AlarmList.copies(of: alarm, in: state.alarms)
+    }
+
     func delete(_ id: UUID) async {
         guard let alarm = state.alarms.first(where: { $0.id == id }) else { return }
-        await change(undo: "\(alarm.time.display) is deleted.") { state.alarms.removeAll { $0.id == id } }
+        let ids = row(alarm)
+        await change(undo: "\(alarm.time.display) is deleted.") { state.alarms.removeAll { ids.contains($0.id) } }
     }
 
     func togglePin(_ id: UUID) {
-        guard let i = state.alarms.firstIndex(where: { $0.id == id }) else { return }
-        state.alarms[i].pinned.toggle()
+        guard let alarm = state.alarms.first(where: { $0.id == id }) else { return }
+        let ids = row(alarm)
+        for i in state.alarms.indices where ids.contains(state.alarms[i].id) {
+            state.alarms[i].pinned = !alarm.pinned && state.alarms[i].id == id
+        }
         save()
     }
 
