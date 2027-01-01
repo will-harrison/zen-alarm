@@ -8,6 +8,9 @@ public struct SleepMinute: Codable, Hashable, Sendable {
     public var snoring: Bool
     public var breathingHeard: Bool
 
+    /// From here on it counts as snoring.
+    public static let snoreCutoff = 0.6
+
     public init(start: Date, activity: Double, snoring: Bool, breathingHeard: Bool) {
         self.start = start; self.activity = activity; self.snoring = snoring; self.breathingHeard = breathingHeard
     }
@@ -130,16 +133,51 @@ public enum SmartWake {
         min(now.addingTimeInterval(180), target)
     }
 
+    /// Whether to wake now: inside the window before the target, on the first sign of light sleep.
+    public static func shouldWake(minutes: [SleepMinute], now: Date, target: Date, window: TimeInterval) -> Bool {
+        now >= target.addingTimeInterval(-window) && now < target && soundsLight(minutes: minutes, now: now)
+    }
+
+    /// Below this, noise is never a sign of light sleep.
+    public static let leastNoise = 0.15
+    /// The longest window an alarm can have.
+    public static let longestWindow: TimeInterval = 3600
+
     /// Light-sleep proxy: the last 2 minutes are clearly more active than the
     /// person's own baseline for the previous hour.
-    public static func shouldWake(minutes: [SleepMinute], now: Date, target: Date, window: TimeInterval) -> Bool {
-        guard now >= target.addingTimeInterval(-window), now < target else { return false }
+    private static func soundsLight(minutes: [SleepMinute], now: Date) -> Bool {
         let recent = minutes.filter { $0.start > now.addingTimeInterval(-180) && $0.start <= now }
         let earlier = minutes.filter { $0.start <= now.addingTimeInterval(-180) && $0.start > now.addingTimeInterval(-3780) }
         guard recent.count >= 2, earlier.count >= 10 else { return false }
         let recentMean = recent.map(\.activity).reduce(0, +) / Double(recent.count)
         let sorted = earlier.map(\.activity).sorted()
         let baseline = sorted[sorted.count / 2]
-        return recentMean > max(baseline * 2, 0.15)
+        return recentMean > max(baseline * 2, leastNoise)
+    }
+
+    /// A good moment to wake on a night that's over.
+    public struct Example: Equatable, Sendable {
+        public var at: Date
+        /// The alarm it goes by: the one smart wake was on for, or else one at the end of the night.
+        public var target: Date
+        public var window: TimeInterval
+        /// False if nothing in the window stood out. Then it's the last moment before it that did.
+        public var inWindow: Bool
+    }
+
+    /// What smart wake makes of a night that's over, by the same rule. Nil if no moment stood out.
+    public static func example(in night: SleepSession) -> Example? {
+        let target = night.smartWakeTarget ?? night.lastMoment
+        let window = night.smartWakeTarget == nil ? longestWindow : night.smartWakeWindow
+        var last: Date?
+        for (i, minute) in night.minutes.enumerated() where minute.end < target {
+            // The rule looks back 63 minutes.
+            guard soundsLight(minutes: Array(night.minutes[max(0, i - 64)...i]), now: minute.end) else { continue }
+            if minute.end >= target.addingTimeInterval(-window) {
+                return Example(at: minute.end, target: target, window: window, inWindow: true)
+            }
+            last = minute.end
+        }
+        return last.map { Example(at: $0, target: target, window: window, inWindow: false) }
     }
 }

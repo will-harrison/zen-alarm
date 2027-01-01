@@ -26,6 +26,10 @@ private func marks(from start: Double, to end: Double) -> [Double] {
 /// A bar for every minute, as high as the share of it that was noisy. Orange where snoring was heard.
 struct NightGraph: View {
     let night: SleepSession
+    /// Where the example in the explanation goes.
+    var moment: Date?
+    /// Room above the graph for the example's time.
+    @ScaledMetric(relativeTo: .caption2) var momentHeight = 14.0
 
     private var times: (marks: [Date], onTheHour: Bool) {
         let midnight = Calendar.current.startOfDay(for: night.start)
@@ -44,6 +48,14 @@ struct NightGraph: View {
                     RectangleMark(xStart: .value("From", minute.start), xEnd: .value("To", minute.start.addingTimeInterval(60)),
                                   yStart: .value("None", 0), yEnd: .value("Noise", max(minute.activity, 0.01)))
                         .foregroundStyle(minute.snoring ? ZenStyle.snoozeColor : ZenStyle.tint)
+                }
+                if let moment {
+                    RuleMark(x: .value("Good moment", moment))
+                        .foregroundStyle(ZenStyle.success)
+                        .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                        .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                            axisLabel(clock(moment))
+                        }
                 }
             }
             .chartXScale(domain: night.start...max(night.lastMoment, night.start + 60))
@@ -65,6 +77,7 @@ struct NightGraph: View {
                 }
             }
             .frame(height: 120)
+            .padding(.top, moment == nil ? 0 : momentHeight)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Noise from \(clock(night.start)) to \(clock(night.lastMoment))")
         }
@@ -146,5 +159,45 @@ struct NightPager: View {
             .defaultScrollAnchor(.trailing)
             .scrollIndicators(.hidden)
         }
+    }
+}
+
+// MARK: What it means
+
+/// Hidden until it's opened. Its example is this night, by the rule smart wake uses.
+struct NightExplainer: View {
+    let night: SleepSession
+
+    private func percent(_ share: Double) -> String { "\(Int((share * 100).rounded()))%" }
+
+    static func example(_ example: SmartWake.Example?) -> String {
+        guard let example else {
+            return "No moment on this night stood out enough, so smart wake would let your alarm ring when it's set."
+        }
+        let alarm = clock(example.target), at = clock(example.at)
+        if example.inWindow {
+            return "On this night that's \(at), the dashed line. With an alarm at \(alarm), smart wake starts soft chimes then and rings at \(clock(SmartWake.ringTime(now: example.at, target: example.target)))."
+        }
+        return "On this night nothing stood out in the last \(Int(example.window / 60)) minutes before \(alarm), so an alarm then would ring when it's set. The dashed line is the last good moment before that, \(at)."
+    }
+
+    private func part(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.zen(.subheadline, semibold: true)).accessibilityAddTraits(.isHeader)
+            Text(monoNumbers: text, style: .subheadline).font(.zen(.subheadline)).foregroundStyle(.secondary)
+        }
+    }
+
+    var body: some View {
+        let example = SmartWake.example(in: night)
+        VStack(alignment: .leading, spacing: 14) {
+            part("The bars", "Each bar is one minute. Its height is how much of that minute was clearly louder than your quiet room: Low is none of it, High is all of it.")
+            part("The peaks", "Any noise makes a peak: turning over, rustling sheets, talking, snoring, a door, or someone else in the room.")
+            part("Snoring or rustling", "Apple builds a sound detector into iOS. It runs on this device and knows sounds by what they are, not by how loud they are. ZenAlarm uses it only for snoring and breathing, and no sound is recorded. When it's more than \(percent(SleepMinute.snoreCutoff)) sure it hears snoring, that minute turns orange. Rustling can be just as loud and stays the other color. Snoring less than 2 minutes apart is one episode.")
+            part("A good time to wake up", "Waking up tends to be easier when you're already sleeping lightly, and then you move more. So smart wake waits for 2 minutes at least twice as noisy as your usual minute in the hour before, and above \(percent(SmartWake.leastNoise)).")
+            if let example { NightGraph(night: night, moment: example.at) }
+            Text(monoNumbers: Self.example(example), style: .subheadline).font(.zen(.subheadline))
+        }
+        .padding(.vertical, 6)
     }
 }

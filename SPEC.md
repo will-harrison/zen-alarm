@@ -180,6 +180,10 @@ The rest of this section is iOS only for now.
 - **The graph** has a bar for each minute, as high as the share of it that was clearly louder than the
   quiet room, with a time scale and Low, Mid and High. Minutes with snoring are orange.
 - **Snoring** is what Apple's detector is over 60% sure of.
+- **What does this graph mean?** is closed until it's tapped. It explains the bars, the peaks and
+  snoring, and marks a good wake-up time on that night by smart wake's own rule: the first moment in
+  the window before the alarm, or in the last hour of the night if smart wake was off. If there was
+  none it says so, and marks the last one before that, if any.
 - **The last 7 days** are shown one night at a time. A night that starts at 6 PM or later belongs to the next day.
 - **All saved nights** lists every night that's kept. Swiping one left offers Delete.
 

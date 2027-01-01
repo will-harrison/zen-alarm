@@ -48,6 +48,17 @@ struct SleepScreenTests {
         for label in ["High 100%", "Mid 50%", "Low 0%", "2 AM", "6 AM", "1 snoring episode"] { #expect(text.contains(label), "\(label) in \(text)") }
     }
 
+    @Test(arguments: [DynamicTypeSize.large, .accessibility1]) func theExplanationMarksItsExample(size: DynamicTypeSize) throws {
+        let s = night(daysAgo: 0, start: 1, hours: 6)
+        let example = try #require(SmartWake.example(in: s))
+        #expect(example.inWindow)
+        let time = String(example.at.formatted(date: .omitted, time: .shortened).prefix { !$0.isWhitespace })
+        let text = try read(NightExplainer(night: s), "Explanation \(size)", size: size, scale: 2)
+        #expect(text.contains(time), "\(time) in \(text)")
+        let graph = try read(NightGraph(night: s, moment: example.at), "Example \(size)", size: size)
+        #expect(graph.contains(time), "\(time) in \(graph)")
+    }
+
     /// A minute or a day, every night fits on the graph.
     @Test(arguments: [0.05, 0.5, 1.5, 11, 23]) func anyLengthHasATimeScale(hours: Double) throws {
         let text = try read(NightGraph(night: night(daysAgo: 0, start: 0.02, hours: hours)), "Night of \(hours) h")

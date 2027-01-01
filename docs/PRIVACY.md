@@ -21,6 +21,9 @@ I can't see any of this. If you back up your device, that backup can include it.
 ## The microphone
 
 - ZenAlarm listens only after you allow it and start sleep, and stops when you stop it.
+- It listens for how loud the room is and for two sounds: snoring and breathing. A sound detector
+  that Apple builds into iOS tells them from others. It runs on your device. It can recognize
+  many more sounds, such as talking, but ZenAlarm uses only those two.
 - Sound is analyzed on your device as it's heard. It is never recorded or sent anywhere.
 - It can't tell who made a sound, so other people in the room count too.
 - To take back permission, turn off the microphone for ZenAlarm in the Settings app. Your

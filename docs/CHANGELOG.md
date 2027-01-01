@@ -14,6 +14,8 @@ Central. The Android app is in the same repo and isn't released yet.
   detector stops on a locked phone without it. ([D49](decisions/README.md#d49))
 - iOS: time the microphone didn't hear is a gap in the night, not a quiet minute.
 - iOS: the sleep graph has a time scale and three noise levels.
+- iOS: an explanation of the graph, closed until it's tapped, with a good wake-up time by smart
+  wake's own rule.
 - iOS: the last 7 days one night at a time. Older nights, and deleting one, moved to All saved nights.
 - iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
 - iOS: the privacy policy is packed into the app instead of linked to this repo. ([D51](decisions/README.md#d51))

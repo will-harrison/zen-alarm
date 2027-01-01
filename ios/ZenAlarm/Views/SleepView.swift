@@ -70,9 +70,13 @@ struct SleepView: View {
 
                 let nights = model.nights
                 let week = SleepWeek.nights(nights, now: Date(), calendar: model.calendar)
-                if !week.isEmpty {
+                if let newest = week.last {
                     Section(header: ZenHeader("Last 7 days")) {
                         NightPager(nights: week, shown: $shown)
+                        DisclosureGroup("What does this graph mean?") {
+                            NightExplainer(night: week.first { $0.id == shown } ?? newest)
+                        }
+                        .font(.zen(.subheadline))
                     }
                 }
                 Section {

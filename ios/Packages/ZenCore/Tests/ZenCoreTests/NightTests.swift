@@ -25,6 +25,49 @@ struct NightTests {
         return s
     }
 
+    // MARK: The example wake-up time
+
+    /// The example must be the moment the alarm itself would have picked, whatever the night.
+    @Test func theExampleIsWhereSmartWakeWouldHaveActed() {
+        var noise = SystemRandomNumberGenerator()
+        var found = (inWindow: 0, before: 0, none: 0)
+        for round in 0..<60 {
+            let loud = [0.01, 0.03, 0.2][round % 3]
+            var s = night((0..<200).map { _ in
+                Double.random(in: 0...1, using: &noise) < loud ? .random(in: 0.2...1, using: &noise) : .random(in: 0...0.06, using: &noise)
+            })
+            if round % 2 == 0 {
+                s.smartWakeTarget = s.minutes[150].start
+                s.smartWakeWindow = 1200
+            }
+            let target = s.smartWakeTarget ?? s.lastMoment, window = s.smartWakeTarget == nil ? 3600 : s.smartWakeWindow
+            func acts(_ i: Int, _ window: TimeInterval) -> Bool {
+                SmartWake.shouldWake(minutes: Array(s.minutes[...i]), now: s.minutes[i].start + 60, target: target, window: window)
+            }
+            let first = s.minutes.indices.first { acts($0, window) }, last = s.minutes.indices.last { acts($0, 86_400) }
+            let example = SmartWake.example(in: s)
+            #expect(example?.at == (first ?? last).map { s.minutes[$0].start + 60 })
+            #expect(example.map(\.inWindow) == (first ?? last).map { _ in first != nil })
+            if first != nil { found.inWindow += 1 } else if last != nil { found.before += 1 } else { found.none += 1 }
+        }
+        #expect(found.inWindow > 0 && found.before > 0, "\(found)")
+    }
+
+    @Test func aNightWithNoLightMomentHasNoExample() {
+        #expect(SmartWake.example(in: night([])) == nil)
+        #expect(SmartWake.example(in: night([1, 1, 1])) == nil)                                  // no hour to compare with
+        #expect(SmartWake.example(in: night([Double](repeating: 0.04, count: 300))) == nil)
+        #expect(SmartWake.example(in: night([Double](repeating: 0.5, count: 300))) == nil)       // steady noise isn't a change
+    }
+
+    @Test func aMomentOnlyEarlierInTheNightIsNotCalledAWakeUp() {
+        var noise = [Double](repeating: 0.02, count: 300)
+        noise[100] = 0.6; noise[101] = 0.6
+        let example = SmartWake.example(in: night(noise))
+        #expect(example?.inWindow == false)
+        #expect(example?.window == 3600)
+    }
+
     @Test func aNightCutShortEndsWithItsLastMinute() {
         var s = night([0, 0])
         s.end = nil

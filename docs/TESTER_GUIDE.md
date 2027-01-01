@@ -33,6 +33,7 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - Set a timer that ends tomorrow or later. Does it show the right day?
 - If you're up for it, turn on Smart wake and a bedtime reminder for a morning alarm, then tap Start sleep when it reminds you. Keep your phone plugged in near the bed. Were you woken at or before your first alarm, and did your alarms still ring?
 - To test snoring quickly, tap Start sleep, lock your phone and play a snoring video next to it on another device for 2 minutes. Is there an orange bar?
+- Open What does this graph mean? under your night. Is it clear, and does the marked wake-up time feel right?
 
 If you had alarms before an update, check they're all still there.
 

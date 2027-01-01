@@ -44,7 +44,7 @@ final class ClassifierObserver: NSObject, SNResultsObserving {
 
     func request(_ request: SNRequest, didProduce result: SNResult) {
         guard let r = result as? SNClassificationResult else { return }
-        let snore = (r.classification(forIdentifier: "snoring")?.confidence ?? 0) > 0.6
+        let snore = (r.classification(forIdentifier: "snoring")?.confidence ?? 0) > SleepMinute.snoreCutoff
         let breath = (r.classification(forIdentifier: "breathing")?.confidence ?? 0) > 0.5
         acc.mark(snoring: snore, breathing: breath)
     }
