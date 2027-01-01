@@ -103,8 +103,21 @@ final class AppModel {
         }
     }
 
+    /// The last sync asked for. The next waits for it: two at once leave iOS with alarms the app doesn't know about.
+    @ObservationIgnored private var syncing: Task<Void, Never>?
+
     /// Applies list housekeeping, persists, and brings the OS schedule in line.
     func sync() async {
+        let last = syncing
+        let this = Task {
+            await last?.value
+            await syncNow()
+        }
+        syncing = this
+        await this.value
+    }
+
+    private func syncNow() async {
         load()
         guard loaded else {
             lastError = "Your saved alarms can't be opened right now. Nothing was erased, but changes won't be kept. Try again in a moment."

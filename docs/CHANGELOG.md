@@ -8,6 +8,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- Fixed: two changes at once could leave alarms in iOS that the app didn't know about, so an alarm turned off right
+  after it was turned on still rang. Opening the app could also show "Something went wrong" although nothing had. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

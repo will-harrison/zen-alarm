@@ -6,6 +6,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 ## Next build
 
+- Fixed: an alarm you turned off right after turning it on could still ring. Opening the app could also say that something went wrong when nothing had.
 
 
 
