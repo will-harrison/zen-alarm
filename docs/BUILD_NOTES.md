@@ -26,6 +26,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - VoiceOver says an alarm's time in one piece, and that a tap opens it.
 
+- VoiceOver reads out what you just turned off.
 
 
 

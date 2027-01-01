@@ -190,7 +190,9 @@ final class AppModel {
         var restore: @MainActor () async -> Void
     }
 
-    var undo: Undo?
+    var undo: Undo? {
+        didSet { if let undo { AccessibilityNotification.Announcement(undo.text).post() } }
+    }
 
     func takeBack() async {
         let taken = undo

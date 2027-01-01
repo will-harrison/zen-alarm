@@ -38,6 +38,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - VoiceOver reads an alarm's time as one thing and says that it opens the alarm. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- VoiceOver reads out the line with Undo when it appears. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 
