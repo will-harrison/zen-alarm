@@ -190,6 +190,10 @@ spacing) until it rings continuously at the end time.
   before each ring, with a **Start sleep** button. The button opens the app, because
   phones only let the microphone start while the app is on screen. iOS also has a
   Start sleep action for Shortcuts, Siri and the Action button.
+  - The reminder can have a **Snooze** button too, off until it's turned on. It starts at 10 minutes or at your
+    usual, like an alarm's (section 6), but goes by reminders only. A wake-up set has one reminder, so it counts once.
+  - A snoozed reminder never comes once its alarm has rung, or when that alarm was turned off or skipped
+    since. If there's no time for another, it has no Snooze button.
 - If sleep can't start, the app says why.
 - Morning summary: time in bed, snoring episodes, activity graph.
 

@@ -319,6 +319,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
     var smartWake by remember { mutableStateOf(original.smartWake) }
     var reminds by remember { mutableStateOf(original.bedtime != null) }
     var bedtime by remember { mutableStateOf(original.bedtime?.let { ClockTimeDraft(it.hour12, it.minute, it.meridiem) } ?: ClockTimeDraft(10, 30, null)) }
+    var bedtimeSnooze by remember { mutableStateOf(original.bedtimeSnooze) }
     var pickingDate by remember { mutableStateOf(false) }
     val names = Repository.state.value.wakeSetNames
     var setName by remember { mutableStateOf(names[original.wakeSetId] ?: "") }
@@ -341,6 +342,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
         zen = if (zenOn) ZenBuildUp(zenMinutes) else null,
         wakeSetId = setId,
         smartWake = smartWake, bedtime = remindAt,
+        bedtimeSnooze = if (remindAt != null) bedtimeSnooze else null,
         enabled = true, silencedThrough = null,
     ) else null
 
@@ -420,6 +422,7 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                                 smartWake = member.smartWake
                                 reminds = member.bedtime != null
                                 member.bedtime?.let { bedtime = ClockTimeDraft(it.hour12, it.minute, it.meridiem) }
+                                bedtimeSnooze = member.bedtimeSnooze
                             }
                         }, label = { Text(name) })
                     }
@@ -452,6 +455,12 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                         Switch(checked = reminds, onCheckedChange = { reminds = it })
                     }
                     if (reminds) ExplicitTimePicker(bedtime) { bedtime = it }
+                    if (reminds) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (bedtimeSnooze != null) "Remind again after" else "Snooze reminder", Modifier.weight(1f))
+                        bedtimeSnooze?.let { MinutesMenu(it) { m -> bedtimeSnooze = m } }
+                        Switch(checked = bedtimeSnooze != null,
+                            onCheckedChange = { bedtimeSnooze = if (it) SnoozeHabit.bedtime(Repository.state.value.alarms) else null })
+                    }
                 }
             }
         }

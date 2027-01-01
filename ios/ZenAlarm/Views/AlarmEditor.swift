@@ -60,6 +60,7 @@ struct AlarmEditor: View {
     @State private var smartWake: Int?
     @State private var reminds: Bool
     @State private var bedtime: ClockTimeDraft
+    @State private var bedtimeSnooze: Int?
 
     init(original: AlarmSpec, isNew: Bool, setName: String, onSave: @escaping (AlarmSpec, String) -> Void) {
         self.original = original
@@ -86,6 +87,7 @@ struct AlarmEditor: View {
         _smartWake = State(initialValue: original.smartWake)
         _reminds = State(initialValue: original.bedtime != nil)
         _bedtime = State(initialValue: original.bedtime.map { ClockTimeDraft($0) } ?? ClockTimeDraft(hour12: 10, minute: 30, meridiem: nil))
+        _bedtimeSnooze = State(initialValue: original.bedtimeSnooze)
     }
 
     private var rule: RepeatRule {
@@ -124,6 +126,7 @@ struct AlarmEditor: View {
         a.wakeSetID = wakeSetID
         a.smartWake = smartWake
         a.bedtime = smartWake != nil && reminds ? bedtime.resolved : nil
+        a.bedtimeSnooze = a.bedtime == nil ? nil : bedtimeSnooze
         a.enabled = true
         a.silencedThrough = nil
         return a
@@ -206,6 +209,7 @@ struct AlarmEditor: View {
                             smartWake = member.smartWake
                             reminds = member.bedtime != nil
                             if let saved = member.bedtime { bedtime = ClockTimeDraft(saved) }
+                            bedtimeSnooze = member.bedtimeSnooze
                         }
                     }
                     if let id = wakeSetID {
@@ -230,11 +234,18 @@ struct AlarmEditor: View {
                         Toggle("Bedtime reminder", isOn: $reminds)
                         if reminds { ExplicitTimePicker(draft: $bedtime) }
                     }
+                    if smartWake != nil && reminds {
+                        Toggle("Snooze reminder", isOn: Binding(get: { bedtimeSnooze != nil },
+                                                                set: { bedtimeSnooze = $0 ? SnoozeHabit.bedtime(model.state.alarms) : nil }))
+                        if let minutes = bedtimeSnooze {
+                            SnoozePicker(title: "Remind again after", minutes: Binding(get: { minutes }, set: { bedtimeSnooze = $0 }))
+                        }
+                    }
                 } footer: {
                     if smartWake != nil {
                         Text((wakeSetID == nil ? "Rings early if you sleep lightly just before this alarm, once you've tapped Start sleep. The alarm can't be snoozed."
                               : "Goes for the whole set. Rings early if you sleep lightly just before its first alarm, once you've tapped Start sleep. Nothing rings after its last alarm, snoozes included.")
-                             + (reminds ? " The reminder has a Start sleep button." : ""))
+                             + (reminds ? " The reminder has a Start sleep button" + (bedtimeSnooze == nil ? "." : " and a Snooze button.") : ""))
                     }
                 }
             }

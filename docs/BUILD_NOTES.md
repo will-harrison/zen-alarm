@@ -18,6 +18,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Snooze starts at 10 minutes, or at the length you use most.
 
+- The bedtime reminder can have a Snooze button too.
 
 
 

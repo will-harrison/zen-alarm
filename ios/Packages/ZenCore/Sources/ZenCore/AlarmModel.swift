@@ -82,6 +82,8 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
     public var smartWake: Int?
     /// When to remind the user to start sleep the night before. Goes with `smartWake`: nil is no reminder.
     public var bedtime: ClockTime?
+    /// Minutes until that reminder comes back after Snooze. Nil is no snooze.
+    public var bedtimeSnooze: Int?
 
     public init(id: UUID = UUID(), label: String = "", time: ClockTime, rule: RepeatRule, ringsNextTime: Bool? = nil,
                 enabled: Bool = true, snoozeMinutes: Int = 0, skipDays: Set<DayKey> = [],
@@ -127,6 +129,12 @@ public struct AlarmSpec: Codable, Hashable, Identifiable, Sendable {
 public enum SnoozeHabit {
     public static func alarm(_ alarms: [AlarmSpec]) -> Int {
         usual(alarms) { $0.snoozeMinutes > 0 ? $0.snoozeMinutes : nil }
+    }
+
+    /// The bedtime reminder's own. A wake-up set shares one reminder, so it counts once.
+    public static func bedtime(_ alarms: [AlarmSpec]) -> Int {
+        let onePerSet = Dictionary(grouping: alarms) { $0.wakeSetID ?? $0.id }.values.compactMap { $0.max { $0.lastUsed < $1.lastUsed } }
+        return usual(onePerSet, \.bedtimeSnooze)
     }
 
     private static func usual(_ alarms: [AlarmSpec], _ minutes: (AlarmSpec) -> Int?) -> Int {
@@ -280,6 +288,7 @@ extension WakeSet {
         for i in alarms.indices where alarms[i].wakeSetID == set {
             alarms[i].smartWake = alarm.smartWake
             alarms[i].bedtime = alarm.bedtime
+            alarms[i].bedtimeSnooze = alarm.bedtimeSnooze
         }
     }
 

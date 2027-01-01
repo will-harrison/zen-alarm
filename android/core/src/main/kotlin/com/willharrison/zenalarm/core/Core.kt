@@ -114,6 +114,8 @@ data class AlarmSpec(
     val smartWake: Int? = null,
     /** When to remind the user to start sleep the night before. Goes with [smartWake]: null is no reminder. */
     val bedtime: ClockTime? = null,
+    /** Minutes until that reminder comes back after Snooze. Null is no snooze. */
+    val bedtimeSnooze: Int? = null,
 ) {
     val preset: RepeatRule.Preset get() = if (ringsNextTime) RepeatRule.Preset.NEXT else rule.preset
     fun repeatSummary(): String = if (ringsNextTime) "No repeat" else rule.summary()
@@ -135,6 +137,10 @@ data class AlarmSpec(
  */
 object SnoozeHabit {
     fun alarm(alarms: List<AlarmSpec>): Int = usual(alarms) { a -> a.snoozeMinutes.takeIf { it > 0 } }
+
+    /** The bedtime reminder's own. A wake-up set shares one reminder, so it counts once. */
+    fun bedtime(alarms: List<AlarmSpec>): Int =
+        usual(alarms.sortedByDescending { it.lastUsed }.distinctBy { it.wakeSetId ?: it.id }) { it.bedtimeSnooze }
 
     private fun usual(alarms: List<AlarmSpec>, minutes: (AlarmSpec) -> Int?): Int {
         val last = alarms.sortedByDescending { it.lastUsed }.mapNotNull(minutes).take(3)
@@ -304,7 +310,7 @@ object WakeSet {
 
     /** Smart wake is a setting of the whole set: what was just chosen on one alarm goes for the others. */
     fun shareSmartWake(from: AlarmSpec, all: List<AlarmSpec>): List<AlarmSpec> =
-        if (from.wakeSetId == null) all else all.map { if (it.wakeSetId == from.wakeSetId) it.copy(smartWake = from.smartWake, bedtime = from.bedtime) else it }
+        if (from.wakeSetId == null) all else all.map { if (it.wakeSetId == from.wakeSetId) it.copy(smartWake = from.smartWake, bedtime = from.bedtime, bedtimeSnooze = from.bedtimeSnooze) else it }
 }
 
 object AlarmList {
@@ -475,6 +481,9 @@ data class SmartWakePlan(
 }
 
 object SmartWake {
+    /** A reminder to start sleep, and the ring it's for. [snooze] is in minutes, or null for none. */
+    data class Reminder(val at: Instant, val ring: Instant, val snooze: Int?)
+
     /** Every alarm or set with smart wake on, the next to ring first. */
     fun plans(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<SmartWakePlan> =
         alarms.filter { it.enabled && it.smartWake != null }.groupBy { it.wakeSetId ?: it.id }.values.mapNotNull { members ->
@@ -486,14 +495,23 @@ object SmartWake {
         }.sortedBy { it.first }
 
     /** When to remind someone to start sleep: at each alarm's bedtime, the last one before it rings. */
-    fun bedtimeReminders(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<Instant> =
+    fun bedtimeReminders(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<Reminder> =
+        reminders(alarms, now, zone).filter { it.at.isAfter(now) }
+
+    /** Whether a reminder snoozed until [time] still makes sense: tonight's has come, and its alarm rings later than that. */
+    fun snoozedReminderFits(time: Instant, alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): Boolean =
+        reminders(alarms, now, zone).any { !it.at.isAfter(now) && time.isBefore(it.ring) }
+
+    /** One for each bedtime before a ring still ahead, past bedtimes too. It belongs to the first alarm it's for. */
+    private fun reminders(alarms: List<AlarmSpec>, now: Instant, zone: ZoneId): List<Reminder> =
         alarms.filter { it.enabled && it.smartWake != null }.flatMap { alarm ->
             val bedtime = alarm.bedtime?.localTime ?: return@flatMap emptyList()
             Planner.occurrences(alarm, now, zone, horizonDays = 14).map { ring ->
                 val same = ZonedDateTime.of(ring.toLocalDate(), bedtime, zone)
-                (if (same.isBefore(ring)) same else ZonedDateTime.of(ring.toLocalDate().minusDays(1), bedtime, zone)).toInstant()
+                val evening = if (same.isBefore(ring)) same else ZonedDateTime.of(ring.toLocalDate().minusDays(1), bedtime, zone)
+                Reminder(evening.toInstant(), ring.toInstant(), alarm.bedtimeSnooze)
             }
-        }.filter { it.isAfter(now) }.distinct().sorted()
+        }.sortedWith(compareBy({ it.at }, { it.ring })).distinctBy { it.at }
 
     /**
      * Whether [alarm], snoozed at [now], would ring again no later than the last alarm of its set.

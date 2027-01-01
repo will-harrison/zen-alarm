@@ -83,11 +83,10 @@ object Scheduler {
         prefs.edit().putStringSet(KEY_SCHEDULED, wanted.map { it.key }.toSet()).apply()
 
         // Only the next bedtime reminder; the receiver sets the one after it.
-        val bedtime = PendingIntent.getBroadcast(context, 0, Intent(context, BedtimeReceiver::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val next = SmartWake.bedtimeReminders(s.alarms, now, zone).firstOrNull()
+        val bedtime = BedtimeReceiver.pending(context, BedtimeReceiver.DUE, next)
         if (next == null) am.cancel(bedtime)
-        else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toEpochMilli(), bedtime)
+        else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at.toEpochMilli(), bedtime)
     }
 
     /** Forgets what is scheduled without cancelling it, so alarms the app can no longer read still ring. */

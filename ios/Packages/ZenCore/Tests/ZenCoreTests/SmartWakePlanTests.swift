@@ -96,21 +96,21 @@ struct SmartWakePlanTests {
     @Test func bedtimeReminderComesTheNightBeforeEachRing() {
         var work = alarm(7, 0, smartWake: 30, rule: .weekly([5, 6]))       // Thu Dec 24, Fri Dec 25
         work.bedtime = ClockTime(hour24: 22, minute: 30)
-        let found = SmartWake.bedtimeReminders(alarms: [work], now: at(23, 12, 0), calendar: cal)
+        let found = SmartWake.bedtimeReminders(alarms: [work], now: at(23, 12, 0), calendar: cal).map(\.at)
         #expect(found == [at(23, 22, 30), at(24, 22, 30), at(30, 22, 30), at(31, 22, 30)])
 
         // After midnight is still the night before; a passed reminder isn't sent late.
         work.bedtime = ClockTime(hour24: 0, minute: 15)
-        #expect(SmartWake.bedtimeReminders(alarms: [work], now: at(24, 0, 20), calendar: cal).first == at(25, 0, 15))
+        #expect(SmartWake.bedtimeReminders(alarms: [work], now: at(24, 0, 20), calendar: cal).first?.at == at(25, 0, 15))
 
         // A set shares one reminder, a skipped day has none, and it needs smart wake.
         work.bedtime = ClockTime(hour24: 22, minute: 30)
         var second = work
         second.id = UUID()
         second.time = ClockTime(hour24: 7, minute: 10)
-        #expect(SmartWake.bedtimeReminders(alarms: [work, second], now: at(23, 12, 0), calendar: cal) == found)
+        #expect(SmartWake.bedtimeReminders(alarms: [work, second], now: at(23, 12, 0), calendar: cal).map(\.at) == found)
         work.skipDays = [DayKey(at(24, 0, 0), calendar: cal)]
-        #expect(SmartWake.bedtimeReminders(alarms: [work], now: at(23, 12, 0), calendar: cal) == Array(found.dropFirst()))
+        #expect(SmartWake.bedtimeReminders(alarms: [work], now: at(23, 12, 0), calendar: cal).map(\.at) == Array(found.dropFirst()))
         work.smartWake = nil
         #expect(SmartWake.bedtimeReminders(alarms: [work], now: at(23, 12, 0), calendar: cal).isEmpty)
     }

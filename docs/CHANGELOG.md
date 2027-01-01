@@ -22,6 +22,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - Snooze starts at 10 minutes, or at the length two of the last three alarms with a snooze have. The length is a
   menu instead of a stepper. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D57](decisions/README.md#d57))
 
+- The bedtime reminder can have a Snooze button, with its own usual length. It never comes back once its alarm
+  has rung. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 

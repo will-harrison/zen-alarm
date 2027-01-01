@@ -86,7 +86,7 @@ class StateFileTest {
 
     @Test fun smartWakeAndItsReminderSurviveSaving() {
         val alarm = AlarmSpec(time = ClockTime.of24(7, 0), rule = RepeatRule.Weekly(RepeatRule.WEEKDAYS), lastUsed = before,
-            smartWake = 30, bedtime = ClockTime.of24(22, 30))
+            smartWake = 30, bedtime = ClockTime.of24(22, 30), bedtimeSnooze = 24)
         store.save(AppState(alarms = listOf(alarm)))
         assertEquals(listOf(alarm), store.load(before).alarms)
     }

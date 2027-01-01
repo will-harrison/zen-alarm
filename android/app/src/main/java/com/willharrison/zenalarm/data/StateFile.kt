@@ -95,6 +95,7 @@ class StateFile(private val file: File) {
                 if (a.ringsNextTime) put("next", true)
                 a.smartWake?.let { put("smart", it) }
                 a.bedtime?.let { put("bed", it.localTime.toString()) }
+                a.bedtimeSnooze?.let { put("bedSnooze", it) }
                 a.silencedThrough?.let { put("silenced", it.toEpochMilli()) }
             }
         }))
@@ -152,6 +153,7 @@ class StateFile(private val file: File) {
                 ringsNextTime = j.optBoolean("next"),
                 smartWake = if (j.has("smart")) j.getInt("smart") else null,
                 bedtime = if (j.has("bed")) LocalTime.parse(j.getString("bed")).let { ClockTime.of24(it.hour, it.minute) } else null,
+                bedtimeSnooze = if (j.has("bedSnooze")) j.getInt("bedSnooze") else null,
             )
         },
         wakeSetNames = runCatching {

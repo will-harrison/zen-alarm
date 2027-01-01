@@ -155,6 +155,16 @@ public struct SmartWakePlan: Hashable, Identifiable, Sendable {
 }
 
 public enum SmartWake {
+    /// A reminder to start sleep, and the ring it's for.
+    public struct Reminder: Hashable, Sendable {
+        public var at: Date
+        public var ring: Date
+        /// Minutes, or nil for no snooze.
+        public var snooze: Int?
+
+        public init(at: Date, ring: Date, snooze: Int?) { self.at = at; self.ring = ring; self.snooze = snooze }
+    }
+
     /// Every alarm or set with smart wake on, the next to ring first.
     public static func plans(alarms: [AlarmSpec], now: Date, calendar: Calendar) -> [SmartWakePlan] {
         let groups = Dictionary(grouping: alarms.filter { $0.enabled && $0.smartWake != nil }) { $0.wakeSetID ?? $0.id }
@@ -170,18 +180,30 @@ public enum SmartWake {
     }
 
     /// When to remind someone to start sleep: at each alarm's `bedtime`, the last one before it rings.
-    public static func bedtimeReminders(alarms: [AlarmSpec], now: Date, calendar: Calendar) -> [Date] {
-        var reminders: Set<Date> = []
+    public static func bedtimeReminders(alarms: [AlarmSpec], now: Date, calendar: Calendar) -> [Reminder] {
+        reminders(alarms: alarms, now: now, calendar: calendar).filter { $0.at > now }
+    }
+
+    /// Whether a reminder snoozed until `time` still makes sense: tonight's has come, and its alarm rings later than that.
+    public static func snoozedReminderFits(at time: Date, alarms: [AlarmSpec], now: Date, calendar: Calendar) -> Bool {
+        reminders(alarms: alarms, now: now, calendar: calendar).contains { $0.at <= now && time < $0.ring }
+    }
+
+    /// One for each bedtime before a ring still ahead, past bedtimes too. It belongs to the first alarm it's for.
+    private static func reminders(alarms: [AlarmSpec], now: Date, calendar: Calendar) -> [Reminder] {
+        var first: [Date: Reminder] = [:]
         for alarm in alarms where alarm.enabled && alarm.smartWake != nil {
             guard let bedtime = alarm.bedtime else { continue }
             for ring in Planner.occurrences(of: alarm, after: now, calendar: calendar, horizonDays: 14) {
                 let day = DayKey(ring, calendar: calendar)
                 let evening = [day, day.adding(days: -1, calendar: calendar)]
                     .compactMap { $0.date(at: bedtime, calendar: calendar) }.first { $0 < ring }
-                if let evening, evening > now { reminders.insert(evening) }
+                if let evening, ring < first[evening]?.ring ?? .distantFuture {
+                    first[evening] = Reminder(at: evening, ring: ring, snooze: alarm.bedtimeSnooze)
+                }
             }
         }
-        return reminders.sorted()
+        return first.values.sorted { $0.at < $1.at }
     }
 
     /// Whether `alarm`, snoozed at `now`, would ring again no later than the last alarm of its set.
