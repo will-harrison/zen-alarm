@@ -121,6 +121,7 @@ final class FirstTestFixesUITests: XCTestCase {
         app.swipeUp()           // rows below the fold don't exist until they're on screen
         XCTAssertTrue(anything("Snooze 10 min").waitForExistence(timeout: 5))
         shoot("Snooze on")
+        XCTAssertFalse(app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Pin'")).firstMatch.exists)
         app.buttons["Save"].firstMatch.tap()
         noError(within: 4)
     }

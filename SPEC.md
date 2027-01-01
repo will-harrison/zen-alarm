@@ -77,6 +77,7 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   - Alarms at the same time sit together, whatever else differs, where the last used of them is.
 - Disabled alarms unused for 30+ days are deleted automatically unless pinned
   (star). The list says how to pin. Setting a new alarm is as fast as finding an old one.
+- Pinning is done in the list, not on the edit screen. Editing a pinned alarm keeps it pinned.
 
 ## 6. Snooze
 

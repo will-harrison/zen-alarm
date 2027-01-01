@@ -57,7 +57,6 @@ struct AlarmEditor: View {
     @State private var zenMinutes: Int
     @State private var wakeSetID: UUID?
     @State private var setName: String
-    @State private var pinned: Bool
     @State private var smartWake: Int?
     @State private var reminds: Bool
     @State private var bedtime: ClockTimeDraft
@@ -84,7 +83,6 @@ struct AlarmEditor: View {
         _zenMinutes = State(initialValue: original.zen?.minutes ?? 10)
         _wakeSetID = State(initialValue: original.wakeSetID)
         _setName = State(initialValue: setName)
-        _pinned = State(initialValue: original.pinned)
         _smartWake = State(initialValue: original.smartWake)
         _reminds = State(initialValue: original.bedtime != nil)
         _bedtime = State(initialValue: original.bedtime.map { ClockTimeDraft($0) } ?? ClockTimeDraft(hour12: 10, minute: 30, meridiem: nil))
@@ -124,7 +122,6 @@ struct AlarmEditor: View {
         a.snoozeMinutes = snoozeMinutes
         a.zen = zenOn ? ZenBuildUp(minutes: zenMinutes) : nil
         a.wakeSetID = wakeSetID
-        a.pinned = pinned
         a.smartWake = smartWake
         a.bedtime = smartWake != nil && reminds ? bedtime.resolved : nil
         a.enabled = true
@@ -239,10 +236,6 @@ struct AlarmEditor: View {
                               : "Goes for the whole set. Rings early if you sleep lightly just before its first alarm, once you've tapped Start sleep. Nothing rings after its last alarm, snoozes included.")
                              + (reminds ? " The reminder has a Start sleep button." : ""))
                     }
-                }
-
-                Section {
-                    Toggle("Pin (never auto-remove)", isOn: $pinned)
                 }
             }
             .scrollContentBackground(.hidden)

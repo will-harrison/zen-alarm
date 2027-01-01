@@ -303,7 +303,6 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
     var zenOn by remember { mutableStateOf(original.zen != null) }
     var zenMinutes by remember { mutableStateOf(original.zen?.minutes ?: 10) }
     var setId by remember { mutableStateOf(original.wakeSetId) }
-    var pinned by remember { mutableStateOf(original.pinned) }
     var smartWake by remember { mutableStateOf(original.smartWake) }
     var reminds by remember { mutableStateOf(original.bedtime != null) }
     var bedtime by remember { mutableStateOf(original.bedtime?.let { ClockTimeDraft(it.hour12, it.minute, it.meridiem) } ?: ClockTimeDraft(10, 30, null)) }
@@ -328,7 +327,6 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
         time = time, rule = rule, ringsNextTime = preset == RepeatRule.Preset.NEXT, label = label, snoozeMinutes = snooze,
         zen = if (zenOn) ZenBuildUp(zenMinutes) else null,
         wakeSetId = setId,
-        pinned = pinned,
         smartWake = smartWake, bedtime = remindAt,
         enabled = true, silencedThrough = null,
     ) else null
@@ -444,12 +442,6 @@ fun AlarmEditor(original: AlarmSpec, isNew: Boolean, onDismiss: () -> Unit, onSa
                         Switch(checked = reminds, onCheckedChange = { reminds = it })
                     }
                     if (reminds) ExplicitTimePicker(bedtime) { bedtime = it }
-                }
-
-                SectionTitle("Keep")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Pin (never auto-remove)", Modifier.weight(1f))
-                    Switch(checked = pinned, onCheckedChange = { pinned = it })
                 }
             }
         }

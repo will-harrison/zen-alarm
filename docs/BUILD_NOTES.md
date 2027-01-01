@@ -14,6 +14,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - An alarm's label now comes before Repeat.
 
+- To pin an alarm, slide it left in the list. Pin is gone from the edit screen.
 
 
 

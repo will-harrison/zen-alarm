@@ -16,6 +16,8 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - An alarm's label comes before Repeat. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
+- Pin is gone from the edit screen, because it's done in the list. Editing a pinned alarm keeps it pinned.
+  Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 
