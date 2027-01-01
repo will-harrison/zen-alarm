@@ -218,11 +218,12 @@ struct NightPager: View {
     let nights: [SleepSession]
     @Binding var shown: UUID?
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var index: Int { nights.firstIndex { $0.id == shown } ?? nights.count - 1 }
 
     private func arrow(_ name: String, _ icon: String, by step: Int) -> some View {
-        Button(name, systemImage: icon) { withAnimation { shown = nights[index + step].id } }
+        Button(name, systemImage: icon) { withAnimation(reduceMotion ? nil : .default) { shown = nights[index + step].id } }
             .labelStyle(.iconOnly).buttonStyle(.borderless)
             .foregroundStyle(ZenStyle.tint.opacity(nights.indices.contains(index + step) ? 1 : 0.25))
             .frame(minWidth: 44, minHeight: 44)

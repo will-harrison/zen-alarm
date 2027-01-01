@@ -58,6 +58,7 @@ Central. The Android app is in the same repo and isn't released yet.
 
 - Add place says when the search didn't work, for example with no connection. It used to say that nothing was found. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- The arrows between nights don't slide when Reduce Motion is on. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 
