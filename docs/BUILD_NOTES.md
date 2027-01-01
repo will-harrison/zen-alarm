@@ -32,6 +32,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - An alarm says under Snooze when Smart wake takes the Snooze button away.
 
+- If notifications are off, Zen build-up and reminders say that they can't reach you, and take you to the setting.
 
 
 

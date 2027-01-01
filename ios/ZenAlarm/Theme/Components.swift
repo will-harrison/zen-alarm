@@ -132,6 +132,21 @@ struct UndoNotice: View {
     }
 }
 
+/// Below a switch that needs notifications, while they're turned off in Settings.
+struct NotificationsOff: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if model.notificationsOff {
+            Button {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+            } label: {
+                ProblemLabel("Notifications are off for ZenAlarm, so this can't reach you. Tap to open Settings.", systemImage: "bell.slash", blocks: nil)
+            }
+        }
+    }
+}
+
 /// How long a snooze lasts. A menu, because 24 minutes is a long way on a stepper.
 struct SnoozePicker: View {
     let title: String

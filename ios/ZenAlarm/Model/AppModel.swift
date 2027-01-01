@@ -2,6 +2,7 @@ import AlarmKit
 import Foundation
 import Observation
 import SwiftUI
+import UserNotifications
 import ZenCore
 
 struct SnoozeInfo: Codable, Hashable {
@@ -62,6 +63,9 @@ final class AppModel {
 
     let calendarProvider: () -> Calendar = { Calendar.autoupdatingCurrent }
     var calendar: Calendar { calendarProvider() }
+
+    /// Notifications are turned off in Settings, so chimes and reminders never come.
+    var notificationsOff = false
 
     private let file: StateFile = {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -144,6 +148,7 @@ final class AppModel {
         HolidayReminder.sync(model: self, now: now)
         readClips()
         BackgroundRefresh.schedule()
+        notificationsOff = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
     }
 
     // MARK: AlarmKit observation

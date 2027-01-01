@@ -214,6 +214,7 @@ struct AlarmEditor: View {
                         Stepper(value: Binding(get: { min(zenMinutes, most) }, set: { zenMinutes = $0 }), in: min(2, most)...most) {
                             Text(monoNumbers: "Chimes start \(min(zenMinutes, most)) min before")
                         }
+                        NotificationsOff()
                     }
                 } footer: {
                     Text("Chimes get closer together until the alarm rings. In silent mode you hear them only while sleep tracking is running. The alarm itself always rings.")
@@ -258,7 +259,10 @@ struct AlarmEditor: View {
                             Text(monoNumbers: "Up to \(minutes) min early")
                         }
                         Toggle("Bedtime reminder", isOn: $reminds)
-                        if reminds { ExplicitTimePicker(draft: $bedtime, blocks: blocked?.tap(at: .bedtime)).id(Problem.bedtime) }
+                        if reminds {
+                            ExplicitTimePicker(draft: $bedtime, blocks: blocked?.tap(at: .bedtime)).id(Problem.bedtime)
+                            NotificationsOff()
+                        }
                     }
                     if smartWake != nil && reminds {
                         Toggle("Snooze reminder", isOn: Binding(get: { bedtimeSnooze != nil },

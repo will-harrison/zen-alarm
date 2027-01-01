@@ -24,6 +24,7 @@ struct ZenFields: View {
     var body: some View {
         Toggle("Zen build-up", isOn: $options.on)
         if options.on {
+            NotificationsOff()
             Text("A chime, then another a little sooner, then sooner again, until the timer rings.")
                 .font(.zen(.footnote)).foregroundStyle(.secondary)
             Toggle("Start right away", isOn: $options.rightAway)

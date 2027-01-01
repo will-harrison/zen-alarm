@@ -45,6 +45,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - An alarm with Snooze and Smart wake on, and no wake-up set, says under Snooze that it won't have the button. The
   note on wake-up sets says more exactly what Stop silences. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- Zen build-up, the bedtime reminder and the holiday question say so when notifications are turned off, and open
+  that setting. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 
