@@ -73,11 +73,22 @@ final class AppLogicTests: XCTestCase {
         await fulfillment(of: [answered], timeout: 5)
     }
 
-    /// A moved or renamed policy would leave the app's link on an empty page.
-    func testThePrivacyLinkOpensAFileInThisRepo() throws {
-        let path = try XCTUnwrap(PrivacyLink.page.absoluteString.components(separatedBy: "/blob/main/").last)
+    /// The app shows the policy in docs/, whole and with no Markdown left in it, and sends nobody to this repo.
+    func testThePolicyInTheAppIsTheOneInDocs() throws {
         let repo = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        XCTAssertTrue(FileManager.default.fileExists(atPath: repo.appending(path: path).path), path)
+        let policy = try String(contentsOf: repo.appending(path: "docs/PRIVACY.md"), encoding: .utf8)
+        XCTAssertFalse(policy.contains("github.com"))
+
+        let parts = PrivacyPolicy.parts
+        XCTAssertEqual(parts.first, .init(kind: .title, text: "ZenAlarm privacy policy"))
+        XCTAssertEqual(parts.filter { $0.kind == .heading }.count, policy.components(separatedBy: "\n## ").count - 1)
+        XCTAssertEqual(parts.filter { $0.kind == .bullet }.count, policy.components(separatedBy: "\n- ").count - 1)
+        let shown = try parts.map { String(try AttributedString(markdown: $0.text).characters) }.joined(separator: " ")
+        for mark in ["**", "](", "##", "`"] { XCTAssertFalse(shown.contains(mark), mark) }
+        // Every word is there, in order: only marks, links' addresses and line breaks are gone.
+        func words(_ text: String) -> [String] { text.split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+        let plain = policy.replacing(/\]\([^)]*\)/, with: "]")
+        XCTAssertEqual(words(shown), words(plain))
     }
 
     /// Without it in both, App Store Connect can refuse the build.
@@ -104,8 +115,34 @@ final class AppLogicTests: XCTestCase {
         let file = StateFile(url: .applicationSupportDirectory.appending(path: "zenalarm-state.json"))
         XCTAssertEqual(try file.load().sleepSessions.map(\.id), nights.map(\.id))
 
-        model.deleteNights(at: [1])
+        model.deleteNight(nights[1].id)
         XCTAssertEqual(try file.load().sleepSessions.map(\.id), [nights[0].id, nights[2].id])
+    }
+
+    /// The whole Sleep screen with nights on it, kept as pictures. The night being tracked isn't listed.
+    func testTheSleepScreenWithNights() async throws {
+        let model = AppModel.shared, before = model.state.sleepSessions, tab = model.tab
+        defer { model.state.sleepSessions = before; model.tab = tab }
+        model.state.sleepSessions = (0..<9).map {
+            SleepScreenTests.night(daysAgo: $0, start: Double($0 % 3) - 1, hours: 6.5 + Double($0 % 2), snores: $0 == 0)
+        }
+        model.tab = .sleep
+        let window = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first)
+        func shoot(_ name: String) {
+            let picture = XCTAttachment(image: UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            })
+            picture.name = name
+            picture.lifetime = .keepAlways
+            add(picture)
+        }
+        try await Task.sleep(for: .seconds(5))
+        shoot("Sleep screen")
+        func scrolls(_ view: UIView) -> [UIScrollView] { ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrolls) }
+        let list = try XCTUnwrap(scrolls(window).first { $0.contentSize.height > $0.bounds.height && $0.window != nil })
+        list.setContentOffset(CGPoint(x: 0, y: 420), animated: false)
+        try await Task.sleep(for: .seconds(1))
+        shoot("Sleep screen scrolled")
     }
 
     /// AlarmKit refuses an alarm that has a countdown screen but no countdown.

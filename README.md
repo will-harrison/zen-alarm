@@ -77,6 +77,17 @@ On the App Store, every version after the first needs "What's New" text, up to 4
 characters. It can come from the same `docs/BUILD_NOTES.md` sections, joined since the last
 release. Nothing sends it yet.
 
+### Taking a change back
+
+Every change is one commit that builds and works by itself, with its tests and docs. Pull requests are
+merged with a merge commit, never squashed, so those commits stay on `main`.
+
+- **One change out, the rest in:** `git revert <commit>`, then push to `main`. That makes a new TestFlight build.
+  A commit that others build on says so in its message: take those out first, newest first.
+- **Back to an earlier build right away:** in the TestFlight app, open ZenAlarm, then Previous Builds.
+- Lists in `SPEC.md` and `docs/` can conflict, because changes share them. In the logs, keep the old lines and add
+  one that says what was taken out. In the others, take out only that change's words.
+
 ## Android
 
 Every push builds `android/` and runs its tests. The APK is attached to the

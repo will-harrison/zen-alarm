@@ -8,6 +8,24 @@ Central. The Android app is in the same repo and isn't released yet.
 
 ## Unreleased
 
+- iOS: a night is saved when it starts and every 5 minutes, so one the app never got to stop isn't
+  lost. It was only saved on "I'm awake: stop tracking". ([#36](https://github.com/will-harrison/zen-alarm/pull/36), [D48](decisions/README.md#d48))
+- iOS: the app asks for the `processing` background mode, because since iOS 18 Apple's sound
+  detector stops on a locked phone without it. ([D49](decisions/README.md#d49))
+- iOS: each minute keeps how sure the detector was of snoring, and a night says how close anything
+  came and for how long there was no answer.
+- iOS: time the microphone didn't hear is a gap in the night, not a quiet minute.
+- iOS: the sleep graph has a time scale and three noise levels.
+- iOS: an explanation of the graph, closed until it's tapped, with a good wake-up time by smart
+  wake's own rule.
+- iOS: the last 7 days one night at a time. Older nights, and deleting one, moved to All saved nights.
+- iOS: a week from bedtime to wake-up in three zones estimated from sound, with averages.
+  ([D50](decisions/README.md#d50))
+- iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
+- iOS: the privacy policy is packed into the app instead of linked to this repo. ([D51](decisions/README.md#d51))
+
+## 1.0 (141), December 31, 2026
+
 - The Alarms screen follows the clock every minute while it's open, so what rings next and in how long stay true.
   ([#38](https://github.com/will-harrison/zen-alarm/pull/38))
 - Fixed: a one-time alarm in a silenced wake-up set was turned off for good, so it didn't come back with the others.

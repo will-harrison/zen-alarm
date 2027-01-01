@@ -7,10 +7,10 @@ import UIKit
 import ZenCore
 
 /// Collects per-second audio facts from the audio thread; drained once a minute.
-private final class Accumulator: @unchecked Sendable {
+final class Accumulator: @unchecked Sendable {
     private let lock = NSLock()
     private var rmsValues: [Float] = []
-    private var snoring = false
+    private var snoreMatch: Double?
     private var breathing = false
     private var noiseFloor: Float = 1
 
@@ -21,33 +21,31 @@ private final class Accumulator: @unchecked Sendable {
         noiseFloor = min(noiseFloor * 1.0005 + 1e-7, max(v, 1e-6))
     }
 
-    func mark(snoring s: Bool, breathing b: Bool) {
+    func mark(snoreMatch s: Double, breathing b: Bool) {
         lock.lock(); defer { lock.unlock() }
-        snoring = snoring || s
+        snoreMatch = max(snoreMatch ?? 0, s)
         breathing = breathing || b
     }
 
-    func drain() -> (activity: Double, snoring: Bool, breathing: Bool) {
+    /// Nil when the microphone heard nothing at all, so a gap isn't taken for a quiet minute.
+    func drain() -> SleepMinute? {
         lock.lock(); defer { lock.unlock() }
+        defer { rmsValues.removeAll(keepingCapacity: true); snoreMatch = nil; breathing = false }
+        guard !rmsValues.isEmpty else { return nil }
         let loud = rmsValues.filter { $0 > noiseFloor * 3 }.count
-        let activity = rmsValues.isEmpty ? 0 : Double(loud) / Double(rmsValues.count)
-        let result = (activity, snoring, breathing)
-        rmsValues.removeAll(keepingCapacity: true)
-        snoring = false
-        breathing = false
-        return result
+        return SleepMinute(start: Date().addingTimeInterval(-60), activity: Double(loud) / Double(rmsValues.count),
+                           snoring: (snoreMatch ?? 0) > SleepMinute.snoreCutoff, breathingHeard: breathing, snoreMatch: snoreMatch)
     }
 }
 
-private final class ClassifierObserver: NSObject, SNResultsObserving {
+final class ClassifierObserver: NSObject, SNResultsObserving {
     let acc: Accumulator
     init(acc: Accumulator) { self.acc = acc }
 
     func request(_ request: SNRequest, didProduce result: SNResult) {
         guard let r = result as? SNClassificationResult else { return }
-        let snore = (r.classification(forIdentifier: "snoring")?.confidence ?? 0) > 0.6
         let breath = (r.classification(forIdentifier: "breathing")?.confidence ?? 0) > 0.5
-        acc.mark(snoring: snore, breathing: breath)
+        acc.mark(snoreMatch: r.classification(forIdentifier: "snoring")?.confidence ?? 0, breathing: breath)
     }
 }
 
@@ -66,7 +64,7 @@ final class SleepTracker {
     private let engine = AVAudioEngine()
     private var analyzer: SNAudioStreamAnalyzer?
     private var observer: ClassifierObserver?
-    private let acc = Accumulator()
+    let acc = Accumulator()
     private let analysisQueue = DispatchQueue(label: "zen.sleep.analysis")
     private var tick: Task<Void, Never>?
     /// What smart wake is waiting for, and the early alarm once it's set. The alarms themselves
@@ -112,11 +110,7 @@ final class SleepTracker {
             return
         }
 
-        session = SleepSession(start: Date(), smartWakeTarget: plan?.first, smartWakeWindow: plan?.window ?? 0)
-        planID = plan?.id
-        smartWakeFired = false
-        isRunning = true
-
+        begin(plan: plan)
         await AppModel.shared.sync()   // hands Zen chimes to the in-app player
 
         tick = Task { @MainActor in
@@ -127,8 +121,19 @@ final class SleepTracker {
         }
     }
 
+    /// A night starts: what `start` does once the microphone is listening.
+    func begin(plan: SmartWakePlan?) {
+        _ = acc.drain()     // what was left of the last night
+        let s = SleepSession(start: Date(), smartWakeTarget: plan?.first, smartWakeWindow: plan?.window ?? 0)
+        session = s
+        AppModel.shared.keep(s)
+        planID = plan?.id
+        smartWakeFired = false
+        isRunning = true
+    }
+
     /// Built outside the main actor: the tap runs on the audio thread.
-    nonisolated private static func makeTap(acc: Accumulator, queue: DispatchQueue,
+    nonisolated static func makeTap(acc: Accumulator, queue: DispatchQueue,
                                             analyzer: SNAudioStreamAnalyzer,
                                             sampleRate: Double) -> AVAudioNodeTapBlock {
         var pending: [Float] = []
@@ -146,11 +151,9 @@ final class SleepTracker {
         }
     }
 
-    private func minuteTick() {
+    func minuteTick() {
         guard var s = session else { return }
-        let d = acc.drain()
-        s.minutes.append(SleepMinute(start: Date().addingTimeInterval(-60), activity: d.activity,
-                                     snoring: d.snoring, breathingHeard: d.breathing))
+        if let minute = acc.drain() { s.minutes.append(minute) }
         if !smartWakeFired, let target = s.smartWakeTarget, Date() < target {
             // Follow alarms that were moved or turned off since. Once the first one rings, smart wake is over.
             let plan = AppModel.shared.smartWakePlans.first { $0.id == planID }
@@ -158,6 +161,8 @@ final class SleepTracker {
             s.smartWakeWindow = plan?.window ?? 0
         }
         session = s
+        // iOS can close the app at any time. Every minute would write hundreds of megabytes a night.
+        if s.minutes.count % 5 == 0 { AppModel.shared.keep(s) }
 
         if !smartWakeFired, let target = s.smartWakeTarget,
            SmartWake.shouldWake(minutes: s.minutes, now: Date(), target: target, window: s.smartWakeWindow) {
@@ -190,10 +195,7 @@ final class SleepTracker {
 
         if var s = session {
             s.end = Date()
-            let model = AppModel.shared
-            model.state.sleepSessions.insert(s, at: 0)
-            model.state.sleepSessions = Array(model.state.sleepSessions.prefix(30))
-            model.save()
+            AppModel.shared.keep(s)
         }
         session = nil
         await AppModel.shared.sync()   // chimes go back to notifications

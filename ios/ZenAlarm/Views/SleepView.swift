@@ -6,6 +6,8 @@ struct SleepView: View {
     @Environment(SleepTracker.self) private var tracker
     /// The alarm or set to wake for. Not picked yet means the next one to ring.
     @State private var picked: UUID??
+    /// The night on screen. Nil is the newest.
+    @State private var shown: UUID?
 
     private func time(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
 
@@ -21,8 +23,8 @@ struct SleepView: View {
                                     Text(monoNumbers: "Smart wake between \(t.addingTimeInterval(-s.smartWakeWindow).formatted(date: .omitted, time: .shortened)) and \(t.formatted(date: .omitted, time: .shortened))", style: .subheadline)
                                         .font(.zen(.subheadline)).foregroundStyle(.secondary)
                                 }
-                                ActivityGraph(minutes: s.minutes).frame(height: 80)
-                                Text(monoNumbers: "\(s.snoreEpisodes.count) snoring episodes so far", style: .footnote).font(.zen(.footnote))
+                                NightGraph(night: s)
+                                Text(monoNumbers: NightCard.snoring(s), style: .footnote).font(.zen(.footnote))
                             }
                         }
                         Button("I'm awake: stop tracking", role: .destructive) { Task { await tracker.stop() } }
@@ -56,7 +58,7 @@ struct SleepView: View {
                         Button {
                             Task { await tracker.start(plan: plan) }
                         } label: {
-                            Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).frame(maxWidth: .infinity)
+                            Label("Start sleep", systemImage: "bed.double.fill").font(.zen(.headline, semibold: true)).foregroundStyle(.white).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
                     }
@@ -66,26 +68,27 @@ struct SleepView: View {
                     Section { Text(err).foregroundStyle(.red) }
                 }
 
-                Section { PrivacyLink() }
-
-                if !model.state.sleepSessions.isEmpty {
-                    Section(header: ZenHeader("Past nights")) {
-                        ForEach(model.state.sleepSessions) { s in
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(monoNumbers: s.start.formatted(date: .abbreviated, time: .shortened), style: .headline, semibold: true).font(.zen(.headline, semibold: true))
-                                    Spacer()
-                                    Text(TimerRecents.format(s.duration)).font(.zenMono(.body)).foregroundStyle(.secondary)
-                                }
-                                ActivityGraph(minutes: s.minutes).frame(height: 50)
-                                Text(monoNumbers: "\(s.snoreEpisodes.count) snoring episodes"
-                                     + (s.wokeAt.map { " · smart wake at \($0.formatted(date: .omitted, time: .shortened))" } ?? ""),
-                                     style: .footnote)
-                                    .font(.zen(.footnote)).foregroundStyle(.secondary)
-                            }
+                let nights = model.nights
+                let week = SleepWeek.nights(nights, now: Date(), calendar: model.calendar)
+                if let newest = week.last {
+                    Section(header: ZenHeader("Last 7 days")) {
+                        NightPager(nights: week, shown: $shown)
+                        DisclosureGroup("What does this graph mean?") {
+                            NightExplainer(night: week.first { $0.id == shown } ?? newest)
                         }
-                        .onDelete { model.deleteNights(at: $0) }
+                        .font(.zen(.subheadline))
                     }
+                    Section(header: ZenHeader("Bedtime to wake-up")) {
+                        WeekGraph(days: SleepWeek.days(now: Date(), calendar: model.calendar), nights: week, calendar: model.calendar)
+                    }
+                }
+                Section {
+                    if !nights.isEmpty {
+                        NavigationLink { AllNights() } label: {
+                            Text(monoNumbers: "All saved nights (\(nights.count))", style: .subheadline).font(.zen(.subheadline))
+                        }
+                    }
+                    PrivacyLink()
                 }
             }
             .scrollContentBackground(.hidden)
@@ -95,24 +98,23 @@ struct SleepView: View {
     }
 }
 
-/// Bars for activity per minute; snoring minutes in orange.
-struct ActivityGraph: View {
-    let minutes: [SleepMinute]
+/// Every night that's kept, newest first. Swipe one left to delete it.
+struct AllNights: View {
+    @Environment(AppModel.self) private var model
 
     var body: some View {
-        GeometryReader { geo in
-            let n = max(minutes.count, 1)
-            let w = geo.size.width / CGFloat(n)
-            HStack(alignment: .bottom, spacing: 0) {
-                ForEach(Array(minutes.enumerated()), id: \.offset) { _, m in
-                    Rectangle()
-                        .fill(m.snoring ? Color.orange : ZenStyle.tint)
-                        .frame(width: w, height: max(1, geo.size.height * CGFloat(m.activity)))
+        let nights = model.nights
+        List {
+            ForEach(nights) { night in
+                VStack(alignment: .leading, spacing: 6) {
+                    NightTitle(night: night)
+                    NightCard(night: night)
                 }
             }
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            .onDelete { for night in $0.map({ nights[$0] }) { model.deleteNight(night.id) } }
         }
-        .background(Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .scrollContentBackground(.hidden)
+        .background(ZenStyle.background)
+        .navigationTitle("All saved nights").navigationBarTitleDisplayMode(.inline)
     }
 }

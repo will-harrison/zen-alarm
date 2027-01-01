@@ -59,6 +59,47 @@ Changes [D40](#d40), which had no single tap skip anything.
   the only quick way to skip one set and not another.
 - **Limit:** a stray tap can skip a morning. The line with Undo, the dimmed alarms and the Next line all say so.
 
+### D51
+**The app shows its own copy of the privacy policy** · 2026-12-31
+
+[PRIVACY.md](../PRIVACY.md) is packed into the app when it's built, and both links open it there.
+- **Why:** it reads offline, matches the version it came with, and sends nobody to a code page.
+  One file means the app and the docs can't say different things.
+- **Turned down:** a web page, which needs a host and a network. Writing the text again in Swift,
+  which would drift. A Markdown package, because the policy uses only headings, bullets and links.
+- **Limit:** an App Store listing needs a web address for the policy too. That is still to be chosen.
+
+### D50
+**Three sleep zones from sound: quiet, stirring and restless** · 2026-12-31
+
+Quiet is up to 5% noise, stirring up to 15%, restless above. Each minute is averaged with the one before.
+- **Why:** 15% is where smart wake starts to take noise for light sleep, so the colors and the alarm
+  agree. 5% is 3 seconds in a minute. Both are named in one place, `SleepZone`.
+- **Turned down:** light, deep and REM. A microphone can't measure them, and the names would claim
+  it can. Cutoffs that follow each night, because then nights can't be compared.
+- **Limit:** anyone else in the room counts too, and so does snoring. Nights under an hour are left
+  out of the week, so a try-out doesn't pull the averages down.
+
+### D49
+**Ask for background processing so snoring is heard on a locked phone** · 2026-12-31
+
+- **Why:** the detector knows made-up snoring from rustling at every loudness tried, so the silence
+  comes from somewhere else. Developers report that since iOS 18 it fails once the phone locks, and that this
+  background mode brings it back from iOS 18.2 ([Apple's forum](https://developer.apple.com/forums/thread/757715)).
+- **Turned down:** starting the detector again in the background, because there's a report of that
+  crashing the app, which would end the night. A lower cutoff than 60%, which can't help a detector that
+  gives no answer. A sound model of our own, until a real night shows that this isn't enough.
+- **Limit:** only a real, locked iPhone can show that it works. Apple hasn't documented it.
+
+### D48
+**A night is saved as it goes, every 5 minutes** · 2026-12-31
+
+- **Why:** iOS can close the app at any time, and the whole night was in memory until it was stopped.
+  Five minutes is the most that can be lost.
+- **Turned down:** saving every minute, which writes the whole file, with every alarm in it, hundreds of times a
+  night. A second file for tonight, which then has to be merged back without losing or doubling a night.
+- **Limit:** a night cut short has no end time. It ends with the last minute saved, and says so.
+
 ### D47
 **"I'm up" ends every snooze in its set** · 2026-12-28
 

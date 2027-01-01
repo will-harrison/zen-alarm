@@ -366,8 +366,17 @@ final class AppModel {
         plan.wakeSetID.flatMap { setNames[$0] } ?? state.alarms.first { $0.id == plan.alarmID }?.displayLabel ?? "Alarm"
     }
 
-    func deleteNights(at offsets: IndexSet) {
-        state.sleepSessions.remove(atOffsets: offsets)
+    /// Nights that are over, newest first. The one being tracked is saved as it goes, but isn't one yet.
+    var nights: [SleepSession] { state.sleepSessions.filter { $0.id != SleepTracker.shared.session?.id } }
+
+    /// Saves a night, or what there is of it so far. The newest 30 are kept.
+    func keep(_ night: SleepSession) {
+        state.sleepSessions = Array(([night] + state.sleepSessions.filter { $0.id != night.id }).prefix(30))
+        save()
+    }
+
+    func deleteNight(_ id: UUID) {
+        state.sleepSessions.removeAll { $0.id == id }
         save()
     }
 

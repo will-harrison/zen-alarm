@@ -11,7 +11,7 @@ Alarms: you always pick AM or PM yourself, and the app tells you exactly when th
 
 Timers: set a length, or an end time such as 10:00 AM, today or on a later day. Turn on Zen build-up and a chime repeats sooner and sooner until the timer rings.
 
-Sleep: listens overnight for snoring, breathing and movement, and can wake you at a lighter moment before your alarm, if you turn on Smart wake for it. Sound is analyzed on your device. It is never recorded or uploaded.
+Sleep: listens overnight for snoring, breathing and movement, and can wake you at a lighter moment before your alarm, if you turn on Smart wake for it. See each night as a graph, and your week from bedtime to wake-up. Sound is analyzed on your device. It is never recorded or uploaded.
 
 World: clocks for any place you can name.
 
@@ -33,6 +33,9 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - Start a 10-minute timer with Zen build-up on. How does the build-up sound? Pause it for a minute: do the chimes wait too?
 - Set a timer that ends tomorrow or later. Does it show the right day?
 - If you're up for it, turn on Smart wake and a bedtime reminder for a morning alarm, then tap Start sleep when it reminds you. Keep your phone plugged in near the bed. Were you woken at or before your first alarm, and did your alarms still ring?
+- Track a night with your phone locked. In the morning, does Sleep say how close anything came to snoring, or that snoring wasn't checked?
+- To test snoring quickly, tap Start sleep, lock your phone and play a snoring video next to it on another device for 2 minutes. Is there an orange bar?
+- Open What does this graph mean? under your night. Is it clear, and does the marked wake-up time feel right?
 
 If you had alarms before an update, check they're all still there.
 
@@ -49,7 +52,7 @@ In ZenAlarm, which is the quickest:
 3. To show a screen, tap Take a screenshot, go to that screen, tap Take picture, then Use. Tap Redo to try again.
 4. Check what will be sent, then tap Send.
 
-Your app version, iOS version and device model go along with it. Your name and email don't, unless you type them. If it can't be sent, it stays on your phone so you can try again. The privacy policy, linked on the form and on the Sleep screen, says who handles it.
+Your app version, iOS version and device model go along with it. Your name and email don't, unless you type them. If it can't be sent, it stays on your phone so you can try again. The privacy policy, on the form and on the Sleep screen, says who handles it.
 
 Through TestFlight, which also works when ZenAlarm won't open. With a picture, from the screen where it happened:
 

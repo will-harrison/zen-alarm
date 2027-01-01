@@ -45,6 +45,8 @@ final class ReportUITests: XCTestCase {
         XCTAssertTrue(sharedWith.isHittable, "who gets the report isn't on screen before Send")
         shoot("Report form")
         scroll(to: privacy)
+        readPolicy()
+        app.navigationBars.buttons.firstMatch.tap()
         app.buttons["Close"].tap()
         XCTAssertTrue(report.waitForExistence(timeout: 5))
         XCTAssertTrue(report.isHittable, "the app doesn't take touches after closing the form")
@@ -53,8 +55,16 @@ final class ReportUITests: XCTestCase {
     func test1PrivacyPolicyIsOnTheSleepScreen() {
         app.tabBars.buttons["Sleep"].firstMatch.tap()
         XCTAssertTrue(privacy.waitForExistence(timeout: 5))
-        XCTAssertTrue(privacy.isHittable)
-        shoot("Privacy policy link")
+        readPolicy()
+        shoot("Privacy policy")
+    }
+
+    /// The policy opens inside the app, not in a browser.
+    private func readPolicy() {
+        let text = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'collects nothing about you'")).firstMatch
+        privacy.tap(toShow: text)
+        XCTAssertTrue(text.isHittable)
+        XCTAssertEqual(app.state, .runningForeground)
     }
 
     func test2ScreenshotOfAnotherScreenThenAFailedSendKeepsTheDraft() {

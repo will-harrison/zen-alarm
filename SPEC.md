@@ -166,6 +166,8 @@ spacing) until it rings continuously at the end time.
   coughing) plus loudness-based activity. Android: loudness and snoring
   heuristics (less accurate, no built-in classifier).
 - **Start sleep** is on the Sleep tab, with past nights and their graphs below it.
+- iOS: a night is saved when it starts and every 5 minutes, so it isn't lost if the app closes. Such a
+  night ends with its last saved minute and says that the end may be missing.
 - Smart wake is a setting of an alarm, or of its whole wake-up set: how long before
   the set's **first** alarm it may ring (10 to 60 min). In that window, rising
   activity (a proxy for light sleep) starts a 3-minute Zen build-up, then an early
@@ -184,7 +186,22 @@ spacing) until it rings continuously at the end time.
   Start sleep action for Shortcuts, Siri and the Action button.
 - If sleep can't start, the app says why.
 - Morning summary: time in bed, snoring episodes, activity graph.
-- iOS: swiping a past night deletes it. Android can't yet.
+
+The rest of this section is iOS only for now.
+
+- **The graph** has a bar for each minute, as high as the share of it that was clearly louder than the
+  quiet room, with a time scale and Low, Mid and High. Minutes with snoring are orange.
+- **Snoring** is what Apple's detector is over 60% sure of. A night also says how sure it was at its
+  surest, and for how long it gave no answer, so 0 episodes can be judged.
+- **What does this graph mean?** is closed until it's tapped. It explains the bars, the peaks, snoring
+  and the zones, and marks a good wake-up time on that night by smart wake's own rule: the first moment in
+  the window before the alarm, or in the last hour of the night if smart wake was off. If there was
+  none it says so, and marks the last one before that, if any.
+- **The last 7 days** are shown one night at a time. A night that starts at 6 PM or later belongs to the next day.
+- **Bedtime to wake-up** has a row for each of those days and the average time in each zone. The zones
+  come from sound: **quiet** (up to 5% noise), **stirring** (up to 15%) and **restless**. They are never
+  called sleep stages. Nights under an hour aren't counted.
+- **All saved nights** lists every night that's kept. Swiping one left offers Delete.
 
 ## 12. World clock
 
@@ -252,8 +269,8 @@ Carried over from the original Expo version of this repo.
 
 - The app sends nothing about the user off the device except a report they send and the
   place names they search for, which go to Apple.
-- The [privacy policy](docs/PRIVACY.md) is linked from the Sleep screen, where the microphone
-  is used, and from Report back, where something is sent.
+- The [privacy policy](docs/PRIVACY.md) opens inside the app, offline, from the Sleep screen, where
+  the microphone is used, and from Report back, where something is sent.
 
 ## 17. Whatever goes quiet says so
 

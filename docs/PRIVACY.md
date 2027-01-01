@@ -1,6 +1,6 @@
 # ZenAlarm privacy policy
 
-For ZenAlarm on iPhone and iPad. Last updated December 25, 2026.
+For ZenAlarm on iPhone and iPad. Last updated December 31, 2026.
 
 ZenAlarm itself collects nothing about you except what you choose to send with Report back. It has
 no account, ads, analytics or tracking.
@@ -13,13 +13,18 @@ I can't see any of this. If you back up your device, that backup can include it.
 - **Whether to ask before holidays:** saved if you change that switch. Until then it goes by
   the region your device is set to, which isn't saved or sent.
 - **Your last 30 nights of sleep:** when you started and stopped, when smart wake woke you, and
-  for each minute how much noise there was and whether ZenAlarm heard snoring or breathing.
-  The noise draws your graph and tells smart wake when you're sleeping lightly. The snoring is
-  counted and shown to you. Nothing uses the breathing yet.
+  for each minute how much noise there was, whether ZenAlarm heard snoring or breathing, and how
+  sure it was about the snoring. A night is saved while it's going on, so it isn't lost if the
+  app closes. The noise draws your graphs and tells smart wake when you're sleeping lightly. The
+  snoring is counted and shown to you, with how sure ZenAlarm was, so you can tell if it was
+  listening. Nothing uses the breathing yet.
 
 ## The microphone
 
 - ZenAlarm listens only after you allow it and start sleep, and stops when you stop it.
+- It listens for how loud the room is and for two sounds: snoring and breathing. A sound detector
+  that Apple builds into iOS tells them from others. It runs on your device. It can recognize
+  many more sounds, such as talking, but ZenAlarm uses only those two.
 - Sound is analyzed on your device as it's heard. It is never recorded or sent anywhere.
 - It can't tell who made a sound, so other people in the room count too.
 - To take back permission, turn off the microphone for ZenAlarm in the Settings app. Your
@@ -64,7 +69,8 @@ testing. I use it only to find and fix problems. [Apple explains it here](https:
 
 ## Keeping and deleting
 
-- **On your device:** to delete one night, swipe it left on the Sleep screen and tap Delete.
+- **On your device:** to delete one night, open All saved nights on the Sleep screen, swipe the
+  night left and tap Delete.
   After 30 nights, each new one replaces the oldest. Deleting ZenAlarm deletes everything it
   saved there. Backups are yours to delete.
 - **Reports you haven't sent:** they stay on your device until you send or delete them.
@@ -76,6 +82,5 @@ testing. I use it only to find and fix problems. [Apple explains it here](https:
 Email [zenalarm.app@gmail.com](mailto:zenalarm.app@gmail.com). I get your address and what you
 wrote, and use them only to help you. The mailbox is Google's, and Claude helps me read it.
 
-If ZenAlarm starts to handle your information differently, this page changes first. Its
-[history](https://github.com/will-harrison/zen-alarm/commits/main/docs/PRIVACY.md) shows
-every change.
+This policy comes with the app. If an update handles your information differently, the policy
+in that update says so.

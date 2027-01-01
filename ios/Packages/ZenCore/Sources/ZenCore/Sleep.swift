@@ -3,19 +3,29 @@ import Foundation
 /// One minute of overnight audio, already reduced to numbers.
 public struct SleepMinute: Codable, Hashable, Sendable {
     public var start: Date
-    /// Loudness-based activity, 0...1 (movement, rustling, talking).
+    /// How much of the minute was clearly louder than the room's quiet level, 0...1. Any noise counts.
     public var activity: Double
     public var snoring: Bool
     public var breathingHeard: Bool
+    /// How sure the sound detector was at its surest that it heard snoring, 0...1. Nil when it
+    /// didn't answer, and for nights from before this was saved: then no snoring proves nothing.
+    public var snoreMatch: Double?
 
-    public init(start: Date, activity: Double, snoring: Bool, breathingHeard: Bool) {
+    /// From here on it counts as snoring.
+    public static let snoreCutoff = 0.6
+
+    public init(start: Date, activity: Double, snoring: Bool, breathingHeard: Bool, snoreMatch: Double? = nil) {
         self.start = start; self.activity = activity; self.snoring = snoring; self.breathingHeard = breathingHeard
+        self.snoreMatch = snoreMatch
     }
+
+    var end: Date { start.addingTimeInterval(60) }
 }
 
 public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     public var id: UUID
     public var start: Date
+    /// Nil while it's tracked, and for good when the app was closed before it was stopped.
     public var end: Date?
     public var minutes: [SleepMinute]
     public var smartWakeTarget: Date?
@@ -31,17 +41,104 @@ public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     public var snoreEpisodes: [ClosedRange<Date>] {
         var episodes: [ClosedRange<Date>] = []
         for m in minutes where m.snoring {
-            let mEnd = m.start.addingTimeInterval(60)
             if let last = episodes.last, m.start.timeIntervalSince(last.upperBound) <= 120 {
-                episodes[episodes.count - 1] = last.lowerBound...mEnd
+                episodes[episodes.count - 1] = last.lowerBound...m.end
             } else {
-                episodes.append(m.start...mEnd)
+                episodes.append(m.start...m.end)
             }
         }
         return episodes
     }
 
-    public var duration: TimeInterval { (end ?? minutes.last?.start ?? start).timeIntervalSince(start) }
+    /// When it was stopped or, if it never was, the last moment heard.
+    public var lastMoment: Date { end ?? minutes.last?.end ?? start }
+    public var duration: TimeInterval { lastMoment.timeIntervalSince(start) }
+
+    /// The closest anything came to snoring. Nil if the detector never answered.
+    public var snoreMatch: Double? { minutes.compactMap(\.snoreMatch).max() }
+    /// How long the detector gave no answer.
+    public var snoreUnchecked: TimeInterval { TimeInterval(minutes.filter { $0.snoreMatch == nil }.count * 60) }
+}
+
+/// How noisy a stretch of the night was. An estimate from sound: a microphone can't measure sleep stages.
+public enum SleepZone: Int, CaseIterable, Sendable {
+    case quiet, stirring, restless
+
+    /// More noise than this is stirring: 3 seconds of a minute.
+    public static let stirringAbove = 0.05
+    /// More than this is restless: 9 seconds of a minute, where smart wake starts to listen up.
+    public static let restlessAbove = SmartWake.leastNoise
+
+    public init(noise: Double) {
+        self = noise > Self.restlessAbove ? .restless : noise > Self.stirringAbove ? .stirring : .quiet
+    }
+
+    /// Minutes in a row in one zone.
+    public struct Stretch: Equatable, Sendable {
+        public var zone: SleepZone
+        public var start: Date
+        public var end: Date
+    }
+}
+
+extension SleepSession {
+    /// The night in zones. Each minute is averaged with the one before it, as smart wake does.
+    /// Time the microphone didn't hear is left out.
+    public var stretches: [SleepZone.Stretch] {
+        var result: [SleepZone.Stretch] = []
+        var previous: SleepMinute?
+        for m in minutes {
+            // Minutes are a little over 60 seconds apart.
+            let before = previous.flatMap { m.start.timeIntervalSince($0.end) < 30 ? $0 : nil }
+            let zone = SleepZone(noise: before.map { ($0.activity + m.activity) / 2 } ?? m.activity)
+            if before != nil { result[result.count - 1].end = m.start }
+            if before != nil, result.last?.zone == zone {
+                result[result.count - 1].end = m.end
+            } else {
+                result.append(.init(zone: zone, start: m.start, end: m.end))
+            }
+            previous = m
+        }
+        return result
+    }
+
+    public func time(in zone: SleepZone) -> TimeInterval {
+        stretches.filter { $0.zone == zone }.reduce(0) { $0 + $1.end.timeIntervalSince($1.start) }
+    }
+
+    /// The morning it belongs to: from 6 PM on, the next day's.
+    public func day(calendar: Calendar) -> DayKey {
+        DayKey(calendar.date(byAdding: .hour, value: 6, to: start)!, calendar: calendar)
+    }
+}
+
+/// The last 7 days, for the history.
+public enum SleepWeek {
+    /// Anything shorter is a nap or a try-out, and would pull the averages down.
+    public static let shortestNight: TimeInterval = 3600
+
+    /// Oldest first, today last.
+    public static func days(now: Date, calendar: Calendar) -> [DayKey] {
+        let today = DayKey(now, calendar: calendar)
+        return (-6...0).map { today.adding(days: $0, calendar: calendar) }
+    }
+
+    /// The nights of those days, oldest first. One begun this evening belongs to tomorrow, and is in as well.
+    public static func nights(_ nights: [SleepSession], now: Date, calendar: Calendar) -> [SleepSession] {
+        guard let first = days(now: now, calendar: calendar).first else { return [] }
+        return nights.filter { $0.day(calendar: calendar) >= first }.sorted { $0.start < $1.start }
+    }
+
+    /// Hours on the clock since midnight of `day`: -1.5 is 10:30 PM the evening before.
+    public static func hours(of date: Date, on day: DayKey, calendar: Calendar) -> Double {
+        let days = calendar.dateComponents([.day], from: day.startOfDay(calendar: calendar), to: calendar.startOfDay(for: date)).day ?? 0
+        let clock = calendar.dateComponents([.hour, .minute], from: date)
+        return Double(days * 24 + clock.hour!) + Double(clock.minute!) / 60
+    }
+
+    public static func average(_ zone: SleepZone, of nights: [SleepSession]) -> TimeInterval {
+        nights.isEmpty ? 0 : nights.reduce(0) { $0 + $1.time(in: zone) } / Double(nights.count)
+    }
 }
 
 /// When smart wake may ring: in the `window` before the first alarm of a set, or of one alarm by itself.
@@ -104,16 +201,51 @@ public enum SmartWake {
         min(now.addingTimeInterval(180), target)
     }
 
-    /// Light-sleep proxy: the last 3 minutes are clearly more active than the
-    /// person's own baseline for the previous hour.
+    /// Whether to wake now: inside the window before the target, on the first sign of light sleep.
     public static func shouldWake(minutes: [SleepMinute], now: Date, target: Date, window: TimeInterval) -> Bool {
-        guard now >= target.addingTimeInterval(-window), now < target else { return false }
+        now >= target.addingTimeInterval(-window) && now < target && soundsLight(minutes: minutes, now: now)
+    }
+
+    /// Below this, noise is never a sign of light sleep.
+    public static let leastNoise = 0.15
+    /// The longest window an alarm can have.
+    public static let longestWindow: TimeInterval = 3600
+
+    /// Light-sleep proxy: the last 2 minutes are clearly more active than the
+    /// person's own baseline for the previous hour.
+    private static func soundsLight(minutes: [SleepMinute], now: Date) -> Bool {
         let recent = minutes.filter { $0.start > now.addingTimeInterval(-180) && $0.start <= now }
         let earlier = minutes.filter { $0.start <= now.addingTimeInterval(-180) && $0.start > now.addingTimeInterval(-3780) }
         guard recent.count >= 2, earlier.count >= 10 else { return false }
         let recentMean = recent.map(\.activity).reduce(0, +) / Double(recent.count)
         let sorted = earlier.map(\.activity).sorted()
         let baseline = sorted[sorted.count / 2]
-        return recentMean > max(baseline * 2, 0.15)
+        return recentMean > max(baseline * 2, leastNoise)
+    }
+
+    /// A good moment to wake on a night that's over.
+    public struct Example: Equatable, Sendable {
+        public var at: Date
+        /// The alarm it goes by: the one smart wake was on for, or else one at the end of the night.
+        public var target: Date
+        public var window: TimeInterval
+        /// False if nothing in the window stood out. Then it's the last moment before it that did.
+        public var inWindow: Bool
+    }
+
+    /// What smart wake makes of a night that's over, by the same rule. Nil if no moment stood out.
+    public static func example(in night: SleepSession) -> Example? {
+        let target = night.smartWakeTarget ?? night.lastMoment
+        let window = night.smartWakeTarget == nil ? longestWindow : night.smartWakeWindow
+        var last: Date?
+        for (i, minute) in night.minutes.enumerated() where minute.end < target {
+            // The rule looks back 63 minutes.
+            guard soundsLight(minutes: Array(night.minutes[max(0, i - 64)...i]), now: minute.end) else { continue }
+            if minute.end >= target.addingTimeInterval(-window) {
+                return Example(at: minute.end, target: target, window: window, inWindow: true)
+            }
+            last = minute.end
+        }
+        return last.map { Example(at: $0, target: target, window: window, inWindow: false) }
     }
 }
