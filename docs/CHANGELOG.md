@@ -15,6 +15,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - iOS: time the microphone didn't hear is a gap in the night, not a quiet minute.
 - iOS: the sleep graph has a time scale and three noise levels.
 - iOS: Start sleep has white words in light mode too, where they were dark on dark blue.
+- iOS: the privacy policy is packed into the app instead of linked to this repo. ([D51](decisions/README.md#d51))
 
 ## 1.0 (96), December 28, 2026
 

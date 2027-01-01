@@ -73,11 +73,22 @@ final class AppLogicTests: XCTestCase {
         await fulfillment(of: [answered], timeout: 5)
     }
 
-    /// A moved or renamed policy would leave the app's link on an empty page.
-    func testThePrivacyLinkOpensAFileInThisRepo() throws {
-        let path = try XCTUnwrap(PrivacyLink.page.absoluteString.components(separatedBy: "/blob/main/").last)
+    /// The app shows the policy in docs/, whole and with no Markdown left in it, and sends nobody to this repo.
+    func testThePolicyInTheAppIsTheOneInDocs() throws {
         let repo = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        XCTAssertTrue(FileManager.default.fileExists(atPath: repo.appending(path: path).path), path)
+        let policy = try String(contentsOf: repo.appending(path: "docs/PRIVACY.md"), encoding: .utf8)
+        XCTAssertFalse(policy.contains("github.com"))
+
+        let parts = PrivacyPolicy.parts
+        XCTAssertEqual(parts.first, .init(kind: .title, text: "ZenAlarm privacy policy"))
+        XCTAssertEqual(parts.filter { $0.kind == .heading }.count, policy.components(separatedBy: "\n## ").count - 1)
+        XCTAssertEqual(parts.filter { $0.kind == .bullet }.count, policy.components(separatedBy: "\n- ").count - 1)
+        let shown = try parts.map { String(try AttributedString(markdown: $0.text).characters) }.joined(separator: " ")
+        for mark in ["**", "](", "##", "`"] { XCTAssertFalse(shown.contains(mark), mark) }
+        // Every word is there, in order: only marks, links' addresses and line breaks are gone.
+        func words(_ text: String) -> [String] { text.split { !$0.isLetter && !$0.isNumber }.map(String.init) }
+        let plain = policy.replacing(/\]\([^)]*\)/, with: "]")
+        XCTAssertEqual(words(shown), words(plain))
     }
 
     /// Without it in both, App Store Connect can refuse the build.

@@ -10,6 +10,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 - Snoring may have shown 0 because iOS stops the sound detector when the phone is locked. This build asks iOS to keep it running.
 - The sleep graph has a time scale and High, Mid and Low.
 - Fixed: in light mode the words on Start sleep were too dark to read.
+- The privacy policy opens inside the app and works offline.
 
 ## 1.0 (96), December 28, 2026
 

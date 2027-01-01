@@ -13,6 +13,16 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D51
+**The app shows its own copy of the privacy policy** · 2026-12-31
+
+[PRIVACY.md](../PRIVACY.md) is packed into the app when it's built, and both links open it there.
+- **Why:** it reads offline, matches the version it came with, and sends nobody to a code page.
+  One file means the app and the docs can't say different things.
+- **Turned down:** a web page, which needs a host and a network. Writing the text again in Swift,
+  which would drift. A Markdown package, because the policy uses only headings, bullets and links.
+- **Limit:** an App Store listing needs a web address for the policy too. That is still to be chosen.
+
 ### D49
 **Ask for background processing so snoring is heard on a locked phone** · 2026-12-31
 

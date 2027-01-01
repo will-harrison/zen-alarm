@@ -248,8 +248,8 @@ Carried over from the original Expo version of this repo.
 
 - The app sends nothing about the user off the device except a report they send and the
   place names they search for, which go to Apple.
-- The [privacy policy](docs/PRIVACY.md) is linked from the Sleep screen, where the microphone
-  is used, and from Report back, where something is sent.
+- The [privacy policy](docs/PRIVACY.md) opens inside the app, offline, from the Sleep screen, where
+  the microphone is used, and from Report back, where something is sent.
 
 ## 17. Whatever goes quiet says so
 

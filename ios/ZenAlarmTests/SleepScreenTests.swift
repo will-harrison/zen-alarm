@@ -53,4 +53,9 @@ struct SleepScreenTests {
         let text = try read(NightGraph(night: night(daysAgo: 0, start: 0.02, hours: hours)), "Night of \(hours) h")
         #expect(text.contains("AM") || text.contains("PM"), "\(text)")
     }
+
+    @Test func thePolicyIsReadable() throws {
+        let text = try read(PolicyText(), "Privacy policy", scale: 2)
+        #expect(text.contains("What stays on your device"), "\(text.prefix(300))")
+    }
 }

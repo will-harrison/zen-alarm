@@ -65,8 +65,12 @@ extension Text {
     /// Text whose numbers (and times like "3:00 AM") are set in Inconsolata while
     /// the words keep the surrounding font. Pass the same style as the `.font` you apply.
     init(monoNumbers string: String, style: Font.TextStyle = .body, semibold: Bool = false) {
-        var attributed = AttributedString(string)
-        for range in string.ranges(of: /\d+(?:[:.]\d+)*(?:\s(?:AM|PM))?/) {
+        self.init(monoNumbers: AttributedString(string), style: style, semibold: semibold)
+    }
+
+    init(monoNumbers text: AttributedString, style: Font.TextStyle = .body, semibold: Bool = false) {
+        var attributed = text
+        for range in String(text.characters).ranges(of: /\d+(?:[:.]\d+)*(?:\s(?:AM|PM))?/) {
             if let r = Range(range, in: attributed) {
                 attributed[r].font = .zenMono(style, semibold: semibold)
             }

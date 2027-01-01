@@ -16,9 +16,72 @@ struct EmptyStateButton: View {
 
 /// Opens the policy, which has to stay true of what the app saves, hears and sends.
 struct PrivacyLink: View {
-    static let page = URL(string: "https://github.com/will-harrison/zen-alarm/blob/main/docs/PRIVACY.md")!
+    var body: some View { NavigationLink("Privacy policy") { PrivacyPolicy() }.font(.zen(.subheadline)) }
+}
 
-    var body: some View { Link("Privacy policy", destination: Self.page).font(.zen(.subheadline)) }
+/// The policy this version came with: docs/PRIVACY.md, packed into the app, so it needs no network.
+struct PrivacyPolicy: View {
+    struct Part: Equatable {
+        enum Kind { case title, heading, bullet, text }
+        var kind: Kind
+        var text: String
+    }
+
+    /// Only the Markdown the policy uses: two levels of heading, bullets, and paragraphs that run over several lines.
+    static func parts(of markdown: String) -> [Part] {
+        var parts: [Part] = []
+        var open = false      // the last part goes on until an empty line
+        for line in markdown.split(separator: "\n", omittingEmptySubsequences: false).map({ $0.trimmingCharacters(in: .whitespaces) }) {
+            let marks: [(String, Part.Kind)] = [("# ", .title), ("## ", .heading), ("- ", .bullet)]
+            if line.isEmpty {
+                open = false
+            } else if let (mark, kind) = marks.first(where: { line.hasPrefix($0.0) }) {
+                parts.append(Part(kind: kind, text: String(line.dropFirst(mark.count))))
+                open = kind == .bullet
+            } else if open {
+                parts[parts.count - 1].text += " " + line
+            } else {
+                parts.append(Part(kind: .text, text: line))
+                open = true
+            }
+        }
+        return parts
+    }
+
+    static let parts = Bundle.main.url(forResource: "PRIVACY", withExtension: "md")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(parts) ?? []
+
+    var body: some View {
+        ScrollView { PolicyText().padding().frame(maxWidth: 680, alignment: .leading).frame(maxWidth: .infinity) }
+            .background(ZenStyle.background)
+            .navigationTitle("Privacy policy").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct PolicyText: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(PrivacyPolicy.parts.enumerated()), id: \.offset) { _, part in
+                switch part.kind {
+                case .title: Text(part.text).font(.zen(.title2, semibold: true)).accessibilityAddTraits(.isHeader)
+                case .heading: Text(part.text).font(.zen(.headline, semibold: true)).padding(.top, 8).accessibilityAddTraits(.isHeader)
+                case .bullet: HStack(alignment: .firstTextBaseline, spacing: 8) { Text("•").accessibilityHidden(true); words(part.text) }
+                case .text: words(part.text)
+                }
+            }
+        }
+        .font(.zen(.body)).foregroundStyle(ZenStyle.text).tint(ZenStyle.tint)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func words(_ markdown: String) -> Text {
+        var text = (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
+        for run in text.runs where run.inlinePresentationIntent == .stronglyEmphasized {
+            text[run.range].font = .zen(.body, semibold: true)
+        }
+        for run in text.runs where run.link != nil { text[run.range].underlineStyle = .single }
+        return Text(monoNumbers: text)
+    }
 }
 
 /// Above the tab bar: what the last change took away, with Undo. It covers the list instead of

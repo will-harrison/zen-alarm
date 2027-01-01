@@ -29,6 +29,9 @@ targets:
       - path: Shared
       # The Lock Screen view, so the app's tests can draw it.
       - path: ZenAlarmLiveActivity/ZenAlarmLiveActivity.swift
+      # The policy the app shows.
+      - path: ../docs/PRIVACY.md
+        buildPhase: resources
     dependencies:
       - package: ZenCore
       - target: ZenAlarmLiveActivity
