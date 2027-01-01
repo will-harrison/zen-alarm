@@ -34,6 +34,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Zen starts with 5 chimes instead of 11, on your alarms too. For more on a timer, slide Steepness to the right.
 
+- A Zen chime's notification shows when your alarm or timer rings, not the time of the chime.
 
 
 

@@ -38,6 +38,36 @@ public enum ZenCurve {
     }
 }
 
+/// One chime of a build-up, and the ring it gets you ready for.
+public struct ZenChime: Hashable, Sendable {
+    public let at: Date
+    public let ring: Date
+    public let label: String
+
+    public init(at: Date, ring: Date, label: String) {
+        self.at = at; self.ring = ring; self.label = label
+    }
+
+    /// What its notice leads with. The day is a date, never "tomorrow": it can be read the day after it came.
+    public func title(calendar: Calendar) -> String {
+        "Rings at " + Format.timeAndDay(ring, now: ring, calendar: calendar)
+            + (calendar.isDate(at, inSameDayAs: ring) ? "" : " " + Format.dayLabel(ring, calendar: calendar))
+    }
+
+    /// Every chime before each alarm's next ring and each running timer's end, past ones included, soonest first.
+    public static func all(alarms: [AlarmSpec], timers: [ActiveTimer], now: Date, calendar: Calendar) -> [ZenChime] {
+        let ofAlarms = alarms.flatMap { alarm -> [ZenChime] in
+            guard let zen = alarm.zen, let ring = Planner.nextRing(of: alarm, after: now, calendar: calendar) else { return [] }
+            return ZenCurve.chimeTimes(start: ring.addingTimeInterval(-Double(zen.minutes) * 60), end: ring, steepness: zen.steepness)
+                .map { ZenChime(at: $0, ring: ring, label: alarm.displayLabel) }
+        }
+        let ofTimers = timers.filter { $0.pausedAt == nil }.flatMap { timer in
+            timer.chimes(at: now).map { ZenChime(at: $0, ring: timer.endDate(at: now), label: timer.label.isEmpty ? "Timer" : timer.label) }
+        }
+        return (ofAlarms + ofTimers).sorted { $0.at < $1.at }
+    }
+}
+
 /// A Zen countdown as earlier versions saved it. Zen is now a build-up on a timer
 /// (`ActiveTimer.buildUp`); this stays so those files still load.
 public struct ZenCountdown: Codable, Hashable, Identifiable, Sendable {

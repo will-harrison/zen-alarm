@@ -173,7 +173,10 @@ continuously at the end time.
 - Alarms and recent timers saved with an earlier default follow the new one. A running timer keeps its own.
 - Delivery: while the app is running (e.g. overnight sleep tracking) it plays
   the chimes itself, through silent mode. Otherwise the chimes are
-  notifications, which are silent if the phone is muted. The end of the build-up is always a real
+  notifications, which are silent if the phone is muted. Each says when its alarm or timer rings, not when the
+  chime itself does: "Rings at 7:00 AM", with the date if that isn't the day it comes. When that time moves, is
+  paused or is turned off, the next ones follow it and those already shown go away. On Android a chime only
+  sounds. The end of the build-up is always a real
   AlarmKit / Android alarm-clock alarm, so the deadline can't be missed.
 
 ## 11. Sleep tracking + smart wake

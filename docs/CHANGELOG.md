@@ -41,6 +41,8 @@ Central. The Android app is in the same repo and isn't released yet.
 - Zen starts with 5 chimes instead of 11, and the Steepness slider goes lower. Alarms and recent timers that had
   the old default follow. Android too. ([#40](https://github.com/will-harrison/zen-alarm/pull/40), [D62](decisions/README.md#d62))
 
+- A Zen chime's notification leads with the time its alarm or timer rings. It used to show the chime's own time.
+  One for a time that no longer holds goes away. iPhone and iPad only: on Android a chime only sounds. ([#40](https://github.com/will-harrison/zen-alarm/pull/40))
 
 
 
