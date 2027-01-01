@@ -51,6 +51,7 @@ Central. The Android app is in the same repo and isn't released yet.
 - While a night is tracked, Sleep says what rings next. With no alarm on, it says that nothing will wake you, before
   and after Start sleep. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
+- While a night is tracked and the device isn't charging, Sleep says that no alarm rings once the battery is empty. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

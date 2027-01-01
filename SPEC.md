@@ -215,6 +215,7 @@ continuously at the end time.
     usual, like an alarm's (section 6), but goes by reminders only. A wake-up set has one reminder, so it counts once.
   - A snoozed reminder never comes once its alarm has rung, or when that alarm was turned off or skipped
     since. If there's no time for another, it has no Snooze button.
+- iOS: while it's tracking on battery, Sleep warns that no alarm rings once the battery is empty.
 - If sleep can't start, the app says why.
 - iOS: while it's tracking, Sleep says what rings next. With no alarm on, it says that nothing will wake you.
 - Morning summary: time in bed, snoring episodes, activity graph.

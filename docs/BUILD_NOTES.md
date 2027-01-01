@@ -36,6 +36,7 @@ Keep it to plain text and "- " lists. The full history is in the [change log](CH
 
 - Sleep tells you your next alarm while it's tracking, and warns you if no alarm is on.
 
+- Sleep warns you when your phone isn't charging.
 
 
 

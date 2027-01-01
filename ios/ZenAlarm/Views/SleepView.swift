@@ -10,14 +10,21 @@ struct SleepView: View {
     @State private var shown: UUID?
     /// For one night only, so it's never saved.
     @State private var recordTonight = false
+    @State private var battery = UIDevice.BatteryState.unknown
 
     private func time(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
+
+    /// Listening all night uses a lot of power, and an empty phone can't ring.
+    static func warning(for battery: UIDevice.BatteryState) -> String? {
+        battery == .unplugged ? "Not charging. If the battery runs out, no alarm will ring." : nil
+    }
 
     var body: some View {
         NavigationStack {
             List {
                 if tracker.isRunning, let s = tracker.session {
                     Section(header: ZenHeader("Tracking")) {
+                        if let warning = Self.warning(for: battery) { ProblemLabel(warning, systemImage: "battery.25percent", blocks: nil) }
                         TimelineView(.periodic(from: .now, by: 60)) { _ in
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(monoNumbers: "Since \(s.start.formatted(date: .omitted, time: .shortened))", style: .headline, semibold: true).font(.zen(.headline, semibold: true))
@@ -34,6 +41,8 @@ struct SleepView: View {
                                 Text(monoNumbers: NightCard.snoring(s), style: .footnote).font(.zen(.footnote))
                             }
                         }
+                        .onAppear { UIDevice.current.isBatteryMonitoringEnabled = true; battery = UIDevice.current.batteryState }
+                        .onReceive(NotificationCenter.default.publisher(for: UIDevice.batteryStateDidChangeNotification)) { _ in battery = UIDevice.current.batteryState }
                         if tracker.isRecording {
                             Label {
                                 Text(monoNumbers: "Recording loud moments, \(model.clips[s.id]?.count ?? 0) so far", style: .subheadline).font(.zen(.subheadline))

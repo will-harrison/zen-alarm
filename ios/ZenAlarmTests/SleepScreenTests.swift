@@ -92,6 +92,11 @@ struct SleepScreenTests {
         let text = try read(PolicyText(), "Privacy policy", scale: 2)
         #expect(text.contains("What stays on your device"), "\(text.prefix(300))")
     }
+
+    @Test func onlyAPhoneThatIsntChargingIsWarnedAbout() {
+        #expect(SleepView.warning(for: .unplugged)?.contains("no alarm will ring") == true)
+        for fine in [UIDevice.BatteryState.charging, .full, .unknown] { #expect(SleepView.warning(for: fine) == nil) }
+    }
 }
 
 extension SleepScreenTests {
