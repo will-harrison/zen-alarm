@@ -288,9 +288,18 @@ struct AlarmEditor: View {
                 }
             }
         }
+        // Swiped away, an alarm that looked set would never ring.
+        .onAppear { opened = opened ?? fields }
+        .interactiveDismissDisabled(opened != nil && opened != fields)
     }
 
     @State private var newSetID = UUID()
+
+    /// Everything that can be set, and how it stood as the screen opened.
+    private var fields: [AnyHashable?] {
+        [draft, label, preset, customDays, onceDate, snoozeMinutes, zenOn, zenMinutes, wakeSetID, setName, smartWake, reminds, bedtime, bedtimeSnooze]
+    }
+    @State private var opened: [AnyHashable?]?
 }
 
 struct DayToggles: View {

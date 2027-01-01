@@ -23,6 +23,7 @@ Central. The Android app is in the same repo and isn't released yet.
   and Zen chimes come as notifications. Start sleep during a call says that there's no microphone. It could close
   the app. ([#41](https://github.com/will-harrison/zen-alarm/pull/41), [D86](decisions/README.md#d86))
 
+- Swiping New Alarm or Edit Alarm down no longer closes it once something was changed. Cancel still does. ([#41](https://github.com/will-harrison/zen-alarm/pull/41))
 
 
 

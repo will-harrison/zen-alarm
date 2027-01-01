@@ -328,7 +328,8 @@ must have it before its first release.
 - **So does saving an edit** that takes away a ring that was due at its time, turns snooze off or
   makes it longer: `Saved. It won't ring at 6:30 AM tomorrow any more.` An earlier time counts
   too: 1:30 instead of 6:30 rings in the night, not in the morning.
-- **A swipe never acts by itself.** It shows its buttons, and one of them takes a tap.
+- **A swipe never acts by itself.** It shows its buttons, and one of them takes a tap. An alarm being set or changed
+  can't be swiped away, only cancelled.
 - **No Undo:** pausing a timer and stopping sleep tracking, because Resume and Start sleep are right
   there. Alarms the app can't read, because it can't set them again.
 - **Not covered:** a stray tap that nobody notices. iOS also draws Stop and Snooze on a ringing
