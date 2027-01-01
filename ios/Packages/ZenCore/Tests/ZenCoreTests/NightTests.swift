@@ -76,6 +76,24 @@ struct NightTests {
         #expect(s.duration == 0)
     }
 
+    // MARK: Snoring
+
+    /// Zero episodes only means something when the detector answered.
+    @Test func itSaysWhenSnoringWasNotChecked() {
+        var s = night([0, 0, 0])
+        #expect(s.snoreMatch == nil && s.snoreUnchecked == 180)
+        s.minutes[0].snoreMatch = 0.1
+        s.minutes[1].snoreMatch = 0.42
+        #expect(s.snoreMatch == 0.42 && s.snoreUnchecked == 60)
+    }
+
+    /// Nights saved by builds before the match was kept.
+    @Test func anOlderMinuteLoads() throws {
+        let old = #"{"start":1,"activity":0.5,"snoring":true,"breathingHeard":false}"#
+        let minute = try JSONDecoder().decode(SleepMinute.self, from: Data(old.utf8))
+        #expect(minute.snoring && minute.snoreMatch == nil)
+    }
+
     // MARK: Days
 
     @Test func aNightBelongsToItsMorning() {

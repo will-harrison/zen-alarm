@@ -8,12 +8,12 @@ import ZenCore
 @MainActor
 struct SleepScreenTests {
     private let calendar = Calendar.current
-    private func night(daysAgo: Int, start: Double, hours: Double, snores: Bool = false) -> SleepSession {
-        Self.night(daysAgo: daysAgo, start: start, hours: hours, snores: snores)
+    private func night(daysAgo: Int, start: Double, hours: Double, snores: Bool = false, checked: Bool = true) -> SleepSession {
+        Self.night(daysAgo: daysAgo, start: start, hours: hours, snores: snores, checked: checked)
     }
 
     /// A made-up night: quiet, with a few restless stretches, one of them shortly before the end.
-    static func night(daysAgo: Int, start hour: Double, hours: Double, snores: Bool = false) -> SleepSession {
+    static func night(daysAgo: Int, start hour: Double, hours: Double, snores: Bool = false, checked: Bool = true) -> SleepSession {
         let start = Calendar.current.startOfDay(for: .now) - Double(daysAgo) * 86_400 + hour * 3600
         var s = SleepSession(start: start, smartWakeTarget: nil, smartWakeWindow: 0)
         let count = Int(hours * 60)
@@ -22,7 +22,7 @@ struct SleepScreenTests {
             let noise = stirs < 3 ? 0.9 - Double(stirs) * 0.2 : stirs < 25 ? 0.1 + Double(i % 7) * 0.01 : Double(i % 5) * 0.008
             let snoring = snores && (120..<135).contains(i)
             return SleepMinute(start: start + Double(i) * 60, activity: i > count - 30 && i < count - 26 ? 0.7 : noise, snoring: snoring,
-                               breathingHeard: true)
+                               breathingHeard: true, snoreMatch: checked ? (snoring ? 0.88 : 0.07) : nil)
         }
         s.end = start + hours * 3600
         return s
@@ -45,7 +45,7 @@ struct SleepScreenTests {
 
     @Test(arguments: [true, false]) func theGraphHasATimeScaleAndThreeLevels(dark: Bool) throws {
         let text = try read(NightCard(night: night(daysAgo: 0, start: 1, hours: 6.2, snores: true)), "Night \(dark ? "dark" : "light")", dark: dark)
-        for label in ["High 100%", "Mid 50%", "Low 0%", "2 AM", "6 AM", "1 snoring episode"] { #expect(text.contains(label), "\(label) in \(text)") }
+        for label in ["High 100%", "Mid 50%", "Low 0%", "2 AM", "6 AM", "1 snoring episode", "88%"] { #expect(text.contains(label), "\(label) in \(text)") }
     }
 
     @Test(arguments: [DynamicTypeSize.large, .accessibility1]) func theExplanationMarksItsExample(size: DynamicTypeSize) throws {

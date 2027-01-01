@@ -7,12 +7,16 @@ public struct SleepMinute: Codable, Hashable, Sendable {
     public var activity: Double
     public var snoring: Bool
     public var breathingHeard: Bool
+    /// How sure the sound detector was at its surest that it heard snoring, 0...1. Nil when it
+    /// didn't answer, and for nights from before this was saved: then no snoring proves nothing.
+    public var snoreMatch: Double?
 
     /// From here on it counts as snoring.
     public static let snoreCutoff = 0.6
 
-    public init(start: Date, activity: Double, snoring: Bool, breathingHeard: Bool) {
+    public init(start: Date, activity: Double, snoring: Bool, breathingHeard: Bool, snoreMatch: Double? = nil) {
         self.start = start; self.activity = activity; self.snoring = snoring; self.breathingHeard = breathingHeard
+        self.snoreMatch = snoreMatch
     }
 
     var end: Date { start.addingTimeInterval(60) }
@@ -49,6 +53,11 @@ public struct SleepSession: Codable, Hashable, Identifiable, Sendable {
     /// When it was stopped or, if it never was, the last moment heard.
     public var lastMoment: Date { end ?? minutes.last?.end ?? start }
     public var duration: TimeInterval { lastMoment.timeIntervalSince(start) }
+
+    /// The closest anything came to snoring. Nil if the detector never answered.
+    public var snoreMatch: Double? { minutes.compactMap(\.snoreMatch).max() }
+    /// How long the detector gave no answer.
+    public var snoreUnchecked: TimeInterval { TimeInterval(minutes.filter { $0.snoreMatch == nil }.count * 60) }
 }
 
 extension SleepSession {

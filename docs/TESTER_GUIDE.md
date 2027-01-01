@@ -32,6 +32,7 @@ Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 - Start a 10-minute timer with Zen build-up on. How does the build-up sound? Pause it for a minute: do the chimes wait too?
 - Set a timer that ends tomorrow or later. Does it show the right day?
 - If you're up for it, turn on Smart wake and a bedtime reminder for a morning alarm, then tap Start sleep when it reminds you. Keep your phone plugged in near the bed. Were you woken at or before your first alarm, and did your alarms still ring?
+- Track a night with your phone locked. In the morning, does Sleep say how close anything came to snoring, or that snoring wasn't checked?
 - To test snoring quickly, tap Start sleep, lock your phone and play a snoring video next to it on another device for 2 minutes. Is there an orange bar?
 - Open What does this graph mean? under your night. Is it clear, and does the marked wake-up time feel right?
 

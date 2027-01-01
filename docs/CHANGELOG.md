@@ -12,6 +12,8 @@ Central. The Android app is in the same repo and isn't released yet.
   lost. It was only saved on "I'm awake: stop tracking". ([#36](https://github.com/will-harrison/zen-alarm/pull/36), [D48](decisions/README.md#d48))
 - iOS: the app asks for the `processing` background mode, because since iOS 18 Apple's sound
   detector stops on a locked phone without it. ([D49](decisions/README.md#d49))
+- iOS: each minute keeps how sure the detector was of snoring, and a night says how close anything
+  came and for how long there was no answer.
 - iOS: time the microphone didn't hear is a gap in the night, not a quiet minute.
 - iOS: the sleep graph has a time scale and three noise levels.
 - iOS: an explanation of the graph, closed until it's tapped, with a good wake-up time by smart

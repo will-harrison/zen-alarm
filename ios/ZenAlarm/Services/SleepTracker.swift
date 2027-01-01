@@ -10,7 +10,7 @@ import ZenCore
 final class Accumulator: @unchecked Sendable {
     private let lock = NSLock()
     private var rmsValues: [Float] = []
-    private var snoring = false
+    private var snoreMatch: Double?
     private var breathing = false
     private var noiseFloor: Float = 1
 
@@ -21,20 +21,20 @@ final class Accumulator: @unchecked Sendable {
         noiseFloor = min(noiseFloor * 1.0005 + 1e-7, max(v, 1e-6))
     }
 
-    func mark(snoring s: Bool, breathing b: Bool) {
+    func mark(snoreMatch s: Double, breathing b: Bool) {
         lock.lock(); defer { lock.unlock() }
-        snoring = snoring || s
+        snoreMatch = max(snoreMatch ?? 0, s)
         breathing = breathing || b
     }
 
     /// Nil when the microphone heard nothing at all, so a gap isn't taken for a quiet minute.
     func drain() -> SleepMinute? {
         lock.lock(); defer { lock.unlock() }
-        defer { rmsValues.removeAll(keepingCapacity: true); snoring = false; breathing = false }
+        defer { rmsValues.removeAll(keepingCapacity: true); snoreMatch = nil; breathing = false }
         guard !rmsValues.isEmpty else { return nil }
         let loud = rmsValues.filter { $0 > noiseFloor * 3 }.count
         return SleepMinute(start: Date().addingTimeInterval(-60), activity: Double(loud) / Double(rmsValues.count),
-                           snoring: snoring, breathingHeard: breathing)
+                           snoring: (snoreMatch ?? 0) > SleepMinute.snoreCutoff, breathingHeard: breathing, snoreMatch: snoreMatch)
     }
 }
 
@@ -44,9 +44,8 @@ final class ClassifierObserver: NSObject, SNResultsObserving {
 
     func request(_ request: SNRequest, didProduce result: SNResult) {
         guard let r = result as? SNClassificationResult else { return }
-        let snore = (r.classification(forIdentifier: "snoring")?.confidence ?? 0) > SleepMinute.snoreCutoff
         let breath = (r.classification(forIdentifier: "breathing")?.confidence ?? 0) > 0.5
-        acc.mark(snoring: snore, breathing: breath)
+        acc.mark(snoreMatch: r.classification(forIdentifier: "snoring")?.confidence ?? 0, breathing: breath)
     }
 }
 

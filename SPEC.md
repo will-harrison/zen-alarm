@@ -179,7 +179,8 @@ The rest of this section is iOS only for now.
 
 - **The graph** has a bar for each minute, as high as the share of it that was clearly louder than the
   quiet room, with a time scale and Low, Mid and High. Minutes with snoring are orange.
-- **Snoring** is what Apple's detector is over 60% sure of.
+- **Snoring** is what Apple's detector is over 60% sure of. A night also says how sure it was at its
+  surest, and for how long it gave no answer, so 0 episodes can be judged.
 - **What does this graph mean?** is closed until it's tapped. It explains the bars, the peaks and
   snoring, and marks a good wake-up time on that night by smart wake's own rule: the first moment in
   the window before the alarm, or in the last hour of the night if smart wake was off. If there was

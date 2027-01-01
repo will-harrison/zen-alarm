@@ -22,6 +22,14 @@ final class SleepTrackerTests {
         model.save()
     }
 
+    @Test func aNightThatWasNotCheckedForSnoringSaysSo() throws {
+        let old = SleepScreenTests.night(daysAgo: 0, start: 1, hours: 2, checked: false)
+        #expect(NightCard.snoring(old).contains("isn't known"))
+        var part = SleepScreenTests.night(daysAgo: 0, start: 1, hours: 2)
+        for i in 0..<30 { part.minutes[i].snoreMatch = nil }
+        #expect(NightCard.snoring(part) == "0 snoring episodes · closest match 7% · not checked for 30 min")
+    }
+
     /// A call can take the microphone away. That's a gap in the night, not quiet minutes.
     @Test func timeNotHeardIsNotAQuietMinute() async throws {
         tracker.begin(plan: nil)

@@ -13,10 +13,11 @@ I can't see any of this. If you back up your device, that backup can include it.
 - **Whether to ask before holidays:** saved if you change that switch. Until then it goes by
   the region your device is set to, which isn't saved or sent.
 - **Your last 30 nights of sleep:** when you started and stopped, when smart wake woke you, and
-  for each minute how much noise there was and whether ZenAlarm heard snoring or breathing.
-  A night is saved while it's going on, so it isn't lost if the app closes.
-  The noise draws your graph and tells smart wake when you're sleeping lightly. The snoring is
-  counted and shown to you. Nothing uses the breathing yet.
+  for each minute how much noise there was, whether ZenAlarm heard snoring or breathing, and how
+  sure it was about the snoring. A night is saved while it's going on, so it isn't lost if the
+  app closes. The noise draws your graphs and tells smart wake when you're sleeping lightly. The
+  snoring is counted and shown to you, with how sure ZenAlarm was, so you can tell if it was
+  listening. Nothing uses the breathing yet.
 
 ## The microphone
 
