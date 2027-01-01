@@ -320,18 +320,18 @@ final class FirstTestFixesUITests: XCTestCase {
         noError(within: 4)
     }
 
-    /// Skipping everything, with the alarms from the test before, can be undone from Alarms with one tap.
+    /// The switch skips everything, with the alarms from the test before, and brings it back.
     func test9SkipEverythingAndUndo() {
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
-        skip.tap(toShow: wholeSet)
-        app.buttons["Save"].firstMatch.tap()
-        let undo = app.buttons["Undo"].firstMatch
-        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        let whole = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Skip to'")).firstMatch
+        XCTAssertEqual(whole.value as? String, "0")
+        whole.tap(toShow: skipping)
         XCTAssertFalse(skipping.label.contains(" of "), skipping.label)
+        XCTAssertEqual(whole.value as? String, "1")
+        XCTAssertTrue(text(containing: "won't ring on").waitForExistence(timeout: 5))
         shoot("Alarms with everything skipped")
-        undo.tap()
-        XCTAssertTrue(skip.waitForExistence(timeout: 5))
-        XCTAssertFalse(undo.exists)
+        whole.tap(toShow: skip)
+        XCTAssertEqual(whole.value as? String, "0")
         noError(within: 4)
     }
 }

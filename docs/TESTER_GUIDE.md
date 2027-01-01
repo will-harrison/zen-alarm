@@ -22,7 +22,7 @@ This is an early test version, so please keep a second alarm set in another app 
 Thank you for testing ZenAlarm. Try whatever you'd really use. These help most:
 
 - Set an alarm a few minutes ahead, turn on silent mode and lock your phone. Did it ring on time?
-- The evening before a day off, tap Skip tomorrow at the top of Alarms and choose what to skip. Did only those stay quiet, and did they ring again the day after?
+- The evening before a day off, turn on Skip tomorrow at the top of Alarms, or tap Choose alarms to skip only some. Did only those stay quiet, and did they ring again the day after?
 - If ZenAlarm asked you about a holiday, was the question useful, and was 8:00 PM a good time?
 - Turn an alarm off, then tap Undo in the line at the bottom. Is it clear what's off? Would you notice it half asleep?
 - Put two or more alarms in a wake-up set and name it. Are the groups on the Alarms screen clear?

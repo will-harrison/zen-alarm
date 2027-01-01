@@ -12,6 +12,8 @@ Central. The Android app is in the same repo and isn't released yet.
   ([#38](https://github.com/will-harrison/zen-alarm/pull/38))
 - Fixed: a one-time alarm in a silenced wake-up set was turned off for good, so it didn't come back with the others.
 - Fixed: an alarm edited while its set was silenced stayed silent, though the edit screen said when it would ring. iPhone and iPad.
+- Skip tomorrow is a switch on iPhone and iPad. On, it skips everything due that day. Choose alarms, next to
+  it, still skips only some. ([D80](decisions/README.md#d80))
 
 ## 1.0 (96), December 28, 2026
 

@@ -13,6 +13,16 @@ Entries up to D32 were written on December 23, 2026 from the spec, the pull requ
 planning notes. Each has the day it was decided or, where that isn't known, the day it
 reached `main`.
 
+### D80
+**One tap on a switch skips tomorrow** · 2026-12-31
+
+Changes [D40](#d40), which had no single tap skip anything.
+- **Why:** skipping everything is the common case, and a switch shows at a glance whether tomorrow is skipped. Since
+  [D44](#d44) one tap acts everywhere else too, then says what's off with Undo. This does the same.
+- **Turned down:** a switch that opens the list, because then it isn't on after it's tapped. Dropping the list, which is
+  the only quick way to skip one set and not another.
+- **Limit:** a stray tap can skip a morning. The line with Undo, the dimmed alarms and the Next line all say so.
+
 ### D47
 **"I'm up" ends every snooze in its set** · 2026-12-28
 

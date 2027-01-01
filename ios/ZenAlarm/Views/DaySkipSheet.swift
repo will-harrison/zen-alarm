@@ -1,7 +1,7 @@
 import SwiftUI
 import ZenCore
 
-/// Opens the skip screen for tomorrow, and says what is skipped already.
+/// Skips everything due tomorrow, and says what is skipped already. The words open the screen that skips some of it.
 struct DaySkipButton: View {
     @Environment(AppModel.self) private var model
     let day: DayKey
@@ -21,7 +21,8 @@ struct DaySkipButton: View {
                              : "Skipping \(skipped) of \(alarms.count) \(word)", semibold: true)
                             .font(.zen(.body, semibold: true))
                         Text(monoNumbers: detail, style: .footnote)
-                            .font(.zen(.footnote)).foregroundStyle(.secondary)
+                            .font(.zen(.footnote)).foregroundStyle(Color.secondary)
+                        Text("Choose alarms").font(.zen(.footnote, semibold: true)).foregroundStyle(ZenStyle.tint)
                     }
                 } icon: { Image(systemName: "calendar.badge.minus") }
                 .foregroundStyle(skipped == 0 ? ZenStyle.tint : .indigo)
@@ -29,10 +30,11 @@ struct DaySkipButton: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)       // in a list row, each button needs its own style to be tapped by itself
-            if skipped > 0 {
-                Button("Undo") { Task { await model.skip([], of: alarms.map(\.id), on: day) } }
-                    .buttonStyle(.bordered)
-            }
+            Toggle("Skip \(word)", isOn: Binding(get: { skipped > 0 }, set: { on in
+                let ids = alarms.map(\.id)
+                Task { await model.skip(on ? Set(ids) : [], of: ids, on: day) }
+            }))
+            .labelsHidden()
         }
     }
 }

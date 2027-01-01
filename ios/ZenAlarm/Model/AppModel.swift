@@ -272,8 +272,9 @@ final class AppModel {
     var skipping: DayKey?
 
     func skip(_ skipped: Set<UUID>, of shown: [UUID], on day: DayKey) async {
-        // The Skip row has its own Undo, so this doesn't offer another.
-        await change { DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms) }
+        let label = Format.dayLabel(day.startOfDay(calendar: calendar), calendar: calendar)
+        let text = "\(skipped.count) alarm\(skipped.count == 1 ? "" : "s") won't ring on \(label)."
+        await change(undo: skipped.isEmpty ? nil : text) { DaySkip.choose(skipped, of: shown, on: day, in: &state.alarms) }
     }
 
     /// From the holiday reminder. Tapped too late, there is nothing left to skip that day.

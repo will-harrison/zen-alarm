@@ -39,13 +39,14 @@ Every rule below comes from a specific complaint about Apple's Clock app.
   It says so as soon as the next ring or tomorrow is skipped, and still says when it rings next.
 - The alarm itself stays on. Only those dates are skipped, and past skip dates
   are deleted automatically.
-- **Skip tomorrow** (iOS only for now) sits under the Next line on Alarms whenever a
-  repeating alarm is due that day. It lists that day's repeating alarms by wake-up set, all
-  ticked. Untick a set or an alarm to let it ring. Save changes that day only.
-  - The button and the screen always name the day. From midnight to 4 AM, while something
+- **Skip tomorrow** (iOS only for now) is a switch under the Next line on Alarms whenever a
+  repeating alarm is due that day. On, it skips all of that day's repeating alarms. Off, they're all back.
+  - **Choose alarms**, beside the switch, lists them by wake-up set, all ticked. Untick a set or
+    an alarm to let it ring. Save changes that day only.
+  - The switch and the screen always name the day. From midnight to 4 AM, while something
     still rings that morning, it says **Skip today**: "tomorrow" is the morning ahead.
-  - Afterwards the button says `Skipping 3 of 4 tomorrow`. Tap it to change it, or tap **Undo**.
-  - No single tap, long swipe or notification skips an alarm by itself.
+  - While some are skipped the switch is on and says `Skipping 3 of 4 tomorrow`.
+  - No long swipe or notification skips an alarm by itself.
   - An alarm set for that one date isn't in the list. The screen says it still rings.
   - Smart wake and its bedtime reminder follow the alarms that are left (section 11).
 - **Before a US holiday** (iOS only for now), a notification at 8:00 PM the evening before
@@ -251,7 +252,7 @@ must have it before its first release.
 
 - **Afterwards** a line above the tab bar says what's off, with **Undo**. It stays until it's used,
   closed or something else changes. It comes after turning an alarm off, deleting it, Skip next,
-  Skip dates, "I'm up", Cancel snooze and cancelling a timer. Skip tomorrow has its own Undo, under Next.
+  Skip dates, "I'm up", Cancel snooze and cancelling a timer. Skip tomorrow has the line too, besides its switch.
 - **So does saving an edit** that takes away a ring that was due at its time, turns snooze off or
   makes it longer: `Saved. It won't ring at 6:30 AM tomorrow any more.` An earlier time counts
   too: 1:30 instead of 6:30 rings in the night, not in the morning.
